@@ -6,7 +6,9 @@
 
 ## 下载与安装
 
-从 [v0.1.1](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/tag/v0.1.1) 下载 `sfc-menu-fixed-v0.1.1.zip`，或在下表选择单份 ROM。备份现有菜单，然后按固件要求将选用的文件命名为 `m3nu.bin` 或 `menu.bin`，放回原菜单目录。固件须支持原版菜单协议、地址布局和完整的 3 MiB 镜像。
+从 [v0.2.0](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/download/v0.2.0/sfc-menu-v0.2.0.zip) 下载 `sfc-menu-v0.2.0.zip`，解压后打开 `original/`，或在下表选择单份 ROM。备份现有菜单，然后按固件要求将选用的文件命名为 `m3nu.bin` 或 `menu.bin`，放回原菜单目录。固件须支持原版菜单协议、地址布局和完整的 3 MiB 镜像。
+
+随包的 `original/fonts/` 保存 8px 和 12px 字体原文件。日常使用只需选择菜单 ROM。
 
 <details>
 <summary>六个版本的 ROM 和截图</summary>

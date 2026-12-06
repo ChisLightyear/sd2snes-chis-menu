@@ -6,7 +6,9 @@ Classic 8px, Classic 12px and Chis 12px each come in fixed Chinese and English e
 
 ## Download and install
 
-Download `sfc-menu-fixed-v0.1.1.zip` from [v0.1.1](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/tag/v0.1.1), or choose a single ROM from the table. Back up the existing menu, rename the ROM to `m3nu.bin` or `menu.bin` as required by your firmware, and place it in the original menu directory. The firmware must support the original menu protocol, address layout and full 3 MiB image.
+Download `sfc-menu-v0.2.0.zip` from [v0.2.0](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/download/v0.2.0/sfc-menu-v0.2.0.zip). Open `original/` in the archive, or choose a single ROM from the table. Back up the existing menu, rename the ROM to `m3nu.bin` or `menu.bin` as required by your firmware, and place it in the original menu directory. The firmware must support the original menu protocol, address layout and full 3 MiB image.
+
+The archive includes the original 8px and 12px font files in `original/fonts/`. To use the menu, select a ROM with the font already embedded.
 
 <details>
 <summary>ROMs and screenshots for all six editions</summary>

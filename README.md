@@ -4,10 +4,12 @@
 
 Chinese menus and Chis themes for sd2snes Original and Plus. Expand either section to choose a ROM and see installation notes and screenshots.
 
+**[Download sfc-menu-v0.2.0.zip](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/download/v0.2.0/sfc-menu-v0.2.0.zip)** for the Original and Plus menus in both font sizes, with their fonts included.
+
 <details>
 <summary><strong>Original · sd2snes 1.11.2</strong></summary>
 
-Each of the six ROMs is 3 MiB and includes its font. Select an edition in the table to open its ROM. [Download v0.1.1](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/tag/v0.1.1) · [Installation, build instructions and credits](original/README.md)
+Each of the six ROMs is 3 MiB and includes its font. Select an edition in the table to open its ROM. [Download the menu pack](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/download/v0.2.0/sfc-menu-v0.2.0.zip) · [Installation, build instructions and credits](original/README.md)
 
 <a name="截图预览--screenshots"></a>
 <a name="截图预览"></a>
@@ -26,7 +28,16 @@ Each of the six ROMs is 3 MiB and includes its font. Select an edition in the ta
 <details>
 <summary><strong>Plus · sd2snes+ 2.19 Standard and Chis Cream</strong></summary>
 
-The standard edition keeps the classic blue menu. Chis Cream uses a cream background and a Chis portrait. Both display Chinese filenames and share the same [large-font files](plus/lang/).
+Both the classic blue menu and the cream-colored Chis theme come in two font sizes.
+
+| Font size | Classic | Chis Cream |
+| --- | --- | --- |
+| Small · 8px | [Plus-2.19-8px.bin](plus/8px/Plus-2.19-8px.bin) | [Chis-Cream-Plus-8px.bin](plus/8px/Chis-Cream-Plus-8px.bin) |
+| Large · 12px | [Plus-2.19.bin](plus/menus/Plus-2.19.bin) | [Chis-Cream-Plus.bin](plus/menus/Chis-Cream-Plus.bin) |
+
+In the download, open `plus/8px/` or `plus/12px/`. Back up your existing menu and replace it with the selected ROM, keeping its original name (`menu.bin` or `m3nu.bin`). Copy the files from that size’s `lang/` folder into `sd2snes/lang/` on the SD card, replacing matching files. If another skin is active, select the included `Chis-Cream.thm` for the 8px Chis Cream edition.
+
+**12px previews**
 
 | Menu ROM | File browser | Clock setup or settings |
 | --- | --- | --- |

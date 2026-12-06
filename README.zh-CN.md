@@ -4,10 +4,12 @@
 
 这里收录 sd2snes 原版和 Plus 的中文菜单及起司娘主题。展开对应版本即可选择 ROM、查看安装说明和截图。
 
+**[下载 sfc-menu-v0.2.0.zip](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/download/v0.2.0/sfc-menu-v0.2.0.zip)**。内含 Original 和 Plus 的小字、大字菜单，以及配套字体。
+
 <details>
 <summary><strong>Original · sd2snes 原版菜单 1.11.2</strong></summary>
 
-六份 ROM 各为 3 MiB，内置字库。下表的版本名直接链接到对应 ROM。 [下载 v0.1.1](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/tag/v0.1.1) · [安装、构建与鸣谢](original/README.zh-CN.md)
+六份 ROM 各为 3 MiB，内置字库。下表的版本名直接链接到对应 ROM。 [下载菜单包](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/download/v0.2.0/sfc-menu-v0.2.0.zip) · [安装、构建与鸣谢](original/README.zh-CN.md)
 
 <a name="截图预览--screenshots"></a>
 <a name="截图预览"></a>
@@ -26,7 +28,16 @@
 <details>
 <summary><strong>Plus · sd2snes+ 2.19 普通版与起司娘版</strong></summary>
 
-普通版保留经典蓝色界面，起司娘版使用奶油色背景和起司娘头像。两版都支持中文文件名，使用同一套[大字字库](plus/lang/)。
+经典版使用蓝色界面，起司娘版使用奶油色背景和起司娘头像。两种样式都有小字和大字版。
+
+| 字号 | 经典版 | 起司娘版 |
+| --- | --- | --- |
+| 小字 · 8px | [Plus-2.19-8px.bin](plus/8px/Plus-2.19-8px.bin) | [Chis-Cream-Plus-8px.bin](plus/8px/Chis-Cream-Plus-8px.bin) |
+| 大字 · 12px | [Plus-2.19.bin](plus/menus/Plus-2.19.bin) | [Chis-Cream-Plus.bin](plus/menus/Chis-Cream-Plus.bin) |
+
+解压下载包，打开 `plus/8px/` 或 `plus/12px/`。先备份旧菜单，把选好的 ROM 改成原菜单文件名（`menu.bin` 或 `m3nu.bin`）放回原位置。把同一字号目录中 `lang/` 的文件复制到 SD 卡的 `sd2snes/lang/`，同名文件选覆盖。起司娘小字版附有 `Chis-Cream.thm`，卡上已启用其他皮肤时，可在菜单中选它切换。
+
+**大字版截图**
 
 | 菜单 ROM | 文件列表 | 校时或设置 |
 | --- | --- | --- |
