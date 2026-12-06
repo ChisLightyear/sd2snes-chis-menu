@@ -1,44 +1,40 @@
-# Chis SFC Menu / 起司 SFC 菜单
+# Chis SFC Menu
 
-Chinese localization and Chis themes for [Original](original/) and [Plus](plus/).
+**English** · [简体中文](README.zh-CN.md)
 
-原版和 Plus 的菜单、字库与使用说明分目录存放。展开对应版本即可查看截图。
+Chinese menus and Chis themes for sd2snes Original and Plus. Expand either section to choose a ROM and see installation notes and screenshots.
 
 <details>
-<summary><strong>Original · sd2snes v1.11.2 / 原版菜单</strong></summary>
+<summary><strong>Original · sd2snes 1.11.2</strong></summary>
 
-Six fixed-language ROMs cover the classic 8px, classic 12px and Chis 12px menus in English and Chinese. Each 3 MiB ROM includes its font. [Menu ROMs](original/roms/) · [v0.1.1 download](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/tag/v0.1.1) · [Installation, sources and credits](original/README.md)
+Each of the six ROMs is 3 MiB and includes its font. Select an edition in the table to open its ROM. [Download v0.1.1](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/tag/v0.1.1) · [Installation, build instructions and credits](original/README.md)
 
-原版小字、原版大字与起司娘大字各有中、英文两版。每份 ROM 为 3 MiB，内置字库，英文版也可显示字库覆盖的中文文件名。
-
+<a name="截图预览--screenshots"></a>
 <a name="截图预览"></a>
 
-## 截图预览 / Screenshots
-
-| 版本 / Version | 主界面 / File browser | 设置菜单 / Settings |
+| Edition | File browser | Settings |
 | --- | --- | --- |
-| 原版小字 · 中文<br>Original 8px · Chinese | <a href="images/screenshots/Original-8px-ZH-main.png"><img src="images/screenshots/Original-8px-ZH-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Original-8px-ZH-settings.png"><img src="images/screenshots/Original-8px-ZH-settings.png" alt="设置菜单 / Settings" width="320"></a> |
-| 原版小字 · 英文<br>Original 8px · English | <a href="images/screenshots/Original-8px-EN-main.png"><img src="images/screenshots/Original-8px-EN-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Original-8px-EN-settings.png"><img src="images/screenshots/Original-8px-EN-settings.png" alt="设置菜单 / Settings" width="320"></a> |
-| 原版大字 · 中文<br>Original 12px · Chinese | <a href="images/screenshots/Original-12px-ZH-main.png"><img src="images/screenshots/Original-12px-ZH-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Original-12px-ZH-settings.png"><img src="images/screenshots/Original-12px-ZH-settings.png" alt="设置菜单 / Settings" width="320"></a> |
-| 原版大字 · 英文<br>Original 12px · English | <a href="images/screenshots/Original-12px-EN-main.png"><img src="images/screenshots/Original-12px-EN-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Original-12px-EN-settings.png"><img src="images/screenshots/Original-12px-EN-settings.png" alt="设置菜单 / Settings" width="320"></a> |
-| 起司娘大字 · 中文<br>Chis 12px · Chinese | <a href="images/screenshots/Chis-12px-ZH-main.png"><img src="images/screenshots/Chis-12px-ZH-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Chis-12px-ZH-settings.png"><img src="images/screenshots/Chis-12px-ZH-settings.png" alt="设置菜单 / Settings" width="320"></a> |
-| 起司娘大字 · 英文<br>Chis 12px · English | <a href="images/screenshots/Chis-12px-EN-main.png"><img src="images/screenshots/Chis-12px-EN-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Chis-12px-EN-settings.png"><img src="images/screenshots/Chis-12px-EN-settings.png" alt="设置菜单 / Settings" width="320"></a> |
+| [Classic 8px · Chinese](original/roms/Original-8px-ZH.bin) | <a href="images/screenshots/Original-8px-ZH-main.png"><img src="images/screenshots/Original-8px-ZH-main.png" alt="Classic 8px · Chinese · file browser" width="320"></a> | <a href="images/screenshots/Original-8px-ZH-settings.png"><img src="images/screenshots/Original-8px-ZH-settings.png" alt="Classic 8px · Chinese · settings" width="320"></a> |
+| [Classic 8px · English](original/roms/Original-8px-EN.bin) | <a href="images/screenshots/Original-8px-EN-main.png"><img src="images/screenshots/Original-8px-EN-main.png" alt="Classic 8px · English · file browser" width="320"></a> | <a href="images/screenshots/Original-8px-EN-settings.png"><img src="images/screenshots/Original-8px-EN-settings.png" alt="Classic 8px · English · settings" width="320"></a> |
+| [Classic 12px · Chinese](original/roms/Original-12px-ZH.bin) | <a href="images/screenshots/Original-12px-ZH-main.png"><img src="images/screenshots/Original-12px-ZH-main.png" alt="Classic 12px · Chinese · file browser" width="320"></a> | <a href="images/screenshots/Original-12px-ZH-settings.png"><img src="images/screenshots/Original-12px-ZH-settings.png" alt="Classic 12px · Chinese · settings" width="320"></a> |
+| [Classic 12px · English](original/roms/Original-12px-EN.bin) | <a href="images/screenshots/Original-12px-EN-main.png"><img src="images/screenshots/Original-12px-EN-main.png" alt="Classic 12px · English · file browser" width="320"></a> | <a href="images/screenshots/Original-12px-EN-settings.png"><img src="images/screenshots/Original-12px-EN-settings.png" alt="Classic 12px · English · settings" width="320"></a> |
+| [Chis 12px · Chinese](original/roms/Chis-12px-ZH.bin) | <a href="images/screenshots/Chis-12px-ZH-main.png"><img src="images/screenshots/Chis-12px-ZH-main.png" alt="Chis 12px · Chinese · file browser" width="320"></a> | <a href="images/screenshots/Chis-12px-ZH-settings.png"><img src="images/screenshots/Chis-12px-ZH-settings.png" alt="Chis 12px · Chinese · settings" width="320"></a> |
+| [Chis 12px · English](original/roms/Chis-12px-EN.bin) | <a href="images/screenshots/Chis-12px-EN-main.png"><img src="images/screenshots/Chis-12px-EN-main.png" alt="Chis 12px · English · file browser" width="320"></a> | <a href="images/screenshots/Chis-12px-EN-settings.png"><img src="images/screenshots/Chis-12px-EN-settings.png" alt="Chis 12px · English · settings" width="320"></a> |
 
 </details>
 
 <details>
-<summary><strong>Plus · sd2snes+ 2.19 / Plus 菜单</strong></summary>
+<summary><strong>Plus · sd2snes+ 2.19 Standard and Chis Cream</strong></summary>
 
-The standard and Chis editions use the same CF12 font and language resources. On the PSRAM VF407 running MoriLoader, copy [menus/](plus/menus/) and [lang/](plus/lang/) into the TF card’s `SD2SENS-CHIS/` directory. Both editions were tested on release 6 for first-boot clock setup, saving with A and returning to the file browser after a restart.
+On a PSRAM VF407 running MoriLoader, place the ROM you choose in `SD2SENS-CHIS/menus/` on the TF card and merge the [font and language files](plus/lang/) into `SD2SENS-CHIS/lang/`. Both editions use CF12 and were tested on MCU release 6 for first-boot clock setup and saving with A.
 
-普通版 `Plus-2.19.bin` 和起司娘版 `Chis-Cream-Plus.bin` 共用大字字库。在使用 MoriLoader 的 PSRAM VF407 上，将两份菜单放入 `SD2SENS-CHIS/menus/`，配套资源放入同级的 `lang/`。两版均已在第 6 版 MCU 固件上验证首屏校时和按 A 保存，重启后直接进入文件列表。
+| Menu ROM | File browser | Clock setup or settings |
+| --- | --- | --- |
+| [Plus Standard](plus/menus/Plus-2.19.bin) | <a href="plus/images/browser.png"><img src="plus/images/browser.png" alt="Standard file browser" width="320"></a> | <a href="plus/images/clock.png"><img src="plus/images/clock.png" alt="Standard clock setup" width="320"></a> |
+| [Plus Chis Cream](plus/menus/Chis-Cream-Plus.bin) | <a href="plus/images/chis-browser.png"><img src="plus/images/chis-browser.png" alt="Chis Cream file browser" width="320"></a> | <a href="plus/images/chis-settings.png"><img src="plus/images/chis-settings.png" alt="Chis Cream settings" width="320"></a> |
 
-| File browser / 文件列表 | Clock setup / 首屏校时 |
-| --- | --- |
-| <a href="plus/images/browser.png"><img src="plus/images/browser.png" alt="Plus file browser / Plus 文件列表" width="320"></a> | <a href="plus/images/clock.png"><img src="plus/images/clock.png" alt="Plus clock setup / Plus 校时界面" width="320"></a> |
-
-[Plus 2.19 upstream](https://github.com/ludufre/sd2snes/tree/6867510aba14693543577a87fa161595e1422b42) · [Menu sources / 菜单源码](plus/src/)
+[Menu sources and build instructions](plus/src/README.md) · [sd2snes+ 2.19](https://github.com/ludufre/sd2snes/tree/6867510aba14693543577a87fa161595e1422b42/snes)
 
 </details>
 
-[License / 许可](LICENSE) · [Font notices / 字体署名](LICENSES/)
+[License](LICENSE) · [Font notices](LICENSES/)
