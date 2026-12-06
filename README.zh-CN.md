@@ -26,7 +26,7 @@
 <details>
 <summary><strong>Plus · sd2snes+ 2.19 普通版与起司娘版</strong></summary>
 
-在使用 MoriLoader 的 PSRAM VF407 上，将选用的 ROM 放入 TF 卡的 `SD2SENS-CHIS/menus/`，将[配套字库](plus/lang/)合并到 `SD2SENS-CHIS/lang/`。两版共用 CF12 字库，均已在第 6 版 MCU 固件上验证首屏校时和按 A 保存。
+普通版保留经典蓝色界面，起司娘版使用奶油色背景和起司娘头像。两版都支持中文文件名，使用同一套[大字字库](plus/lang/)。
 
 | 菜单 ROM | 文件列表 | 校时或设置 |
 | --- | --- | --- |

@@ -10,4 +10,4 @@
 make -o const_lang.a65 -o const_lang_str.a65 -o const_lang_tab.a65 -o const_lang_cjk.a65 -o const_lang_fm.a65 m3nu.bin
 ```
 
-输出文件为 `m3nu.bin`。在 MoriLoader 上，按[对应版本](../menus/)命名菜单，搭配 [lang/](../lang/) 里的资源使用。字体声明见 [LICENSES/](../../LICENSES/)。
+构建输出为 `m3nu.bin`。[预编译菜单](../menus/)和[配套字库](../lang/)可直接下载。字体声明见 [LICENSES/](../../LICENSES/)。

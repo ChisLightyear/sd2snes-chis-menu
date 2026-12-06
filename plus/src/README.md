@@ -10,4 +10,4 @@ Use GNU Make, Python 3, the C preprocessor, and snescom/sneslink 1.8.1.1. Run th
 make -o const_lang.a65 -o const_lang_str.a65 -o const_lang_tab.a65 -o const_lang_cjk.a65 -o const_lang_fm.a65 m3nu.bin
 ```
 
-The build produces `m3nu.bin`. Use [the corresponding menu filename](../menus/) for MoriLoader and install the matching [language resources](../lang/). Font notices are in [LICENSES/](../../LICENSES/).
+The build produces `m3nu.bin`. The [prebuilt menus](../menus/) and [matching fonts](../lang/) are available separately. See [LICENSES/](../../LICENSES/) for font notices.

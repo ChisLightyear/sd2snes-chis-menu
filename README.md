@@ -26,7 +26,7 @@ Each of the six ROMs is 3 MiB and includes its font. Select an edition in the ta
 <details>
 <summary><strong>Plus · sd2snes+ 2.19 Standard and Chis Cream</strong></summary>
 
-On a PSRAM VF407 running MoriLoader, place the ROM you choose in `SD2SENS-CHIS/menus/` on the TF card and merge the [font and language files](plus/lang/) into `SD2SENS-CHIS/lang/`. Both editions use CF12 and were tested on MCU release 6 for first-boot clock setup and saving with A.
+The standard edition keeps the classic blue menu. Chis Cream uses a cream background and a Chis portrait. Both display Chinese filenames and share the same [large-font files](plus/lang/).
 
 | Menu ROM | File browser | Clock setup or settings |
 | --- | --- | --- |
