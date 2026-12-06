@@ -1,0 +1,1378 @@
+.link page $c0
+#define APUIO0                      $2140
+#define APUIO1                      $2141
+#define APUIO2                      $2142
+#define APUIO3                      $2143
+
+#define BG1_TILE_BASE               $5800
+#define BG2_TILE_BASE               $5000
+
+#define OAM_TILE_BASE               $6000
+
+/* ---- cover preview (16x16 OBJ sprites floating over the file list) ----
+   The cover is drawn with OBJ sprites (independent of the BG mode), so the file
+   list keeps its full Mode-5 hi-res 18 rows. It is a w_spr x h_spr grid of 16x16
+   sprites, 4bpp, up to 8 OBJ palettes (CGRAM 128..255), one palette per 16x16
+   block (the BLOCKMAP). The 4bpp tiles live in the FREED BG-cover VRAM region:
+   OBJ name base $2000 (256 tiles). The cover floats OPAQUE (OBJ priority 3) over
+   the top of the list. The MCU stages the cover into bank C9 (CMD_LOAD_COVER,
+   see src/cover.c, .cov v4). The whole upload is done synchronously in forced
+   blank (no VBlank overrun, no NMI work). The list/band/logo are untouched. */
+#define COVER_OBJ_VRAM_BASE         $2000      /* OBJ name-table base (VRAM words) */
+#define COVER_OBJ_CLEAR_LEN         $2000      /* bytes cleared at init (256 4bpp tiles) */
+#define COVER_OBSEL                 $01        /* $2101: size tbl0 (8/16), name sel 0, base $2000 */
+/* The header logo is now FULL-WIDTH (cols 0..31), so there is no blank cover area
+   to fill: the old COVER_BLANK_VRAM/COVER_BLANK_CHAR tile is gone. */
+#define COVER_OBJ_X_RIGHT           256        /* right edge of the cover = screen edge; the
+                                                  256 wrap is handled in cover_build_oam (lda #0). */
+#define COVER_OBJ_Y0                0          /* TEMP: top-right (Y=0) to preview overlap vs header */
+#define COVER_OBJ_MAX_W             8          /* 16-wide name grid -> <= 8 sprites wide */
+#define COVER_OBJ_MAX_H             8          /* 256-tile page -> <= 8 sprites tall */
+#define COVER_OBJ_ATTR              $30        /* OAM attr base: OBJ priority 3 (bits5-4), no flip */
+#define COVER_OAM_FIRST             0          /* first OAM slot used by the cover */
+#define COVER_OAM_LO_BYTES          256        /* 64 sprites * 4 bytes (whole cover OAM low table) */
+#define COVER_OAM_HI_BYTES          16         /* 64 sprites / 4 (whole cover OAM high table) */
+/* SNES Mouse pointer (mouse.a65): one 8x8 OBJ in the slot right after the cover's 64. OAM
+   priority rotation (MOUSE_OAM_ROT) puts it in front of them. Its tile is OBJ name $100 =
+   VRAM $3000 (second name table, between the cover's $2000-$2FFF and CJK region A at $3400),
+   colours from OBJ palette 7 (attr $3F = priority 3, palette 7, name table 2). */
+#define MOUSE_OAM_SLOT              64
+#define MOUSE_OAM_ADDR              $0080      /* OAMADD (words) of the slot: 2 words per sprite */
+#define MOUSE_OAM_HI                $0108      /* OAMADD of the high-table byte of slots 64-67 */
+#define MOUSE_OAM_ROT               $8080      /* $2102/$2103: rotation on, slot 64 first */
+#define MOUSE_VRAM                  $3000
+#define MOUSE_ATTR                  $3F
+#define MOUSE_CGADD                 $F0        /* OBJ palette 7 (| the entry) */
+#define MOUSE_YMAX                  223
+#define MOUSE_OAM_HIDDEN            $E0
+#define COVER_DEBOUNCE              6          /* frames to settle before requesting (must stay
+                                                  > the 3-frame d-pad auto-repeat so held scrolling
+                                                  never fires a cover; 6 = faster load, still safe) */
+#define COVER_TIMEOUT               180        /* frames before giving up on the MCU */
+/* ---- header logo (8bpp BG1, FULL-WIDTH 256x56; baked tiles in logo.a65) ----
+   The logo lives permanently in BG1_TILE_BUF cols 0..31 (written once at init);
+   the OBJ cover floats below it (COVER_OBJ_Y0), so the logo is never overwritten. */
+#define COVER_LOGO_VRAM            $6000      /* VRAM word dest for logo tile 0 (= char $300) */
+#define COVER_LOGO_CHAR            $0300      /* BG1 char number of logo tile 0 */
+#define COVER_LOGO_CGB             $40        /* CGRAM 64: logo palette base (pal 4+5, free) */
+#define COVER_LOGO_COLS            32         /* logo width in 8px tiles (256px, full-width cols 0..31) */
+#define COVER_LOGO_TILEBYTES       $3800      /* 32*7*64 = 14336 bytes */
+#define COVER_LOGO_PALBYTES        $0040      /* 32 colours * 2 = 64 bytes */
+/* bank-C9 staging layout (must match src/cover.h COVER_OFF_*) */
+#define SRAM_COVER_ADDR             $C90000
+#define COVER_C9_TILES              $C90000    /* 4bpp tiles (name-grid order) */
+#define COVER_C9_PAL                $C92000    /* up to 8 OBJ palettes, 16 BGR555 each */
+#define COVER_C9_BLOCKMAP           $C92100    /* per-16x16-block palette index (0..7) */
+#define THEME_INFO                  $C93A10    /* its answer: THEME_HAS_* (src/theme.h) */
+#define THEME_INFO_MAGIC            $C93A11    /* "TI" after it; an older firmware leaves bank $C9 as it was (src/theme.h) */
+#define COVER_C9_STATUS             $C93A00    /* meta: status,w_spr,h_spr,npal,rsvd,flags */
+#define COVER_C9_META_W             $C93A01    /* w_spr */
+#define COVER_C9_META_H             $C93A02    /* h_spr */
+#define COVER_C9_META_NPAL          $C93A03    /* n_palettes */
+#define COVER_STATUS_OK             $01
+
+/* ---- pre-boot game info screen (snes/gameinfo.a65) ----
+   One composited DirectColor (CG-Direct-Select) BG1 image (cover + screenshot,
+   utils/gen_dcimage.py) is staged by the MCU (CMD_GAME_INFO): 8bpp tiles -> bank
+   $CA, 16-bit tilemap -> bank $CB. The parsed metadata struct lands at GAMEINFO
+   ($FF7400, just after the favorites mirror); the menu reads it by fixed offset (mirror src/gameinfo.h). */
+#define GI_TILES                    $CA0000    /* 8bpp DirectColor tiles (.gd) / FMV frame tiles (.fmv) */
+#define GI_FMV_PAL                  $CA1B00    /* FMV frame palette (176B, 88 colours) right after the 6912B frame at GI_TILES; -> CGRAM 168 */
+#define GI_TMAP                     $CB0000    /* 16-bit BG tilemap (.gd) / .gcv cover palette (240B, 120 colours) -> CGRAM 48 */
+/* paletted band cover region (left): 16x16 tiles (128x128px) at col 1. Cover tiles DMA to window-0
+   ($2000 = char #256); 256 tiles span #256..511 ($2000..$3FFF) -- MUST stay <= 256 tiles or it spills
+   into $4000 (the body's BG2 font), corrupting the background (the bottom cover row overwrote BG2
+   font #0..31). 17 wide (272 tiles, -> $41FF) did exactly that. Cell (r,c) -> char GI_COVER_CHAR0 + r*GI_COVER_W + c. */
+#define GI_COVER_CHAR0              $0100      /* window-0 first tile char (#256) */
+#define GI_COVER_COL0              1          /* cover left column in the 32-wide band (px 8) */
+#define GI_COVER_ROW0              0
+#define GI_COVER_W                 16         /* cover width  in tiles (128 px) */
+#define GI_COVER_H                 16         /* cover height in tiles (128 px) -- 16x16 = 256 = window-0 cap */
+
+/* gameinfo_meta_t. MUST sit AFTER the favorites mirror ($FF6000..$FF73FF) -- overlapping it
+   clobbers the favorites list when a favorite's info panel opens. Lockstep with src/memmap.h. */
+#define GAMEINFO                    $FF7400    /* gameinfo_meta_t (src/gameinfo.h) */
+#define GI_STATUS                   $FF7402    /* 0 NONE, 1 OK, 2 ERROR */
+#define GI_FLAGS                    $FF7403    /* bit0 = image.gd staged */
+#define GI_IMG_W                    $FF7404    /* image width in 8x8 tiles */
+#define GI_IMG_H                    $FF7405    /* image height in tiles */
+#define GI_IMG_NTILES               $FF7406    /* unique tiles (uint16) */
+#define GI_TITLE                    $FF7408    /* char[40] font-encoded */
+#define GI_DEVELOPER                $FF7430    /* char[40] */
+#define GI_YEAR                     $FF7458    /* char[6]  e.g. "1994" */
+#define GI_PLAYERS                  $FF745E    /* char[4]  e.g. "2" */
+#define GI_GENRE                    $FF7462    /* char[32] */
+#define GI_CHIP                     $FF7482    /* char[24] */
+#define GI_DESCRIPTION              $FF749A    /* char[256] one line; menu word-wraps */
+#define GI_FMV_FPS                  $FF759A    /* FMV playback fps (when GI_FLAG_FMV) */
+#define GI_FMV_FRAMES               $FF759B    /* FMV total frames (uint16; info/debug) */
+#define GI_PUBLISHER                $FF759D    /* char[40]: publisher, APPENDED at offset 413 of gameinfo_meta_t
+                                                   (right after GI_FMV_FRAMES) so the fields above keep their
+                                                   addresses -- the assembly reads every GI_* by fixed address,
+                                                   and inserting next to GI_DEVELOPER, where the key sits in the
+                                                   .yml, would have shifted eight symbols at once. An old
+                                                   firmware never writes here, so gi_build_body_normal skips the
+                                                   whole row when byte 0 reads $00 or $FF. Lockstep with
+                                                   src/gameinfo.h. */
+#define GI_CRC                      $FF75C8    /* the ROM's CRC32 for the title row (gicrc.a65): +0 8 hex digits
+                                                  + NUL, +9 state (1 pending, 2 ready, 3 failed), +10 'C' +11 'R'.
+                                                  No magic = an older firmware: no CRC, title as before.
+                                                  Lockstep with SRAM_GAMEINFO_CRC_ADDR in src/memmap.h */
+#define GI_TITLEX                   $FF7E00    /* the full title char[128] (valid with the GI_CRC magic); lockstep
+                                                  with SRAM_GAMEINFO_TITLEX_ADDR (the MCU's CRC cache follows at
+                                                  $FF7E80, 64 B) */
+#define GI_DESC_EXT                 $FF7600    /* full description char[2048] NUL-term staged by CMD_GI_DESC_FULL;
+                                                  first byte 0 = invalid -> menu falls back to GI_DESCRIPTION;
+                                                  lockstep with SRAM_GAMEINFO_DESCEXT_ADDR in src/memmap.h */
+#define GI_STATUS_OK                $01
+#define GI_FLAG_IMAGE               $01        /* legacy DirectColor .gd (RETIRED; band is paletted) */
+#define GI_FLAG_FMV                 $02        /* cover-LESS <rom>.fmv v4 screenshot/animation staged at
+                                                  GI_TILES ($CA0000); 1 frame = static, N = animated;
+                                                  pumped by CMD_FMV_NEXT (see snes/gameinfo.a65) */
+#define GI_FLAG_COVER               $04        /* <rom>.gcv paletted 120c cover staged (CGRAM 48..167);
+                                                  without it the cover region shows the gradient */
+#define GI_FLAG_COVER_OBJ           $08        /* FALLBACK (no .gcv): the <rom>.cov staged in C9 -> float it
+                                                  as OBJ box-art CENTERED in the .gcv 128x128 cover box.
+                                                  Mutually exclusive with GI_FLAG_COVER (.gcv wins). */
+/* ---- small (half-size) cover: WRAM scratch + downscale LUT ----
+   When ShowCovers == 2 the menu resamples the staged 16x16-block tiles down to
+   one 8x8 tile per block (nearest-neighbour, even pixels) into COVER_SMALL_TILEBUF,
+   then draws the cover as 8x8 OBJ sprites (COVER_OBSEL already selects the 8/16
+   size pair). COVER_PACKTBL is a 256-byte LUT that gathers a byte's 4 even bits
+   into the low nibble; it is built once at boot. Both live in free WRAM after the
+   cover OAM shadow ($7EC000+256) and below WRAM_ROUTINE ($7EF000). */
+#define COVER_SMALL_TILEBUF         $7EC100    /* resampled 8x8 tiles (dense, <= w*h*32 = 2048 B) */
+#define COVER_PACKTBL               $7ED100    /* 256-byte even-bit-pack LUT (built at init) */
+#define COVER_PACKTBL_W             $D100      /* low 16 of COVER_PACKTBL for abs,Y reads (DB=$7E) */
+#define COVER_SMALL_OBJ_STEP        8          /* small sprite pitch in px (8x8 OBJ) */
+
+#define MCU_CMD                     $002A00
+#define SNES_CMD                    $002A02
+#define MCU_PARAM                   $002A04
+#define BRAM_ROUTINE                $002A10
+#define WARM_SIGNATURE              $002AFD
+#define WARM_COMPLEMENT             $002AF9
+#define SAVED_SP                    $002AFB
+
+#define BGM_STATE                   $002AF7 /* fork: menu-music runtime state. Lives in the $2A
+                                              FPGA region, which is NOT cleared by clear_wram and
+                                              survives a reset, so coldboot explicitly zeroes it
+                                              (main.a65) -- every non-warm reset lands in coldboot.
+                                              0=not loaded (reload), 1=playing, 2=tried-no-spc,
+                                              3=music off + DSP-unmute stub running (keeps the
+                                              cart MSU-1 DAC audible for the menu sound effects),
+                                              4=tried-no-spc + DSP-unmute stub running. */
+
+#define BRAM_PAYLOAD                $002A10
+#define BRAM_RETURN_VECTOR          $002A6C
+#define BRAM_RESET_HOOK             $002A7D
+#define NMI_WRAM_CHEATS             $002AD8
+#define NMI_PAD                     $002BF0
+#define NMI_CMD                     $002BF2
+#define BRAM_UNLOCK                 $002BF4
+#define MIRROR_4200                 $002BFA
+#define PAD_LATCH                   $002BFB
+#define NMI_BUTTONS_ENABLE          $002BFC
+#define NMI_VECT_DISABLE            $002BFD
+#define NMI_WRAM_PATCH_DISABLE      $002BFE
+#define NMI_WRAM_PATCH_COUNT        $002BFF
+#define NMI_EXEC                    $002C00
+#define WINDOW_STACK_BASE           $7E2000
+
+/* iris_out $420c HDMA-enable selector byte. Lives in the iris WRAM scratch block
+   ($7E8000..$7E9FFF; free byte after IRIS_TMP8 $8402, see iris.a65). game_handshake
+   (main.a65) writes it right before `jsl iris_out`: $59 = menu set (keep ch0/3/4 scroll
+   + mode-switch, add ch6 window) or $48 = game-info ficha set (keep only ch3 = the ficha's
+   mode3->mode5 split + ch6 window). iris.a65 reads it at the $420c swap. The value is
+   discriminated by screen_dma_disable (=1 <=> the ficha is still on the PPU => $48). */
+#define IRIS_HDMA_EN                $7E8408
+
+/* game_handshake save slot for screen_dma_disable's original value. During an MCU load the
+   browser list DMA is frozen (screen_dma_disable=1) so its per-frame tile-buffer DMA can't
+   glitch a frame (the 1-frame black flash on GI-off loads); the original is restored before
+   the iris set is picked and in the NACK error path. Free byte in the iris scratch block. */
+#define GH_SDD_SAVE                 $7E8409
+
+/* Game-info (ficha) band tilemap scratch, 1024 bytes ($7E8800..$7E8BFF), in the same free
+   iris block. It USED to sit on WINDOW_STACK_BASE ($7E2000) and quietly ate the first KB of
+   the window stack: harmless from the browser (empty stack) but destructive from the MENU
+   (Menu > Recents/Favorites keeps mainmenu + show_menu + the FUNC greyout pushed), where the
+   later pop_window calls replayed the ficha's blank char ($03D8) as tilemap -- the "browser
+   turns into rows of garbage on leaving the menu" bug. Keep it clear of IRIS_* / GH_SDD_SAVE
+   (which end at $7E840A) and below BG2_TILE_BUF. */
+#define GI_TMAP_BUF                 $7E8800
+
+/* (the iris-frame sampler that used to live here is gone -- see LOAD_NACK) */
+
+#define BG2_TILE_BUF                $7EA000
+#define BG1_TILE_BUF                $7EB000
+
+/* Scrolling background (menubg.a65). The text of rows 8..29 is composed into ONE layer, BG2:
+   each cell (two columns) shows a PAIR of glyphs, a tile pair that a cache of pairs keeps in
+   VRAM, so BG1 is free for the background. $7ED200-$7EEFFF is zeroed by setup_gfx (BGX_ON = 0
+   until setup_hdma turns the mode on again); the $7F part is the mode's alone while it is on
+   (only a CJK language would load its file there, and that turns the mode off). */
+#define BGX_ON                      $7EE800    /* BGX_ON_MAGIC = composed mode on */
+#define BGX_ON_MAGIC                $A5
+#define BGX_SCAN                    $7EE801    /* the slow sweep's next row (0..21) */
+#define BGX_STOP                    $7EE803    /* why the last row stopped: 1 time, 2 queue full, 3 cache full */
+#define BGX_STTOT                   $7EE804    /* word: pairs queued so far (the compositor's) */
+#define BGX_UPTOT                   $7EE806    /* word: pairs sent so far (the NMI's) */
+#define BGX_HX                      $7EE808    /* word, 8.8: BG1 hscroll */
+#define BGX_VY                      $7EE80A    /* word, 8.8: BG1 vscroll */
+#define BGX_DXS                     $7EE80C    /* word, 8.8: the background's step per frame, + = right */
+#define BGX_DYS                     $7EE80E    /* word, 8.8: + = up */
+#define BGX_THM                     $7EE810    /* 1 = the background is the theme's (THEME_BG) */
+#define BGX_CPUV                    $7EE817    /* S-CPU version ($4210 & 15) */
+#define BGX_HINTALL                 $7EE818    /* a window came or went: look at every row */
+#define BGX_BUSY                    $7EE819    /* bgx_work is running (IRQ or idle) */
+#define BGX_IDLE                    $7EE81A    /* bgx_work called from the idle loop */
+#define BGX_NOIDLE                  $7EE81B    /* frames since the idle loop last ran */
+#define BGX_VMAX                    $7EE81C    /* debug: latest line bgx_work ended on */
+#define BGX_NMIV                    $7EE81E    /* debug: the latest line bgx_nmi ended on ($ffff = past VBlank) */
+#define BGX_NGC                     $7EE820    /* debug: collections so far */
+#define BGX_NROWS                   $7EE822    /* debug: rows composed so far */
+#define BGX_NSTAGED                 $7EE824    /* debug: pairs queued so far (same as STTOT, never reset) */
+#define BGX_NCYC                    $7EE826    /* debug: lines spent composing rows */
+#define BGX_NSHIFT                  $7EE828    /* debug: rows taken from a neighbour's composition */
+#define BGX_COMMIT                  $7EE830    /* the published rows are a whole screen: the NMI shows them */
+#define BGX_COMMITQ                 $7EE832    /* word: BGX_STTOT at the commit (their pairs) */
+#define BGX_PEND                    $7EE834    /* rows published since the last commit */
+#define BGX_PENDF                   $7EE835    /* frames they have waited (the NMI counts) */
+#define BGX_NCOMMIT                 $7EE836    /* debug: commits so far (word) */
+#define BGX_NMIF                    $7EE838    /* word: NMI scratch */
+#define BGX_NMIN                    $7EE83A    /* word: NMI scratch */
+#define BGX_SWEEP                   $7EE855    /* bgx_row is the slow sweep's (it gives way to the menu) */
+#define BGX_QUIET                   $7EE854    /* frames since the last hint (the NMI counts, 255 = a long time) */
+#define BGX_GCST                    $7EE852    /* word: BGX_STTOT when the idle loop found nothing to collect */
+#define BGX_SV7                     $7EE84A    /* 8 B: channel 7's registers while the NMI uses it */
+#define BGX_HINT                    $7EE8A0    /* 32 B, by map row: something printed there */
+#define BGX_HDMA_MODE               $7EE8C0    /* 11 B: $2105-$2108 per region */
+#define BGX_HDMA_CB                 $7EE8D0    /* 7 B: $210B per region */
+#define BGX_HDMA_SCR                $7EE8E0    /* 16 B: BG1 scroll per region */
+#define BGX_BOUND                   $7EE942    /* bgx_loop_gate: compose only until BGX_VLAST (a screen's own loop) */
+#define BGX_RESUME                  $7EE943    /*   the hinted row it stopped at, to go on from there */
+#define BGX_RCNT                    $7EE944    /*   rows left to look at in this pass */
+#define BGX_LSEL                    $7EE946    /* BGX_LSEL_MAGIC: setup_hdma decides by cur_lang, not CFG_LANGUAGE */
+#define BGX_LSEL_MAGIC              $C7        /*   (bgx_lang_gate; a magic, as clear_wram leaves $55) */
+#define BGX_HDMA7                   $7EE948    /* 1 = channel 7 is the keyboard cursor's HDMA (kbdcur.a65): the
+                                                  compositor copies tiles with MVN, no GP-DMA on it outside the NMI */
+/* bank $7F (the CJK cache keeps $7F0000-$7F1FFF): the pair cache. A region is rows 8..19 (A)
+   or rows 20..29 (B); per-region tables are BGX_RO2 or BGX_RO4 apart. Glyphs are kept as
+   2 * glyph (the tile buffers' tile number, space folded into 0). */
+#define BGX_STAGE                   $7F2000    /* the queue: BGX_QN pairs of tiles, 32 B each */
+#define BGX_SB                      $7F3400    /* 512 words per region: the slot's second glyph */
+#define BGX_SA                      $7F3C00    /*   its first glyph */
+#define BGX_SM                      $7F4400    /*   its map word (tile | priority) */
+#define BGX_FREE                    $7F4C00    /* 512 words per region: free slots (a stack of RO4 + slot * 2) */
+#define BGX_VA                      $7F7800    /* 512 words per region: the slot's VRAM address */
+#define BGX_TBLOK                   $7F7FFC    /* BGX_TBLMAGIC once BGX_SM / BGX_VA are filled in. ZERO slack:
+                                                  region B's last slot (509 of 510) is BGX_VA + $400 + 509 * 2 =
+                                                  $7F7FFA-$7F7FFB; one more slot per region would land on it */
+#define BGX_BGMAPC                  $7FC800    /* 2 KB: the background map, built once */
+#define BGX_TMAPC                   $7FD000    /* 2 KB: the blank text map, built once */
+#define BGX_PMAPC                   $7FD800    /* 22 * 64 B: the blank physical rows, built once */
+#define BGX_STQ                     $7F8000    /* BGX_QN words: the VRAM address of each queued pair */
+#define BGX_V                       $7F8100    /* scratch (DB = $7F) */
+#define BGX_PAL                     $7F8100
+#define BGX_W1                      $7F8102
+#define BGX_PG                      $7F8108    /* bgx_take: the other row's offset */
+#define BGX_XEND                    $7F810A
+#define BGX_ROH                     $7F810C    /* 0 or $1000: the region's hash table */
+#define BGX_RO4                     $7F810E    /* 0 or $400 */
+#define BGX_REG                     $7F8110
+#define BGX_BLANKW                  $7F8112    /* the region's blank map word */
+#define BGX_T1                      $7F8114    /* the row (0..21) */
+#define BGX_T2                      $7F8116
+#define BGX_SLOT                    $7F8118
+#define BGX_XROW                    $7F811A    /* the row's offset in the tile buffers */
+#define BGX_FREEN                   $7F811E    /* 2 words: free slots per region, * 2 */
+#define BGX_TMP                     $7F8122
+#define BGX_NSL                     $7F8124    /* slots in this region */
+#define BGX_GCROW                   $7F8126    /* the row being composed has had its collection */
+#define BGX_GCR                     $7F812E    /* the collector's row */
+#define BGX_PROW                    $7F8130    /* the physical row being composed */
+#define BGX_PROWO                   $7F8132    /*   * 64 */
+#define BGX_PSCAN                   $7F8134    /* where the next free physical row is looked for */
+#define BGX_CQO                     $7F8136    /* bgx_eq's cell compare scratch */
+#define BGX_CQ2                     $7F8138
+#define BGX_CQ1                     $7F813A
+#define BGX_CKA                     $7F813C
+#define BGX_CKB                     $7F813E
+#define BGX_CKP                     $7F8140
+#define BGX_CKA2                    $7F8142
+#define BGX_CKB2                    $7F8144
+#define BGX_CKP2                    $7F8146
+#define BGX_NEXT                    $7F8148    /* 2 words: slots handed out so far per region, * 2 */
+#define BGX_DP                      $0F00      /* bank 0 page the compositor uses as its direct page */
+#define BGX_CUR                     $7F8200    /* 22 B: the physical row each map row holds now */
+#define BGX_DISP                    $7F8220    /* 22 B: the physical row the screen shows */
+#define BGX_RC                      $7F8240    /* BGX_NP B: how many of CUR and DISP name each physical row */
+#define BGX_PMAP                    $7FA400    /* BGX_NP physical rows of 64 B: map words */
+#define BGX_PSRC2                   $7FB000    /*   the BG2 words they were composed from */
+#define BGX_PSRC1                   $7FBC00    /*   the BG1 words */
+#define BGX_NP                      48         /* physical rows (22 held + 22 shown + 1 being composed) */
+#define BGX_HT                      $7F8400    /* 2048 words per region ($1000 apart): pair hash -> RO4 + slot * 2 + 2 */
+#define BGX_QN                      128        /* pairs the queue holds */
+#define BGX_ROWS                    22         /* map rows 8..29 */
+#define BGX_TEXTMAP                 $5400      /* VRAM: BG2 map of the body (32x32) */
+#define BGX_BGMAP                   $5C00      /* VRAM: BG1 map of the body (32x32) */
+#define BGX_BGVRAM                  $7C00      /* VRAM: background tiles, after the header logo (to $7DFF, a theme's to $7FFF) */
+#define BGX_BGTILE                  960        /* their first BG1 tile number (body BG1 char base $4000) */
+#define BGX_BGPAL                   7          /* BG1 palette 7 = CGRAM 112-127 */
+/* A theme's background (.thm v2, slots 9-12), written by the MCU's theme_apply on every menu
+   load: the magic only when the theme carries all four parts, 0 otherwise. Lockstep with
+   SRAM_THEME_BG_ADDR in src/memmap.h. */
+#define THEME_BG                    $FA9000    /* "TBG1" */
+#define THEME_BG_PRM                $FA9004    /* dx, dy (8.8), flags (bit0 hires), log2 w, log2 h, 0 */
+#define THEME_BG_PAL                $FA9010    /* 32 B: BG1 palette 7 */
+#define THEME_BG_TILES              $FA9040    /* 2048 B: 32 cells of two 4bpp tiles */
+#define THEME_BG_MAP                $FA9840    /* 2048 B: 32x32 words, cell*2 | flips */
+#define THEME_BG_MAGIC_LO           $4254      /* "TB" */
+#define THEME_BG_MAGIC_HI           $3147      /* "G1" */
+#define THEME_BG_NONE_HI            $3047      /* "G0": a theme without a background (the menu shows none) */
+
+/* CJK glyph cache (cjk.a65). An ideograph is a 16-px BG1 cell: two consecutive 4bpp tiles in a
+   VRAM SLOT, loaded when a string first prints it and recycled when nothing shows it any more.
+   Slots map to tiles through CJK_SLOT_TILE, so the pool can live wherever the screen has room:
+     normal  region A = BG1 tiles $340-$3FF (VRAM $3400-$3FFF; no menu screen uses it), slots
+             0..95; region B = tiles $200-$2FF (VRAM $2000-$2FFF, the box-art OBJ tiles), slots
+             96..223, ONLY while a menu has hidden the cover (cover_menu_off) -- every cover
+             upload first moves what B still shows into A (cjk_evict_b);
+     ficha   the game-info screen fills $2000-$3FFF with its band: the slots are the band's
+             EMPTY tiles (transparent cover tiles, which the band then maps to its blank
+             char), set up by cjk_ficha_begin; the menu's tables are saved and come back on
+             the way out (cjk_vram_restore, run by setup_gfx).
+   A glyph is 64 bytes in its sheet (two 4bpp tiles, planes 2/3 zero): one DMA per upload.
+   The tables live in WRAM bank $7F, which the menu does not otherwise use (always long
+   addressing); they survive a warm reset and are zeroed at cold boot by cjk_init. */
+#define CJK_VRAM_A                  $3400
+#define CJK_TILE_A                  $0340
+#define CJK_NSLOTS_A                96
+#define CJK_TILE_B                  $0200
+#define CJK_NSLOTS                  224        /* A + B (and the ficha's cap) */
+#define CJK_LEAD0                   $FA        /* lead bytes $FA-$FF (build_const.py) */
+#define CJK_MARK                    $B0        /* first byte of a string with glyphs: the optional
+                                                  alignment column (build_const.py CJK_MARK) */
+#define CJK_SPACE_TILE              $0040      /* tile 2*' ': the blank BG2 half beside a glyph */
+#define CJK_PER_NMI                 12         /* glyph uploads per VBlank (one 64-byte DMA each); measured, see cjk_nmi */
+#define CJK_G2S                     $7F0000    /* glyph -> slot+1, 1 byte per glyph (768) */
+#define CJK_S2G                     $7F0300    /* slot -> glyph+1, 1 word per slot (0 = free): $0300-$04BF.
+                                                  The tables below are packed: a table that grows must
+                                                  push the next one (an overlap once let the NMI's dirty
+                                                  flags erase slot bindings) */
+#define CJK_DIRTY                   $7F04C0    /* slot needs uploading (1 byte per slot) */
+#define CJK_GCMARK                  $7F05A0    /* collector scratch (1 byte per slot) */
+#define CJK_SLOT_TILE               $7F0680    /* slot -> BG1 tile number (word per slot) */
+#define CJK_TILE_SLOT               $7F0840    /* (tile-$200)/2 -> slot+1, for the collector (256 B) */
+#define CJK_NDIRTY                  $7F0940    /* slots waiting for the NMI (byte) */
+#define CJK_TOFU                    $7F0941    /* glyphs printed as '?' (no slot free), saturating */
+#define CJK_LANG_CUR                $7F0942    /* the CJK language whose file is in $7F (column; 0 = none) */
+#define CJK_NACTIVE                 $7F0943    /* slots the allocator may use (byte) */
+#define CJK_BOK                     $7F0944    /* 1 = region B usable (the cover is hidden) */
+#define CJK_MODE                    $7F0945    /* 0 = normal, 1 = ficha */
+#define CJK_EVLIVE                  $7F0947    /* cjk_evict_b runs with the screen on: moved glyphs go to the NMI */
+#define CJK_EVMOVED                 $7F0948    /* the live eviction moved a glyph: wait for the NMI to send it */
+#define CJK_GCDRY                   $7F0946    /* the last collection freed nothing: the next CJK_GC_SKIP
+                                                  allocations that fail skip it (one scan per run, not per glyph) */
+#define CJK_GC_SKIP                 32
+#define CJK_TMP                     $7F0950    /* main-loop scratch: +0 count, +2 glyph, +4 slot, +6 */
+#define CJK_NTMP                    $7F0958    /* NMI-side scratch (the NMI can land between a
+                                                  main-loop write and read of CJK_TMP) */
+#define CJK_REMAP                   $7F0A00    /* cjk_evict_b: (tile-$200)/2 -> new tile (word, 256) */
+#define CJK_FBLANK                  $7F0C00    /* ficha: 1 bit per band tile (#0-255): empty, given to the cache */
+#define CJK_SAVE                    $7F0C40    /* ficha: the menu's G2S (768) + S2G (448) */
+/* The BG2 pool: a glyph that starts on an EVEN column (BG2's) gets a 16-px BG2 cell there,
+   so a CJK string never needs a blank column to reach BG1 (it used to start one column late,
+   misaligned with ASCII rows and spilling into window borders). The cells are BG2 tiles in
+   the lower screens of both 32x64 tilemaps, which the menu never shows (its HDMA scroll ends
+   on row 29; the NMI uploads rows 9..31): tiles 640..767 = VRAM $5400 (BG2 map rows 32..63),
+   896..1023 = $5C00 (BG1 map rows 32..63); 2bpp, 32 bytes a cell. Off on the game-info screen
+   (CJK_MODE): there an even start still pads (cjk_print_bg2). */
+#define CJK2_NSLOTS                 128
+#define CJK2_TILE_A                 640        /* slots 0..63: tile 640 + 2s, VRAM $5400 + 16s */
+#define CJK2_TILE_B                 768        /* slots 64..127: tile 768 + 2s (= 896 + 2(s-64)) */
+#define CJK2_G2S                    $7F1100    /* 768 B: glyph -> BG2 slot + 1 */
+#define CJK2_S2G                    $7F1400    /* 128 words: BG2 slot -> glyph + 1 */
+#define CJK2_DIRTY                  $7F1500    /* 128 B */
+#define CJK2_MARK                   $7F1580    /* 128 words: the collector's marks */
+#define CJK2_NEXT                   $7F1680    /* round-robin start of the allocator */
+#define CJK2_GCDRY                  $7F1681    /* failed allocations left to skip the collector */
+#define CJK_WMODE                   $7F1682    /* cjk_walk_stack: what to do with each word */
+#define CJK2_TMP                    $7F1690    /* scratch (16 B) */
+#define CJK_DQ_HEAD                 $7F16A0    /* the upload queue (cjk_qpush / cjk_nmi): next to send */
+#define CJK_DQ_TAIL                 $7F16A2    /*   ... next free entry */
+#define CJK_EDGE                    $7F16A4    /* cjk_window_edge scratch (12 B) */
+#define CJK_DQ_SIZE                 512        /* entries (power of two, > 224 + 128) */
+#define CJK_DQ                      $7F1700    /* 512 words: BG1 slot, or $8000 | BG2 slot */
+#define CJK_INIT_END                $1B00      /* cjk_init zeroes $7F0000 up to here */
+#define CJK_WRAM_WAIT               $7F1F00    /* cls_load's bounded wait for the MCU, run from WRAM */
+#define CLL_WRAM_LEN                32         /* >= cll_wram_end - cll_wram (cjk.a65) */
+/* The active CJK language: /sd2snes/lang/<code>.bin (build_const.py), copied to $7F:CJK_LANG_BASE.
+   Header (16 B): "SDL1", column, version, pool_len, sheet_addr, nglyphs, total_len (words LE).
+   Every address in it (dispatch-table words, sheet_addr) is absolute in bank $7F. */
+#define GI_CJK_SHEET                $CBC000    /* glyphs 640+ (lead $FF): the game-info screen's CJK text, drawn
+                                                  by the firmware (SRAM_GAMEINFO_CJK_ADDR, src/memmap.h) */
+#define CJK_LANG_BASE               $7F2000
+#define CJK_LANG_SHEET              $7F2008    /* header word: address of the glyph sheet in $7F */
+#define CJK_LANG_MAX                $DF00      /* $7F2000..$7FFEFF ($7FFFE0 = launch trampoline) */
+#define LANG_STAGE                  $D00000    /* the MCU stages the file here (SRAM_LANG_STAGE_ADDR,
+                                                  time-shared with the cheat records); lockstep src/memmap.h */
+#define CMD_LOAD_LANG               $4c        /* SNES_CMD_LOAD_LANG: MCU_PARAM = the 2-letter code */
+#define COVER_OAM_LO                $7EC000    /* cover OAM low-table shadow (64 sprites*4) */
+
+#define WRAM_ROUTINE                $7EF000
+#define WRAM_STORE_BLOCKRAM_ROUTINE $7EF080
+#define WRAM_FADELOOP               $7EF100
+#define WRAM_WAIT_MCU               $7EF200
+#define WRAM_LOAD_ULTRA16_CFG       $7EF210
+
+/* Browser directory buffer (pointer table; the MCU keeps the file-string table one
+   bank up at base+$10000). Moved $C2 -> $DB when the menu image grew to 3 banks
+   ($C0-$C2). The stored entries are offsets relative to $C00000, so every reader
+   (adc #$c0 sites in filesel.a65 and friends) followed the move for free; the
+   end-of-list sentinel `cmp #$c0` stays valid because no entry can point into $C0.
+   Lockstep with SRAM_DIR_ADDR in src/memmap.h. */
+#define ROOT_DIR                    $DB0000
+
+/* $FF0C00-$FF0C07: savestate diagnostics, all zeroed by ss_init every game load.
+   $FF0C00-01 = SS_DIAG_REJECT (word: reject counter + resume-watchdog breadcrumb),
+   $FF0C02-03 = SS_DIAG_WHOLE (last COMPLETE pad that also carried a mask bit),
+   $FF0C04-05 = SS_DIAG_PARTIAL (last mid-fill pad it could not use),
+   $FF0C06-07 = SS_FILL_TICK (throttle counter of the bounded fill wait).  Defined in
+   snes/savestate.i65; listed here so the next BSRAM allocation knows the range
+   is taken.  Lockstep note also in src/memmap.h. */
+/* $FF0C40-$FF0C4F: card overlay load timing probe of a firmware measurement build
+   (make OVL_TIMING=1, src/ovl.c); MCU-written, read over USB, never by the menu.
+   Reserved as SRAM_OVL_TIMING_ADDR in src/memmap.h. */
+#define NUM_CHEATS                  $FF0700
+#define SS_SCENE_GATE               $FF0702 /* overlay scene-gate arm flag, written by the firmware on EVERY game load (savestate.c) = "this game needs the probe gated on scene liveness" (core+checksum keyed; today Super Mario RPG (US) on SA-1 only). 1 => the probe must also see bit0 of $F90720 (the FPGA scene_fresh bit from cheat.v: pad written to SA-1 IRAM $3010/$3011 or $4218/$4219 polled within ~49-73ms) before opening the overlay, because the NMI hook also fires on scene transitions where the frame loop is parked mid-RPC and opening there hangs the game on resume. $FF0702..$FF070F gap ($FF0704..$FF0707 now hold the in-game menu combo pair, so it is full). Lockstep with SS_SCENE_GATE_ADDR in src/memmap.h. */
+#define SS_OVL_APUFIX_GATE          $FF0703 /* 1 => run the game savestate fix code at CS_FIXES ($FE1014) once more when the in-game overlay CLOSES, right before the game resumes. Armed per game by the firmware (savestate.c) from the header checksum, 0 for everything else. Why it exists: the fix blobs in savestate_fixes.yml re-synchronise a WRAM shadow of the APU handshake with the live $214x port, and until now they only ran on savestate save/load (audio_fix in snes/savestate.a65). Star Ocean (chk 13B8) waits on that shadow INSIDE its V-IRQ handler with an unbounded spin (LDA $2140 : CMP $2140 : BNE : EOR $4A : BPL, at $C0:0331 / $C0:035F / $C0:1ECB, all reached from the handler at $C0:0221), so any drift across an overlay open/close deadlocks the handler on resume: the picture stays as the overlay restored it and the game never repopulates OAM. Running the same blob on close makes that spin pass at least once. Kept opt-in per game because a blob is free-form code (some write immediates, one writes $2140 itself) and firing it on every overlay close for every game would be a much wider change of behaviour. $FF0702..$FF070F gap ($FF0704..$FF0707 now hold the in-game menu combo pair, so it is full). MERGE HAZARD: the v2.16 branch uses $FF0703 as the savestate-thumbnail validity mask -- whichever side merges second must move one of the two. Lockstep with SS_OVL_APUFIX_GATE_ADDR in src/memmap.h. */
+#define MENU_COMBO                  $FF0704 /* word: the armed in-game menu combo, published per game load by the firmware (src/cheat.c) = CFG.ingame_buttons_menu, default $4230. ss_init patches it into the ss_ovl_mask_cur / ss_ovl_mask_prev operands and hands it to ss_hot_mask_build, so the probe keeps `and #imm` (3 cycles) instead of `and @long` (6). The mid-frame pre-check reads this address directly: it can run before ss_init does (ss_init is only reached from the vblank entry), so a patched operand would deadlock a game whose frame loop is IRQ-only. Never 0 (src/cfg.c rejects it). Lockstep with SRAM_MENU_COMBO_ADDR in src/memmap.h. */
+#define MENU_COMBO_INV              $FF0706 /* word: ~MENU_COMBO, same firmware call. Stale-publication check: a new m3nu.bin can run against an old MCU that never writes here, and this region survives resets, so "nonzero" proves nothing. ss_init requires (MENU_COMBO ^ MENU_COMBO_INV) == $FFFF and uses $4230 otherwise. Fills the gap. $FF0718..$FF071F are NOT free (SS_OBC1_GATE, SS_SDD1_GATE, CHEAT_MASTER, SS_STAGED_SLOT, PATCH_HDR_SEL, LOAD_NACK, the export result and SS_CX4_GATE live there, defined further down): the next allocation goes after ONB_START, at $FF07EA or above. Lockstep with SRAM_MENU_COMBO_INV_ADDR in src/memmap.h. */
+#define SS_SCENE_FRESH              $F90720 /* FPGA-served scene-liveness bit (bit0; the rest reads 0). Decoded by verilog/sd2snes_sa1/main.v inside the IS_PATCH identity window, so it is only readable while the hook holds the snescmd unlock -- exactly when the probe runs. Read only when SS_SCENE_GATE is 1; on cores that do not decode it the address reads back PSRAM. */
+#define CHEAT_WIN_BASE              $FF0708 /* absolute base index of the 64-name window RESIDENT in CHEAT_NAMES ($FF8000). MCU-owned (published = 0 at game load and on each CMD_CHEAT_NAMES_WINDOW). The overlay maps an absolute cheat index to its window slot: (idx - CHEAT_WIN_BASE)*CHEAT_NAME_LEN. Free $FF0702..$FF070F gap. Lockstep with SRAM_CHEAT_WIN_BASE_ADDR in src/memmap.h. */
+#define CHEAT_OVL_GATE              $FF0710 /* in-game cheat overlay arm flag, set by firmware at game load (= CFG.enable_cheat_overlay && !special_chip). The savestate-handler probe reads it; 0 => don't open. Free $FF0701..$FF07FF gap. */
+/* $FF0711 is FREE (was PPU_CLEAR_GATE: the PPU is now cleared on every launch). Lockstep with SRAM_FLAGROW_FREE_ADDR in src/memmap.h. */
+#define SS_DSP_GATE                 $FF0712 /* DSP1-4 savestate present flag (firmware-armed = fpga_conf==FPGA_DSP && !ST0010). Handler reads it to decide whether to capture/restore the DSP. Same $FF0701..$FF07FF gap. Lockstep with SS_DSP_GATE_ADDR in src/memmap.h. */
+#define SS_DSP_WINDOW               $E80000 /* DSP1-4 data-RAM + scan register-file window (banks $E8-$EF, off $0000-$07FF). $07FF = halt control (write bit0=halt, read bit0=halted). Live only while the handler holds map/snescmd unlock. */
+#define SS_DSP_SCRATCH              $F47000 /* PSRAM scratch for the DSP snapshot (0x700 B), inside the persisted F0..F4 region. NOT bank F3: copier op2 (F8F3, ARAM) rewrites all of F3 while it drains during the VRAM readback, so a snapshot there is silently overwritten with ARAM. $F47000 is the coprocessor scratch slot shared with SA-1 IRAM / GSU cache (a game never has two chips); the overlay scratch starts at $F48100 and op2 stops at $F404FF, so nothing else touches this range during a DSP save/load. */
+#define SS_SA1_GATE                 $FF0713 /* SA-1 savestate present flag (firmware-armed = Mk.III && fpga_conf==FPGA_SA1; 0 on Mk.II). Handler reads it to decide whether to capture/restore the SA-1. Same $FF0701..$FF07FF gap. Lockstep with SS_SA1_GATE_ADDR in src/memmap.h. */
+#define SS_SA1_WINDOW               $E80000 /* SA-1 savestate scan window (bank $E8, off $0000-$00FF = 256-byte state block; off $07FF = halt control: write bit0=1 request halt/0=release, read bit0=frozen, bit1=frozen-at-WAI. Off $F0 = resume-shape/normalize byte, off $FF = magic $5A. Reads of $0100-$07FE return $00). Live only while the handler holds snescmd_unlock (the sa1 core has no map_unlock). */
+#define SS_SA1_IRAM_SCRATCH         $F47000 /* PSRAM scratch for the SA-1 IRAM snapshot (2 KB). Free range inside the F4 bank of the F0..F4 region persisted to the .state file. */
+#define SS_SA1_REGS_SCRATCH         $F47800 /* PSRAM scratch for the SA-1 window state block (256 B). Inside the persisted F4 bank. */
+#define SS_SA1_BWRAM_SCRATCH        $F48000 /* PSRAM scratch for the SA-1 BW-RAM snapshot (32 KB). Inside the persisted F4 bank. */
+#define SS_GSU_GATE                 $FF0714 /* GSU savestate present flag (firmware-armed = fpga_conf==FPGA_GSU, on Mk.II and Mk.III -- the GSU window is un-gated from ifdef MK3, unlike SA-1). Lockstep with SS_GSU_GATE_ADDR in src/memmap.h. */
+#define SS_GSU_WINDOW               $E80000 /* GSU savestate scan window (bank $E8, off $00-$FF; $00-$3F mirrors native MMIO semantics with read gates opened while frozen, $40+ = COLR/POR/SREG/DREG/cache-valid/pixbuf, $F0 = normalize, $FE = halt ctl (write bit0=1 halt request -> run-to-stop, read bit0=frozen), $FF = magic $5B). Live only under snescmd_unlock. */
+#define SS_GSU_CACHE_SCRATCH        $F47000 /* PSRAM scratch for the GSU 512B instruction cache image (shares the SA-1 IRAM scratch slot; a game is never both). */
+#define SS_GSU_REGS_SCRATCH         $F47800 /* PSRAM scratch for the GSU window state block (256 B; shares the SA-1 regs slot). */
+#define SS_GSU_RAM_SCRATCH          $F48000 /* PSRAM scratch for the GSU cart-RAM snapshot (32 KB @ $70:0000; shares the SA-1 BW-RAM slot). */
+#define IGMENU_GATE                 $FF0715 /* in-game TAB menu: igmenu.bin staged+verified flag, armed by firmware igmenu_stage at game load. The $C0 overlay hook reads it; 0 => single-tab fail-safe (proven cheat overlay). Free $FF0701..$FF07FF gap, after SS_GSU_GATE. Lockstep with SRAM_IGMENU_GATE_ADDR in src/memmap.h. */
+#define SS_SLOT_STATUS              $FF0716 /* savestate slot occupancy bitmask, bit N-1 = slot N (1..4) has a .state file. Staged by firmware at game load; read by the STATES tab. Lockstep with SRAM_SS_SLOT_STATUS_ADDR in src/memmap.h. */
+#define HX_PAD_SRC                  $FF07E2 /* WORD (the high byte is always 0 so the stub can store it with A in 16 bits): which controller port the nmihook stub published in NMI_PAD THIS frame. 0 = port 1 (or the feature is off), 1 = port 2. Written every hook entry by hx_pad (snes/hookxlate.a65) and read by ss_input (snes/savestate.a65), which re-reads the LIVE $4218 for its auto-joypad fill arbitration and would otherwise throw the port-2 word away. Zeroed by the firmware at every game load (cheat.c) -- PSRAM survives resets, so a stale 1 from a previous game would point the matcher at the wrong port. Lockstep with SRAM_HX_PAD_SRC_ADDR in src/memmap.h. */
+#define HX_PAD2                     $FF07E4 /* WORD: the last sample of $421A that hx_pad took OUTSIDE the auto-joypad fill window. The stub runs in the narrow window before the fill opens, and the jsl costs enough cycles that a live read of $421A lands inside it on most frames (measured in hardware: the value was lost ~3 frames out of 4, so a held gesture never reached the FPGA). When the read would land inside the fill, hx_pad waits for the fill to end (bounded) and then refreshes this, so the sample is fresh every frame; port 2 is read from HERE, never from the register. (Skipping the read instead left the sample stuck in games whose NMI always lands in the fill.) Zeroed by the firmware at every game load, like HX_PAD_SRC. Lockstep with SRAM_HX_PAD2_ADDR in src/memmap.h. */
+#define OVL_STATUS                  $FF07EA /* byte the firmware writes at every menu load (main.c): 0 = both card overlays /sd2snes/ovl1.<img|im3|stm> and ovl2.* loaded, MENU_ERR_SUPPLFILE = one missing, MENU_ERR_OVL = refused (corrupt or from another firmware build). ovl_warn (snes/ovlwarn.a65) shows the popup once and zeroes it. Lockstep with SRAM_OVL_STATUS_ADDR in src/memmap.h. */
+#define OVL_NAME                    $FF07EB /* 9 bytes: the overlay file name, NUL-terminated ("ovl1.im3"), written with OVL_STATUS when that is not 0. Lockstep with SRAM_OVL_NAME_ADDR in src/memmap.h. */
+#define OVL_NAME_LEN                9
+#define PAD1_ID                     $FF07FE /* byte the menu's read_pad (mouse_pad1, snes/mouse.a65) writes every frame: the ID nibble of controller port 1 (0 pad, 1 mouse, PAD_ID_NTT = NTT Data keypad NDK10, ...). Read by the firmware at game load: PAD_ID_NTT sends the nmihook's pad store through hx_pad (snes/hookxlate.a65) even with EnableIngamePad2 off, so the keypad's signature nibble is dropped before the FPGA compares the word with the hook gestures. The firmware zeroes it at every menu load (a menu without this code never writes it). Lockstep with SRAM_PAD1_ID_ADDR and PAD_ID_NTT in src/memmap.h. */
+#define PAD_ID_NOTPAD               $000b /* BIT mask on a $4218/$421A word: zero = the ID nibble is 0 (standard pad) or 4 (NTT Data keypad, same 12 buttons), the two controllers whose top 12 bits are buttons. Anything else (mouse = 1, Super Scope, multitap...) is not a pad. */
+#define PAD_ID_NTT                  $04   /* the NTT Data keypad's ID nibble (serial bits 13-16 = 0100) */
+#define EXP_ASK                     $FF07E6 /* $5A while the firmware waits for the user to confirm an experimental console core (NES, Master System, Atari 2600, Game Boy Color), after every other prerequisite passed. game_handshake polls it in its wait and calls gh_exp_ask (expwarn.a65). Zeroed by game_handshake when it sends the launch. Lockstep with SRAM_EXP_ASK_ADDR in src/memmap.h. */
+#define EXP_ANSWER                  $FF07E7 /* the answer: 1 = start, 2 = back to the menu, 3 = start and don't warn again (the firmware clears CFG_WARN_EXPERIMENTAL and saves). Lockstep with SRAM_EXP_ANSWER_ADDR in src/memmap.h. */
+#define EXP_ASK_MAGIC               $5A
+#define ONB_START                   $FF07E8 /* word the menu writes before CMD_LOAD_ONBOARDING (onboarding_gate.a65): low byte = the release section the tour starts at (Settings > tour; 0 = from the start), high byte = ONB_START_MAGIC. The gate writes 0 (the tour then picks its cards by CFG_ONBOARDING_VERSION). The tour reads it on every boot of its own and never clears it. Lockstep with SRAM_ONB_START_ADDR in src/memmap.h and snes/onboarding/onb_memmap.i65. */
+#define ONB_START_MAGIC             $B5
+#define SRM_SLOT_STATUS             $FF0717 /* battery-SRAM slot occupancy bitmask. EnableSramSlots ON: bit i = slot i (0..3: <stem>.srm, <stem>.02/03/04.srm) exists; OFF: bit0 = legacy <stem>.srm exists. Staged by saveinfo_stage at game load, refreshed after autosave; read by the SAVES tab. The selected/next slot is published separately at SAVEINFO+42. Lockstep with SRAM_SRM_SLOT_STATUS_ADDR in src/memmap.h. */
+#define SAVEINFO                    $FF0730 /* SAVES tab staging block (48B, clear of the BPS breadcrumbs $FF0720-2E): +0 flags (bit0 game-has-sram, bit1 srm-exists, bit2 autosave-on), +1 size str (16B ASCII NUL), +17 datetime str (24B ASCII NUL), +42 selected/next SRAM slot (0..3; 0 when EnableSramSlots OFF). Slot occupancy bitmask is separate at SRM_SLOT_STATUS $FF0717. Lockstep with SRAM_SAVEINFO_ADDR in src/memmap.h. */
+#define MANUAL_META                 $FF0760 /* guides viewer meta (16B, staged at game load): +0 flags (bit0 = >=1 valid guide present, bit1 = transient read-error latch, bit2 = a zoom page is staged and ready in $C5/$C6), +1 npages of guide 0, +2 meta_abi (=MANUAL_META_ABI; shell degrades to "no guides" if != this), +3 staged 1x page, +4 block-in-page, +5 content_rows, +6 zoom nrows, +7..8 zoom pix_h u16 LE, +9 staged zoom page, +10 staged zoom guide. Per-guide metadata lives in MANUAL_GUIDES. Lockstep with SRAM_MANUAL_META_ADDR in src/memmap.h. */
+#define MANUAL_META_ABI             $03     /* MANUAL_META+2 sanity value; firmware<->igmenu.bin data-contract. Lockstep with MAN_META_ABI in src/manual.c. (3: title[0] may be a document-type slug) */
+#define MAN_META_F_PRESENT          $01     /* MANUAL_META+0 bit0 */
+#define MAN_META_F_ERROR            $02     /* MANUAL_META+0 bit1: transient read-error latch */
+#define MAN_META_F_ZREADY           $04     /* MANUAL_META+0 bit2: zoom page staged in $C5/$C6 */
+#define MAN_META_ZNROWS             $FF0766 /* u8 tile rows in the staged zoom page (1..MAN_Z_MAX_ROWS) */
+#define MAN_META_ZPIXH              $FF0767 /* u16 LE 2x pixel height; vertical scroll clamps to pix_h-224 so padding never shows */
+#define MAN_META_ZPAGE              $FF0769 /* u8 staged zoom page */
+#define MAN_META_ZGUIDE             $FF076A /* u8 staged zoom guide */
+#define MAN_META_ZENTRYY            $FF076B /* u16 LE: where to start panning when entering zoom from a 1x block (2x pixels into the page) */
+#define MAN_META_ZFIRSTBLK          $FF076D /* u16 LE: first 1x block covering the staged zoom page (after page turns it is not the one we entered from) */
+#define MAN_META_ZNBLK              $FF076F /* u8: how many 1x blocks cover it, so leaving zoom returns to the BAND being read rather than always the first */
+/* --- RAM test result (snes/memtest.a65). Fills its 64 B reservation at $FF0780..$FF07BF
+ * exactly, which is also all the room it will ever have: PCMPLAY_BLK starts at $FF07C0,
+ * immediately after. LOCKSTEP with memtest_blk_t in src/memtest.h: an offset that drifts
+ * on one side puts nonsense on screen with no build error.
+ * PERSISTENT, and that is the whole design: the test reconfigures the FPGA and holds this
+ * CPU in reset from start to finish, so nothing can be displayed while it runs -- the
+ * block survives the menu cold-boot and the reloaded browser reports it (mt_result_check),
+ * the same trick EXPORT_RESULT uses. The magic is re-checked before any field is read, so
+ * an older firmware (which never writes here) degrades to "update the firmware" instead of
+ * rendering leftover PSRAM as findings. */
+#define MEMTEST_BLK                 $FF0780
+#define MT_MAGIC0                   0   /* 'M' ($4d) */
+#define MT_MAGIC1                   1   /* 'T' ($54) */
+#define MT_VERSION                  2   /* u8, 2 = the layout below (1 was the same minus the MT_CELL_* tail) */
+#define MT_STATE                    3   /* u8 MT_ST_*: what, if anything, there is to report */
+#define MT_ST_NONE                  0   /* nothing to report (also what the firmware parks here at cold boot) */
+#define MT_ST_DONE                  1   /* a test ran; MT_FINDINGS is valid */
+#define MT_ST_NOCORE                2   /* refused: /sd2snes/fpga_test.<ext> is not on the card. Answered with this CPU still running, so it is shown in place */
+#define MT_ST_RUNNING               3   /* CAPABILITY SENTINEL the MENU parks before CMD_MEMTEST. The firmware always overwrites it (with DONE it never gets to write, since it halts us; with NOCORE it writes before the $55), so a RUNNING surviving the ACK means this firmware has no memtest handler -- an old dispatcher ACKs unknown commands */
+#define MT_ST_COREFAIL              5   /* fpga_test was on the card but did not configure (truncated/corrupt, or gone between the f_stat and the load). By then the SNES is already halted, so unlike NOCORE this one can only be reported AFTER the reload -- mt_result_check opens on it too. Rendered with the same line as NOCORE: either way the user needs a good fpga_test file */
+#define MT_ST_NOMODULE              6   /* the test is the card module /sd2snes/memtest.bin and it is missing or bad; answered in place like NOCORE. Lockstep with MEMTEST_STATE_NOMODULE in src/memtest.h */
+#define MT_ST_SEEN                  4   /* MENU-ONLY: a DONE result that has already been auto-shown after the reload. Renders exactly like DONE (so reopening the screen from the menu still shows the last result) but mt_result_check ignores it, which is what keeps the browser from reopening the screen on every repaint. The FIRMWARE never writes this value */
+#define MT_FLAGS                    4   /* u8, bits below */
+#define MT_F_FAIL                   $01 /* bit0: at least one fault was found */
+#define MT_F_TRUNC                  $02 /* bit1: more faults exist than MT_FINDINGS can hold */
+#define MT_CHIPS                    5   /* u8: PSRAM devices tested (1 on Mk.II, 2 on Mk.III) */
+#define MT_NFIND                    6   /* u8: valid entries in MT_FINDINGS (0..MT_MAX_FIND) */
+#define MT_FINDINGS                 8   /* MT_MAX_FIND records of MT_FIND_SIZE: +0 chip (MT_CHIP_*), +1 kind (MT_KIND_*), +2 line, +3 second line of a shorted pair (0 otherwise) */
+#define MT_FIND_SIZE                4
+#define MT_MAX_FIND                 12
+/* --- cell sweep (the second half of the test the A button runs, after the wiring walk).
+ * The walk above only touches one address per line, so a single weak cell in the middle of
+ * the array passes it; these report the write/verify sweep of all 16 MB + 512 KB. 24-bit
+ * fields are three bytes little-endian, read a byte at a time. */
+#define MT_CELL_BAD                 56  /* u24: bad bytes found, saturating at $FFFFFF */
+#define MT_CELL_GOT                 59  /* u8: the byte actually read at MT_CELL_ADDR */
+#define MT_CELL_ADDR                60  /* u24: address of the FIRST bad byte */
+#define MT_CELL_INFO                63  /* u8, bits below */
+#define MT_CI_RAN                   $01 /* bit0: the sweep ran. Clear = no sweep in this block (a walk-only run from an older menu), and the fields above mean nothing -- the screen leaves its line blank */
+#define MT_CI_RAM1                  $02 /* bit1: the first bad byte was in RAM1 (U511), so MT_CELL_ADDR is a RAM1 offset; clear means RAM0 */
+#define MT_CI_TIMEOUT               $04 /* bit2: the sweep gave up waiting on the FPGA. The counts are partial and say nothing about the rest */
+#define MT_CI_SKIPPED               $08 /* bit3: the wiring walk had already failed, so sweeping was pointless -- one open address line makes every aliased cell "bad" */
+#define MT_SIZE                     64
+/* Written to MCU_PARAM+7 with the command.  Current firmware ignores it and always runs
+ * the full test; a firmware that still had a walk-only mode read it, and $5a was its
+ * "full" marker (anything else meant walk-only), so this keeps such a firmware running
+ * the test the screen describes. */
+#define MT_MODE_FULL                $5a
+#define MT_CHIP_RAM0_1              0   /* U501 */
+#define MT_CHIP_RAM0_2              1   /* U502 (Mk.III only) */
+#define MT_CHIP_RAM1                2   /* U511 */
+#define MT_KIND_DATA                0   /* data line D<line1> */
+#define MT_KIND_ADDR                1   /* address line A<line1> */
+#define MT_KIND_SHORT               2   /* A<line1> and A<line2> look shorted together */
+#define MT_KIND_BYTESEL             3   /* byte enables: LB# / UB# */
+#define MT_KIND_CTRL                4   /* that chip's CE# / OE# / WE# */
+#define MT_KIND_FPGACTRL            5   /* the FPGA's CE# / OE# / WE# */
+#define MT_KIND_N                   6   /* kinds the renderer knows; anything else is skipped */
+
+/* Menu PCM player status block (src/pcmplay.h). The FIRMWARE is the sole writer and
+ * republishes it once per menu-loop pass WITHOUT a command: the player screen redraws at
+ * 60 Hz while MCU_CMD handshakes run off a ~20 ms loop, so polling it by command would
+ * both miss frames and eat the DAC pump's time budget. We only READ it -- except for the
+ * magic, which we zero before CMD_PLAY_PCM as a capability sentinel (an older dispatcher
+ * ACKs an unknown command, so the $55 alone proves nothing; same trick as MT_ST_RUNNING).
+ * Position and length arrive in SECONDS and as a 0..255 fraction because this CPU has no
+ * divide -- the bar is PCM_PROGRESS * width / 256. */
+#define PCMPLAY_BLK                 $FF07C0
+#define PCM_MAGIC0                  0   /* 'P' ($50) */
+#define PCM_MAGIC1                  1   /* 'C' ($43) */
+#define PCM_VERSION                 2   /* u8, 1 = the layout below; 2 = + CTL_SEEK/SEEKFRAC, ST_ENDED */
+#define PCM_VER_SEEK                2   /* the first version the menu may send a seek to */
+#define PCM_STATE                   3   /* u8 PCM_ST_* */
+#define PCM_ST_NONE                 0   /* nothing playing (also what the firmware parks here at cold boot) */
+#define PCM_ST_PLAYING              1
+#define PCM_ST_PAUSED               2   /* DAC read pointer frozen; the track stays open at its position */
+#define PCM_ST_ERR_OPEN             3   /* the file would not open */
+#define PCM_ST_ERR_MAGIC            4   /* opened, but it is not an "MSU1" PCM */
+#define PCM_ST_ENDED                5   /* v2: played to EOF; the menu starts the folder's next track */
+#define PCM_POS                     4   /* u16 LE: elapsed seconds */
+#define PCM_TOTAL                   6   /* u16 LE: track length in seconds */
+#define PCM_PROGRESS                8   /* u8 0..255: position fraction, pre-divided for the bar */
+#define PCM_FLAGS                   9   /* u8, reserved: published 0 (src/pcmplay.h) */
+#define PCM_SIZE                    32
+
+/* Menu NSF player status block (src/nsfplay/nsfmod.h nsfplay_blk_t, 128 B).  Same contract as
+ * PCMPLAY_BLK: the firmware is the sole writer and republishes it once per menu-loop pass;
+ * the menu zeroes the magic before CMD_MOD_OPEN as its capability sentinel.  Lockstep with
+ * SRAM_NSFPLAY_ADDR in src/memmap.h. */
+#define NSFPLAY_BLK                 $FF4E00
+#define NSF_MAGIC0                  0   /* 'N' ($4e) */
+#define NSF_MAGIC1                  1   /* 'F' ($46) */
+#define NSF_VERSION                 2   /* u8, 1 */
+#define NSF_STATE                   3   /* u8 NSF_ST_* */
+#define NSF_ST_NONE                 0
+#define NSF_ST_PLAYING              1
+#define NSF_ST_PAUSED               2
+#define NSF_ST_ERR_OPEN             3   /* the file would not open or read */
+#define NSF_ST_ERR_NSF              4   /* not an NSF the player can run */
+#define NSF_ST_ERR_CORE             5   /* /sd2snes/nsfplay.bin missing, damaged or of another version */
+#define NSF_ST_ERR_TUNE             6   /* the tune crashed the emulated CPU */
+#define NSF_SONG                    4   /* u8, playing song, 1-based */
+#define NSF_SONGS                   5   /* u8, songs in the file */
+#define NSF_POS                     6   /* u16 LE, seconds into the song */
+#define NSF_FLAGS                   8   /* u8: $01 PAL, $02 expansion audio (not played), $04 the file's last song played out */
+#define NSF_FLAG_END                $04 /* NSFPLAY_FLAG_END: the menu moves to the folder's next .nsf */
+#define NSF_LOAD                    9   /* u8: CPU % the emulator needs for real time (diagnostic, read over USB) */
+#define NSF_TITLE                   16  /* 32 B, NUL-terminated ASCII */
+#define NSF_ARTIST                  48  /* 32 B */
+#define NSF_COPYRIGHT               80  /* 32 B */
+#define NSF_SIZE                    128
+#define NSF_CTL_STOP                0
+#define NSF_CTL_PAUSE               1
+#define NSF_CTL_RESUME              2
+#define NSF_CTL_SONG                3   /* MCU_PARAM+1 = song, 1-based */
+#define MANUAL_S1META               $FF0770 /* scale-1 (1x) page meta, 16B after MANUAL_META: +0 flags (bit0 = staged and ready), +1 nrows, +2..3 pix_h u16 LE, +4 staged page, +5 staged guide, +6..7 page count u16 LE. Lockstep with SRAM_MANUAL_S1META_ADDR in src/memmap.h. */
+#define MAN_S1_F_READY              $01
+#define MAN_S1META_NROWS            $FF0771
+#define MAN_S1META_PIXH             $FF0772 /* u16 LE */
+#define MAN_S1META_PAGE             $FF0774
+#define MAN_S1META_NPAGES           $FF0776 /* u16 LE */
+#define CMD_MANUAL_S1PAGE           $46     /* SNES_CMD_MANUAL_S1PAGE: stage one scale-1 (1x) scrollable page into MANUAL_S1TILES/S1TMAP/S1PAL. MCU_PARAM[0] = guide, [1..2] = page u16 LE. Lockstep with src/snes.h. */
+#define CMD_CHEAT_NAMES_WINDOW      $47     /* SNES_CMD_CHEAT_NAMES_WINDOW: stage the sliding 64-name window at MCU_PARAM low16 = absolute base index (from the $D00000 records) into CHEAT_NAMES + publish CHEAT_WIN_BASE. Lets the overlay list ALL cheats. ACK = MCU_CMD cleared. Lockstep with src/snes.h. */
+#define MANUAL_GUIDES               $FF9000 /* guides list (260B, $FF9000..$FF9103, staged at game load; free above CHEAT_NAMES $FF8FFF, below scratchpad $FFFF00): +0 count (0..8), +1 selected (active guide; SNES writes it; default 0), +2..3 rsvd, record[8] of MAN_GD_REC_STRIDE bytes at +MAN_GD_REC0. Lockstep with SRAM_MANUAL_GUIDES_ADDR in src/memmap.h. */
+#define MAN_GD_COUNT                $FF9000 /* u8 guide count (0..8) */
+#define MAN_GD_SELECTED             $FF9001 /* u8 active guide the tab writes; default 0 */
+#define MAN_GD_REC0                 $FF9004 /* first record; record k = MAN_GD_REC0 + k*MAN_GD_REC_STRIDE */
+#define MAN_GD_REC_STRIDE           32
+#define MAN_GD_R_PRESENT            0       /* u8: 1 = valid (list compacted -> 0..count-1 present) */
+#define MAN_GD_R_NN                 1       /* u8: physical suffix, 0=".man", 2..8=".0N.man" */
+#define MAN_GD_R_FLAGS              2       /* u8: raw .man header flags -- bit0 = LEGACY quadrant zoom (IGNORE, never produced any more), bit1 = scrollable zoom section present */
+#define MAN_GD_R_NPAGES             3       /* u8 */
+#define MAN_GD_R_NBLOCKS            4       /* u16 LE: 1x blocks */
+#define MAN_GD_R_ZPAGES             6       /* u16 LE: number of scrollable zoom pages (0 = none). A zoom page is a whole PDF page at 2x, so this is normally npages -- NOT nblocks. */
+#define MAN_GD_F_ZOOM2              $02     /* MAN_GD_R_FLAGS bit1 */
+#define MAN_GD_R_TITLE              8       /* title[24] font-encoded NUL-term */
+#define MANUAL_SHELLSAVE            $C40000 /* viewer's save of the shell mode-5 state: VRAM $0000-$5FFF (24KB, $2139 readback) + CGRAM 512B at +$6000. Lockstep with SRAM_MANUAL_SHELLSAVE_ADDR in src/memmap.h. */
+/* --- scrollable 2x zoom page, staged whole into PSRAM by CMD_MANUAL_ZPAGE. Panning costs NO MCU
+   traffic: the viewer just DMAs from here. 512px does not fit one BG layer (10-bit character field
+   = 1024 tiles max), so each tile row is split cols 0-31 -> BG1, cols 32-63 -> BG2, joined by a
+   window at 256-X. Lockstep with the SRAM_MANUAL_Z* defines in src/memmap.h. */
+/* --- scale-1 (1x) scrollable page: same machinery as the 2x at 256px wide. 32 tiles/row means a
+   29-row ring is 928 tiles -> ONE layer, no split and no window. Lives in bank C3 (the retired
+   8bpp block's space) so 1x and 2x are both resident and toggling is instant. --- */
+#define MANUAL_S1TILES              $C30000 /* scale-1 tile row r at +r*1024 */
+#define MANUAL_S1TMAP               $C4B000 /* prebuilt tilemap, row r at +r*64 */
+#define MANUAL_S1PAL                $C4C000 /* 8 palettes x 16 BGR555 -> CGRAM 0..127 */
+#define MAN_S1_MAX_ROWS             64      /* 512px at 1x; a page is ~47 rows (A4 46, Legal 53) */
+#define MAN_S1_TILES_W              32      /* tiles across a 256px page */
+#define MAN_S1_ROW_BYTES            1024
+#define MAN_S1_TMAP_STRIDE          64      /* 32 entries x 2B */
+#define MANUAL_ZTILES_A             $C50000 /* BG1 half (cols 0-31) of tile row r at +r*1024; 96 rows -> $C50000-$C67FFF */
+#define MANUAL_ZTILES_B             $C68000 /* BG2 half (cols 32-63) of tile row r at +r*1024; 96 rows -> $C68000-$C7FFFF */
+#define MANUAL_ZTMAP                $C47000 /* prebuilt tilemap entries, row r at +r*128 = 32 words BG1 then 32 words BG2 */
+#define MANUAL_ZPAL                 $C4A000 /* 8 palettes x 16 BGR555 = 256B -> CGRAM 0..127 */
+#define MAN_Z_RING_ROWS             29      /* VRAM ring depth in tile rows: 28 on screen + 1 partial for sub-tile scroll. The MCU bakes slot = r % this into the tilemap words, so it is a LOCKSTEP constant (MAN_Z_RING_ROWS in src/manual.c), not a viewer-local choice. */
+#define MAN_Z_MAX_ROWS              96      /* tile rows in a zoom page (768px of 2x). A zoom page is a WHOLE PDF PAGE, not a 1x band -- panning must be continuous over the entire page. */
+#define MAN_Z_TILE0                 16      /* first image tile index; tiles 0..15 are the OBJ HUD glyphs (OBJ char base is only 16KB-alignable, so both pools start 512B in) */
+#define MAN_Z_TMAP_STRIDE           128     /* bytes per prebuilt tilemap row (64 entries) */
+#define MAN_Z_HALF_BYTES            1024    /* bytes per BG half of one tile row (32 tiles x 32B) */
+#define CMD_MANUAL_ZPAGE            $45     /* SNES_CMD_MANUAL_ZPAGE: stage one whole 2x zoom page into MANUAL_ZTILES_A/B + ZTMAP + ZPAL. MCU_PARAM[0] = compacted guide (0..7), [1..2] = index u16 LE, [3] = mode: 0 = index is a 1x BLOCK (resolved via the block map; entry Y published in MAN_META_ZENTRYY), 1 = index is a ZOOM PAGE directly (page turns). Re-staging an already-resident page is skipped. Publishes MAN_META_F_ZREADY + ZNROWS/ZPIXH/ZPAGE/ZENTRYY/ZFIRSTBLK. Lockstep with src/snes.h. */
+#define CMD_CHEAT_EDIT             $48     /* SNES_CMD_CHEAT_EDIT: serve the cheat-editor request the SNES left in the CHEAT_EDIT block ($FF0800; CE_* below) -- FETCH a record into the block, ADD a new record at index 0 (= the top of the .yml), REPLACE or DELETE one -- redeploy the cheats (in-game) and rewrite the game's cheat .yml. Served by BOTH the menu dispatcher and game_cmd_serve. No MCU_PARAM payload: the block is the payload and the editor's working buffer. The SNES pre-zeroes CE_RESULT: still 0 after the ACK = an old firmware that ACKs unknown commands. ACK = MCU_CMD cleared (in-game) / SNES_CMD = $55 (menu). Lockstep with src/snes.h. */
+#define CMD_LOAD_ONBOARDING        $49     /* first-boot gate: boot /sd2snes/onboarding.bin (the tour ROM) in place of the menu, through the same reload path a theme change takes. A missing file is answered $aa and the menu stays live. Lockstep with src/snes.h. */
+#define CMD_ONBOARDING_DONE        $4a     /* sent by the TOUR ROM (snes/onboarding/onb_memmap.i65): pull CFG, set onboarding_done, save config.yml, reload the menu. Lockstep with src/snes.h. */
+#define CMD_TRAINER_CHEAT          $43     /* SNES_CMD_TRAINER_CHEAT: consume the request the TRAINER tab wrote into the meta block (TR_REQ/TR_REQ_OFF/TR_REQ_VAL): APPLY = redeploy the frozen pins of TR_PINS, SAVE = add the address to the cheat list + .yml (result in CE_RESULT). No MCU_PARAM payload -- the block IS the payload (9 bytes would not fit the 12-byte param anyway, and the tab already owns the block). ACK = MCU_CMD cleared. Lockstep with src/snes.h. */
+#define CMD_SET_SRM_SLOT           $44     /* SNES_CMD_SET_SRM_SLOT: persist the selected SRAM slot (MCU_PARAM low byte 0..3) to the <stem>.slot sidecar; refreshes SAVEINFO+42 / SRM_SLOT_STATUS. Applies on next game load (never changes the live slot). Lockstep with src/snes.h. */
+#define CFG_GAME_MANUAL_RSVD        CFG_ADDR+$0145 /* RETIRED in 2.17 (was EnableGameManual): the guides are always on; the byte only keeps the offsets. Lockstep with src/cfg.h. */
+#define IGMENU_ABI_VERSION          $04     /* igmenu.bin ABI version. Checked by BOTH the MCU (igmenu_stage: magic+version+crc) AND the overlay ($C80004 vs this). Bump on ANY layout/ABI change so a mismatched bin degrades to the fail-safe. v4 moved the shell from bank $C2 to $C8 (the menu image grew to 3 banks; $C2 is now menu-resident in-game), so a stale bin never gets jsl-ed at the old bank. Lockstep with IGMENU_ABI_VERSION in src/igmenu.h. */
+#define IGM_POS_MAGIC               $5A34   /* in-game menu session-persist magic (bumped on any change to what active_tab indexes / the persisted layout). Written by igmenu_main to IGM_POS_MAGIC_ADDR; tested by BOTH the shell (manual position + tab) and the $C0 overlay init (cheat-list top/selrow keep). MCU clears the ADDR on every game load. */
+#define IGM_POS_MAGIC_ADDR          $F4819E /* = man_pos_magic (igmenu.a65) = IGMENU_PERSIST_MAGIC_ADDR (src/memmap.h). Lockstep. */
+#define IGMENU_ENTRY                $C80008 /* igmenu.bin entry (jml igmenu_main); the $C0 hook does jsl here after the gate+version guard. Header: $C80000 "IGMN" magic, $C80004 version, $C80006 crc16(body), $C80008 jml. Loaded to PSRAM SRAM_IGMENU_ADDR ($C80000, a bank idle in both modes) -- reachable in-game only under IS_PATCH (snescmd_unlock). */
+/* ---- in-game TAB menu theme hand-off (staged block in PSRAM $F4) ----
+   igmenu.bin is a SEPARATE link and sees none of the m3nu symbols, but the cheat
+   overlay object ($C1, part of the m3nu link) does -- and in-game those symbols
+   address the menu image RESIDENT in PSRAM, which theme_apply already overwrote
+   with the active theme (the same mechanism that lets the overlay call genfonts).
+   So the overlay copies the themed bytes into this block right before the
+   jsl $c80008, and the shell reads only from here. Written by snes/cheatoverlay.a65
+   (ovl_stage_theme), read by snes/igmenu.a65. Lives in the once-free $F48252..$F48FFF
+   gap -- above the igmenu Slice-2 scratch ($F48240..$F4824F), clear of OVL_RB
+   ($F48200..$F4823F) and OVL_TMBUF ($F49000..$F499FF) -- now occupied up to $F48397:
+   the igmenu HELP-screen / combo-renderer scratch $F48252-$F4825D (igmenu.a65),
+   IGM_THM_* $F48260-$F482D2, ovl_sb_* $F482DE-$F482E7 (cheatlist.i65), OVL_CUR_OFF
+   $F482E8, ig_hdma_mask + BAR scratch $F482F0-$F482FF and theme WRAM/DMA-reg saves
+   $F48300-$F483A3 (igmenu.a65); then ig_win_x..h $F483A4-A7, tint $F483A8, pos_focus
+   $F483AA, pos_slot $F483AC and the guide-picker mh_* block $F483B0-$F483BB
+   (manhost.a65), gfk_colon $F483BC-BD (manhost.a65, the ficha footer's key colouring) -- free
+   again from $F483BE, with OVL_NONAME_BUF taking $F483C0-$F483DF. */
+#define IGM_THM_MAGIC               $F48260 /* 1B: $A5 = staged block valid, written LAST by the overlay before the jsl $c80008; 0 = invalid (aborted/never staged) and the shell must fall back to its baked colours. */
+#define IGM_THM_GRAD                $F48261 /* 55B: backdrop gradient blob ([count,lo,hi]* terminated by a 0 count), copied from the THEMED hdma_pal_gi_src. Same 55-byte region size main.a65 DMAs into the hdma_pal WRAM buffer. */
+#define IGM_THM_GRAD_A              $8261   /* 16-bit abs alias of IGM_THM_GRAD for abs,Y reads under DBR=$F4 (igt_grad_build walks two cursors and the 65816 has long,X but NO long,Y). KEEP IN LOCKSTEP with IGM_THM_GRAD above -- same convention as OVL_RB/OVL_TMBUF in cheatlist.i65. */
+#define IGM_THM_MATH                $F48298 /* 19B: colour-math table of the selection BAR, copied RAW from hdma_math_src -- so it already carries the NORMAL bar colour in its COLDATA bytes. */
+#define IGM_THM_BARCOL              $F482AB /* 8B: BAR colours from hdma_bar_color_src -- 4B normal then 4B highlight (active editing). The shell applies a group the way set_bar_color (ui.a65) does: byte i overwrites table offset 2+3*i (2, 5, 8, 11) of its WRAM copy of IGM_THM_MATH. The staged table is RAW, so only the highlight group ever NEEDS patching in. */
+#define IGM_THM_PAL                 $F482B3 /* 32B: four 8-byte (4 colours x BGR555) sub-palettes lifted out of the menu's raw 512B `palette` block: +0 pal0 (text, CGRAM 0-3), +8 pal6 (grey, CGRAM 24-27), +16 pal2 (green, CGRAM 8-11), +24 pal3 (frame, CGRAM 12-15). */
+/* ---- localized "(no name)" placeholder for the in-game cheat list ----
+   The firmware no longer stages a placeholder for a cheat whose YAML carries no
+   name: an empty CHEAT_NAMES entry means "draw the localized placeholder", and the
+   HOST that opened the list stages that string here BEFORE the first list paint
+   (snes/cheatoverlay.a65 resolves it out of the menu's $C1 pool; snes/igmenu.a65
+   indexes its own $C8 table). cheatlist.i65 -- shared source, no host symbols -- only
+   ever READS it. 32 B in the free $F483BC..$F48FFF gap, clear of the mh_* guide-picker
+   block below ($F483B0..$F483BB) and of OVL_TMBUF ($F49000). */
+#define OVL_NONAME_BUF              $F483C0 /* 32 B: NUL-terminated placeholder, font-encoded. */
+/* MCU_PARAM[0..3] across a screen opened from the game info screen (cheats / guides in
+   manhost.a65 as mh_pbak, saves.a65, gameopt.a65 -- one at a time). In PSRAM because the
+   way there runs gi_dc_restore -> setup_gfx, which zeroes WRAM $7E8000-$7EFFFF: a backup in
+   that range came back as 0, and a Recents/Favorites info screen was rebuilt on entry #0. */
+#define GI_PBAK                     $F483B0
+#define OVL_NONAME_A                $83C0   /* 16-bit abs alias of OVL_NONAME_BUF for abs,Y stores under DBR=$F4 (the 65816 has long,X but NO long,Y). KEEP IN LOCKSTEP with OVL_NONAME_BUF -- same convention as OVL_RB/OVL_TMBUF in cheatlist.i65 and IGM_THM_GRAD_A above. */
+#define OVL_NONAME_MAX              32      /* buffer size: at most 31 visible chars + the NUL. */
+/* ---- localized ON/OFF token of each row of the in-game cheat list ----
+   Same contract as OVL_NONAME_BUF: the HOST that opened the list stages both tokens here
+   in its language BEFORE the first list paint (cheatoverlay.a65 via ovl_fill_noname from
+   the menu's pool, igmenu.a65 via igm_fill_noname from its $C8 table), and cheatlist.i65
+   only reads them. Two NUL-terminated font-encoded slots of at most OVL_FLAG_W (4) chars.
+   16 B in the free gap after the cheat editor's ce_* scratch (ends $F48409). */
+#define OVL_FLAG_BUF                $F48410 /* 16 B: ON token at +OVL_FLAG_ON, OFF token at +OVL_FLAG_OFF. */
+#define OVL_FLAG_A                  $8410   /* 16-bit abs alias of OVL_FLAG_BUF for abs,Y stores under DBR=$F4. KEEP IN LOCKSTEP with OVL_FLAG_BUF. */
+#define OVL_FLAG_ON                 0       /* slot offsets inside OVL_FLAG_BUF (8 B each: up to 4 */
+#define OVL_FLAG_OFF                8       /*   chars + NUL, padded so a slot is a pure index)    */
+#define OVL_FLAG_W                  4       /* token width in cells: the Russian OFF is the longest (cheatlist.i65 OVL_FLAG_COL). */
+/* $F48420-$F48425: the in-game GAME OPTIONS screen's scratch (igo_* in snes/igopt.i65). */
+#define OVL_CUR_OFF                 $F482E8 /* 1B: 0 = the cheat list draws its own '>' cursor (the $C0 fail-safe path); 1 = the $C8 shell suppresses it because the BAR marks the selection. Zeroed by the overlay on EVERY open, BEFORE the first list paint (ss_ovl_draw_full_row is the reader) -- PSRAM $F4 is not auto-cleared and survives reopens. The reader does a 16-bit lda + and #$00ff, so $F482E9 is fetched and discarded: keep it unallocated. */
+#define SS_OBC1_GATE                $FF0718 /* OBC1 savestate present flag (firmware-armed = fpga_conf==FPGA_OBC1, on Mk.II and Mk.III -- the OBC1 is purely reactive, no chip halt needed). Handler reads it to decide whether to capture/restore the OBC1 window. Free $FF0701..$FF07FF gap, after SRM_SLOT_STATUS (below the BPS breadcrumbs $FF0720-2E). Lockstep with SS_OBC1_GATE_ADDR in src/memmap.h. */
+#define SS_OBC1_SCRATCH             $F47000 /* PSRAM scratch for the OBC1 window image (2 KB = the SNES-visible $7800-$7FFF window: obc_lower + obc_upper mirror image + the 8 regs). Shares the coprocessor scratch slot (SA-1 IRAM / GSU cache / DSP snapshot); a game is never two chips. Captures/restores the state VISIBLE to the SNES, not the chip's internal BRAM (on Mk.II the unreachable obc_lower[512:1023] never enters the window). */
+#define SS_SDD1_GATE                $FF0719 /* S-DD1 savestate present flag (firmware-armed = fpga_conf==FPGA_SDD1, on Mk.II and Mk.III -- the S-DD1 decompressor FSM is never mid-transfer at an NMI boundary, so no chip halt needed). Handler reads it to decide whether to capture/restore the S-DD1 config block. Free $FF0701..$FF07FF gap, after SS_OBC1_GATE. Lockstep with SS_SDD1_GATE_ADDR in src/memmap.h. */
+#define SS_SDD1_SCRATCH             $F47000 /* PSRAM scratch for the S-DD1 config snapshot (6 bytes = the bus-visible config regs $4800/$4801/$4804-$4807). Shares the coprocessor scratch slot (SA-1 IRAM / GSU cache / DSP snapshot / OBC1 window); a game is never two chips. */
+#define SS_CX4_GATE                 $FF071F /* CX4 savestate present flag (firmware-armed = fpga_conf==FPGA_CX4, on Mk.II AND Mk.III). Free $FF0701..$FF07FF gap, after EXPORT_RESULT (last byte before the BPS breadcrumbs at $FF0720). Lockstep with SS_CX4_GATE_ADDR in src/memmap.h. */
+#define SS_SHADOW_PEND              $FF07E0 /* 1 byte: "this save_state call is the S-DD1 in-game-menu OPEN capture" latch. Set by the overlay probe (matcher) right before it enters save_state in shadow mode; consumed at the pre-saveinputloop seam, which skips the SD write and the resume and jumps into ss_overlay instead. Cleared by ss_init each game load (PSRAM survives resets) -- with A in 16 bits, so the byte ABOVE it ($FF07E1) is zeroed too and must stay unallocated. It used to sit at $FF0760, which is MANUAL_META: ss_init wiped the guides' present bit on every game load and the in-game GUIDES tab always said "not found". The MCU never touches this byte, but it owns most of $FF07xx, so the address is reserved in src/memmap.h (SS_SHADOW_PEND_ADDR) where the non-overlap guards can see it. Lockstep with SS_SHADOW_PEND_ADDR in src/memmap.h. */
+#define SS_CX4_WINDOW               $E80000 /* CX4 savestate scan window (bank $E8, off $00-$27 = state block; $E0-$E2 stage cpu_idb, $E3 commit, $E4 readback index, $F0 normalize, $FE halt ctl (write bit0=1 halt request -> run-to-stop, read bit0=frozen), $FF magic $5C). Live only under snescmd_unlock. */
+#define SS_CX4_DATRAM_SCRATCH       $F47000 /* PSRAM scratch for the CX4 data RAM (3072 B, $00:6000-$6BFF). Shares the coprocessor scratch slot (DSP/SA-1/GSU/OBC1/S-DD1); a game is never two chips. */
+#define SS_CX4_NAT_SCRATCH          $F47C00 /* base indexed by the LOW byte of $00:7Fxx, so MMIO + status + vectors + GPR are one loop; uses +$40..+$AF (112 B). */
+#define SS_CX4_WIN_SCRATCH          $F47CC0 /* 64 B mirror of $E8:0000-$003F (only $04-$27 carries data). */
+#define SS_CX4_CORE_SCRATCH         $F47D00 /* 16 B: the five 24-bit registers read through the $E4 readback mux, in the order cpu_a, romdata, ramdata, busaddr, ramaddr. Top at $F47D0F -- well below IGM_POS_MAGIC_ADDR $F4819E and the overlay scratch ($F48100+). */
+#define SS_STAGED_SLOT              $FF071B /* savestate slot whose image is currently RESIDENT in PSRAM $F00000 (1..4; 0 = none/unknown). Published by the firmware whenever it stages one (load_backup_state) or writes one out (save_backup_state -- after a save the resident image IS that slot). load_state (snes/savestate.a65) compares it against CS_SLOT and asks the MCU for a CMD_LOADSTATE when they differ, which is what makes selecting a slot in the STATES tab affect the LOAD and not only the save. Free $FF0701..$FF07FF gap, after CHEAT_MASTER. Lockstep with SRAM_SS_STAGED_SLOT_ADDR in src/memmap.h. */
+#define CHEAT_MASTER                $FF071A /* master cheat switch mirror (1 = cheats globally enabled). Published by the firmware in cheat_program (= CFG.enable_cheats) and kept in sync when the L+R+Start+A/B combos are served (main.c). The in-game CHEATS tab reads it to draw the status line and writes it when X toggles the master. The ACTUAL switch is the FPGA's cheat_enable register: writing $82/$83 to MCU_CMD ($002A00) under snescmd_unlock is decoded by cheat.v -- this byte is only the mirror the UI reads back. Free $FF0701..$FF07FF gap, after SS_SDD1_GATE. Lockstep with SRAM_CHEAT_MASTER_ADDR in src/memmap.h. */
+#define CHEAT_ADDR                  $D00000
+#define CHEAT_CODE_STRINGS          $D40000 /* per-code display strings, 12 bytes each. cheat_idx*512 + code_idx*12. Spans banks D4..D7 to leave D0..D3 free for up to 512 cheat records (512 bytes each). */
+#define CHEAT_TITLE                 $D80000 /* 64 bytes: source for the cheat window title, in the cheat region past any plausible cheat count. v2 layout = byte0 $02 (marker, lockstep with SRAM_CHEAT_TITLE_MARKER in src/memmap.h) followed by the ROM basename WITHOUT its extension, NUL-terminated. NO "Cheats for " prefix and NO clipping: cm_compose_title (snes/sysinfo_render.a65) prepends the localized text_cheat and clips to the window width, so neither the language nor the geometry is baked into the firmware. The marker is non-printable on purpose -- an older firmware wrote a ready-made printable title here, and byte0 alone tells the two layouts apart. */
+#define CHEAT_FLAGS                 $FF0500 /* 512 bytes BSRAM mirror of cheat flag byte 0 (cheats 0..511). SNES reads/writes here for instant visual toggle, MCU also keeps it in sync. */
+#define CHEAT_NAMES                 $FF8000 /* in-game cheat overlay: first CHEAT_OVL_MAX names, CHEAT_NAME_LEN bytes each, staged by firmware at game load ($D00000 records are game ROM in-game). 64*64=4KB fills $FF8000..$FF8FFF. Lockstep with SRAM_CHEAT_NAMES_ADDR in src/memmap.h. */
+/* ---- cheat EDITOR request/reply block (snes/cheatedit.a65 in the menu, snes/cheatedit.i65
+   in-game; MCU side src/cheatedit.c) -- lockstep with SRAM_CHEAT_EDIT_ADDR + the
+   CHEAT_EDIT_* constants in src/cheatedit.h.  512 B at $FF0800, the free range below the
+   savestate diagnostics ($FF0C00).  Writable by the SNES in BOTH modes (menu: $F0-$FF is
+   saveram under mapper 7; in-game: IS_PATCH), so it doubles as the editor's WORKING
+   BUFFER: the UIs type straight into CE_NAME/CE_CODES and hiprint/ovl_* read them back
+   from here.  Only the MCU can touch the records ($D0 is read-only to the menu and is
+   the game's ROM in-game), hence the round trip. */
+#define CHEAT_EDIT                  $FF0800
+#define CE_OP                       $FF0800 /* u8: CE_OP_* -- written LAST by the SNES, cleared by the MCU */
+#define CE_RESULT                   $FF0801 /* u8: CE_RES_*, written by the MCU BEFORE the ACK. The SNES writes 0 before the command; 0 after the ACK = firmware without the editor (it ACKs unknown commands). */
+#define CE_IDX                      $FF0802 /* u16 LE: record index for FETCH / REPLACE / DELETE */
+#define CE_FLAGS                    $FF0804 /* u8: bit0 = the name field is authoritative (REPLACE rewrites the description only then, so a >63-char name survives an edit of the codes alone) */
+#define CE_NUMCODES                 $FF0805 /* u8: 1..CE_MAX_CODES */
+#define CE_NAME                     $FF0808 /* 64 B: NUL-terminated, 63 visible max (== CHEAT_NAME_LEN) */
+#define CE_CODES                    $FF0848 /* CE_MAX_CODES x CE_CODE_LEN: 9 chars + NUL each, "AAAAAADD" (PAR/raw) or "XXXX-YYYY" (Game Genie, hex alphabet) */
+#define CE_CODE_LEN                 10
+#define CE_NAME_MAX                 63
+#define CE_MAX_CODES                40      /* == CHEAT_NUM_CODES_PER_CHEAT */
+#define CE_OP_NONE                  0
+#define CE_OP_FETCH                 1       /* record CE_IDX -> block */
+#define CE_OP_ADD                   2       /* block -> NEW record at index 0 (top of the .yml), ENABLED; everything else shifts up */
+#define CE_OP_REPLACE               3       /* block -> record CE_IDX (enable flag untouched) */
+#define CE_OP_DELETE                4       /* remove record CE_IDX; everything above shifts down */
+#define CE_RES_PENDING              0
+#define CE_RES_OK                   1
+#define CE_RES_BADCODE              2       /* a code failed the strict parse; nothing changed */
+#define CE_RES_FULL                 3       /* 512 records already; nothing changed */
+#define CE_RES_BADREQ               4       /* bad op / index / count; nothing changed */
+#define CE_RES_SAVEFAIL             6       /* records changed in RAM, the .yml could not be written */
+#define CHEAT_OVL_MAX               64      /* size of the RESIDENT in-game name window: CHEAT_NAMES holds 64 names for [CHEAT_WIN_BASE, +64). The list slides the window (CMD_CHEAT_NAMES_WINDOW) to cover all cheats up to CHEAT_LIST_MAX. */
+#define CHEAT_LIST_MAX              512     /* hard cap on listed cheats (= CHEAT_RECORD_MAX in src/cheat.h); the TRUE count comes from NUM_CHEATS. */
+#define CHEAT_NAME_LEN              64      /* bytes per staged in-game name (power of 2 -> (idx-base)*LEN is a shift) */
+
+/* ---- in-game RAM trainer (snes/trainer.i65 + src/trainer.c) --------------
+   Lockstep with SRAM_TRAINER_* in src/memmap.h -- see the rationale block there
+   for why PSRAM banks $FA-$FC are provably free on every core and both boards.
+   Reachable from the SNES in BOTH modes: in the menu $F0-$FF is saveram under
+   mapper 7, and in-game the hook holds snescmd_unlock so IS_PATCH maps $C0-$FF
+   identity with IS_WRITABLE set. Never cleared automatically -> TR_MAGIC gates it. */
+#define TRAINER_BITMAP              $FA0000 /* 16 KiB candidate bitmap; bit n = WRAM offset n survives. byte = n>>3, bit = n&7 (LSB = lowest offset). */
+#define TRAINER_BITMAP_BYTES        $4000
+#define TRAINER_META                $FA4000 /* 64 B state block, layout below (lockstep with trainer_blk_t in src/trainer.h). */
+#define TRAINER_SNAP_LO             $FB0000 /* previous-value snapshot of $7E0000-$7EFFFF (bank-identity with $7E). */
+#define TRAINER_SNAP_HI             $FC0000 /* previous-value snapshot of $7F0000-$7FFFFF (bank-identity with $7F). */
+
+/* TRAINER_META field offsets -- lockstep with trainer_blk_t (src/trainer.h). */
+#define TR_MAGIC                    $FA4000 /* 4 B "TRNR"; 0 = no session (trainer_stage zeroes it every game load). */
+#define TR_VERSION                  $FA4004 /* u8 block version = TRAINER_VERSION. */
+#define TR_ACTIVE                   $FA4005 /* u8 1 = a search is in progress (the bitmap is meaningful). */
+#define TR_MODE                     $FA4006 /* u8 search mode, TR_MODE_* below. */
+#define TR_WIDTH                    $FA4007 /* u8 value width in bytes: 1 = 8-bit, 2 = 16-bit LE. */
+#define TR_COUNT                    $FA4008 /* u32 LE candidate count. 32-bit because an unknown-value search starts at 131072, which does NOT fit in 16 bits. */
+#define TR_COUNT_HI                 $FA400A /* high word of TR_COUNT, addressed on its own (the 65816 has no 32-bit load). */
+#define TR_VALUE                    $FA400C /* u16 LE last value the user entered. */
+#define TR_HAVE_SNAP                $FA400E /* u8 1 = TRAINER_SNAP_* holds the values as of the last scan (required by the relative filters). */
+#define TR_NOTICE                   $FA400F /* u8 why the session was dropped, so the tab can say so once: 0 none, 2 reset (1 was "savestate load", which no longer drops it). Read OUTSIDE the magic guard (the magic is already gone by then) and cleared by the tab after it draws. */
+#define TR_CURSOR                   $FA4010 /* u32 LE selected result index. */
+#define TR_TOP                      $FA4014 /* u32 LE first result index shown in the browser. */
+#define TR_SEL_OFF                  $FA4018 /* u32 LE WRAM offset of the selected result (0..131071). */
+#define TR_UI                       $FA401C /* u8 screen: TR_UI_* below. */
+#define TR_UI_ROW                   $FA401D /* u8 selected row inside the current screen. */
+#define TR_EDIT_DIGIT               $FA401E /* u8 digit cursor inside the numeric editor. */
+#define TR_RSVD                     $FA401F /* u8 reserved (published 0). */
+/* $FA4020..$FA4037: the retired v1 freeze-slot table, reserved. */
+/* Request, written by the SNES and consumed by the MCU on CMD_TRAINER_CHEAT.
+   The block is the payload: MCU_PARAM is only 12 bytes and this needs 7, so the tab
+   fills these fields (it owns the block, and $FA is writable under IS_PATCH) and the
+   command carries nothing. The MCU clears TR_REQ after serving. */
+#define TR_REQ                      $FA4038 /* u8 TR_REQ_* below. */
+#define TR_REQ_OFF                  $FA403A /* u32 LE WRAM offset to save (address = $7E0000 + off). */
+#define TR_REQ_VAL                  $FA403E /* u16 LE value to save. Width comes from TR_WIDTH. */
+
+/* TR_REQ opcodes -- lockstep with TRAINER_REQ_* in src/trainer.h. */
+#define TR_REQ_NONE                 0
+#define TR_REQ_APPLY                1       /* TR_PINS changed (freeze/unfreeze): redeploy */
+#define TR_REQ_SAVE                 3       /* add TR_REQ_OFF/TR_REQ_VAL to the cheat list + .yml */
+
+/* PIN table: the addresses the user froze or set a value on (trainer_pin_t in
+   src/trainer.h; SRAM_TRAINER_PINS_ADDR). Owned by this tab, kept in insertion order with
+   the empty entries at the end; full -> the oldest UNFROZEN pin leaves. A pin always shows
+   in the RESULTS (tr_pins_merge ORs it into the bitmap before every recount), survives a
+   new search, a reset of the search and a savestate load, and is emptied by the MCU on the
+   next load. The MCU emits the FROZEN ones as WRAM patches (trainer_program_freezes). */
+#define TR_PINS                     $FA4100 /* TR_PIN_MAX x 8 B */
+#define TR_PIN_MAX                  8
+#define TR_PIN_SIZE                 8
+#define TR_PIN_OFF                  0       /* u32 LE WRAM offset; high word $FFFF = empty */
+#define TR_PIN_VAL                  4       /* u16 LE value set/held */
+#define TR_PIN_FLAGS                6       /* u8 TR_PINF_* */
+#define TR_PINF_FROZEN              $01
+#define TR_PINF_WIDE                $02     /* 16-bit value */
+
+#define TR_FREEZE_MAX               4       /* frozen pins at once. Each costs 1 WRAM cheat patch (2 when 16-bit) out of the CHEAT_WRAM_MAX=20 shared with the .yml cheats (the freezes go first). */
+#define TR_WRAM_BYTES               $20000  /* $7E0000..$7FFFFF = 131072 candidate positions. */
+
+/* TR_MODE values. EXACT/UNKNOWN start a search; the rest only filter one. */
+#define TR_MODE_EXACT               0
+#define TR_MODE_UNKNOWN             1
+#define TR_MODE_EQ                  2
+#define TR_MODE_NE                  3
+#define TR_MODE_CHANGED             4
+#define TR_MODE_UNCHANGED           5
+#define TR_MODE_INCREASED           6
+#define TR_MODE_DECREASED           7
+#define TR_MODE_GT                  8
+#define TR_MODE_LT                  9
+#define TR_MODE_COUNT               10
+
+/* TR_UI values (which screen the tab is drawing). */
+#define TR_UI_SETUP                 0
+#define TR_UI_ACTIVE                1
+#define TR_UI_RESULTS               2
+#define TR_UI_DETAIL                3
+
+#define SPC_DATA                    $FD0000
+#define SPC_HEADER                  $FE0000
+#define SPC_DSP_REGS                $FE0100
+
+#define FILESEL_CWD                 $FF0000
+#define CFG_ADDR                    $FF0100
+#define MCU_ERR_CODE                $FF1000 /* MCU snes_menu_errmsg: error code (1 byte). 0=OK,2=SUPPLFILE(missing chip BIOS),3=NOIMPL(unsupported chip),5=NOHW(needs mk3). game_handshake_error reads this. */
+#define MCU_ERR_MSG                 $FF1001 /* MCU error string (basename/chip name, NUL-term), $FF1001..$FF1040. NB overlaps SRAM_PARAM_ADDR($FF1004) on the MCU side -- benign, PARAM already consumed in this flow. */
+/* error codes -- must match MENU_ERR_* in src/snes.h */
+#define MENU_ERR_SUPPLFILE          $02
+#define MENU_ERR_NOIMPL             $03
+#define MENU_ERR_NOHW               $05 /* file type needs hardware this unit lacks (mk3-only cores on mk2) */
+#define MENU_ERR_EXPCANCEL          $06 /* the user backed out of the experimental-core warning (no popup) */
+#define MENU_ERR_OVL                $07 /* card overlay (ovl1/ovl2.*) present but refused: line 1 is MCU_ERR_TPL (snes/ovlwarn.a65) */
+#define MCU_ERR_TPL                 $FF1010 /* the card-overlay popup's localized line 1, copied here by ovlwtext.a65 ($FF1010..$FF103F, inside MCU_ERR_MSG, after the 9-byte name). Reserved in src/memmap.h next to SRAM_PARAM_ADDR. */
+#define ST_MCU_ADDR                 $FF1100
+#define ST_SNES_ADDR                $FF1110
+#define SYSINFO_BLK                 $FF1200
+/* ---- System Information block v2 ("SI2"), published by the MCU on CMD_SYSINFO ----
+   BINARY VALUES ONLY. The menu formats the 13 screen lines itself, from localized
+   templates in the $C1 string pool (snes/sysinfo_render.a65), so no localized text
+   ever crosses the MCU boundary. LOCKSTEP with sysinfo_blk_t in src/sysinfo.h: an
+   offset that drifts on one side shows garbage on screen with no build error.
+   The block starts with the magic 'S','I' + a version byte, so a menu running
+   against an OLDER firmware (which writes 13 lines of legacy TEXT here) recognises
+   the absence and says so instead of rendering the text as values. The legacy line 0
+   always started with ' ', 'C' or 'U', never 'S'. The region has 544 B up to
+   LAST_GAME ($FF1420); the block uses 128. */
+#define SI2_MAGIC0                  0   /* 'S' ($53) */
+#define SI2_MAGIC1                  1   /* 'I' ($49) */
+#define SI2_VERSION                 2   /* 1 = the layout below */
+#define SI2_FLAGS                   3   /* u8, bits below */
+#define SI2_F_SD_GONE               $01 /* bit0: SD card removed OR the USB server is busy */
+#define SI2_F_FS_BUSY               $02 /* bit1: still computing the card usage (f_getfree) */
+#define SI2_F_ACC_MEAS              $04 /* bit2: SD access time not measured yet */
+#define SI2_F_CLK_MEAS              $08 /* bit3: SNES master clock not measured yet */
+#define SI2_F_U16                   $10 /* bit4: an Ultra16 was detected */
+#define SI2_F_U16_BOOT              $20 /* bit5: ...with autoboot enabled */
+#define SI2_F_NOOVL                 $80 /* bit7: card overlay 1 missing or from another build, every other field zero (one line: text_ovl_sysinfo) */
+#define SI2_SGB_VER                 4   /* u8: CFG.sgb_bios_version */
+#define SI2_SGB_STATE               5   /* u8 CANONICAL: 0=checking 1=missing 2=mismatch 3=ok (the MCU maps SGB_BIOS_* onto this, its order is different) */
+#define SI2_CIC_STATE               6   /* u8 raw CIC state (the menu only prints SI2_CIC_STR) */
+#define SI2_SD_MAKER                7   /* u8 */
+#define SI2_SD_OEM                  8   /* char[2] */
+#define SI2_SD_PRODUCT              10  /* char[5] */
+#define SI2_SD_REV_MAJ              15  /* u8 (nibbles already split by the MCU) */
+#define SI2_SD_REV_MIN              16  /* u8 */
+#define SI2_SD_SERIAL               17  /* u8[4] (+21 pad) */
+#define SI2_SD_MFD_YEAR             22  /* u16 LE, 2000 already added */
+#define SI2_SD_MFD_MONTH            24  /* u8 (+25 pad) */
+#define SI2_TACC_AVG_INT            26  /* u16 ms */
+#define SI2_TACC_AVG_FRAC           28  /* u16, 0..999 */
+#define SI2_TACC_MAX_INT            30  /* u16 ms */
+#define SI2_TACC_MAX_FRAC           32  /* u16, 0..999 */
+#define SI2_CARD_USED_MB            34  /* u32 */
+#define SI2_CARD_TOTAL_MB           38  /* u32 */
+#define SI2_SNES_CLK_HZ             42  /* u32 */
+#define SI2_U16_SERIAL              46  /* u16 */
+#define SI2_FW_STR                  48  /* char[24] NUL */
+#define SI2_CIC_STR                 72  /* char[28] NUL -- 28, not 24: "SuperCIC detected, not used" is 27+NUL */
+#define SI2_MODEL_STR               100 /* char[28] NUL */
+#define SI2_SIZE                    128
+#define SI_GRACE_FRAMES             60  /* render passes the magic may be absent before the screen says "update the firmware" (the MCU publishes the block only after the first CMD_SYSINFO round trip) */
+#define MENU_CAP_MARKER             $C0FF02 /* DOCUMENTAL: the 4-byte menu capability marker in snes/header.a65 ('S','2',ver,rsvd). The MCU reads it with sram_readblock(SRAM_MENU_ADDR + 0xFF02) once per sysinfo entry to tell a v2-capable menu from an old one; nothing on the menu side reads this address. */
+#define MENU_CAP_FEAT_HXPAD         $01 /* bit 0 of MENU_CAP_FEAT: the menu publishes the far address of hx_pad at $C0FF06-08 (3 bytes, lo/hi/bank). Set in snes/header.a65, read by the firmware before it patches `jsl @hx_pad` into the nmihook stub. Lockstep with MENU_CAP_FEAT_HXPAD in src/memmap.h. */
+#define MENU_CAP_FEAT_EXPWARN       $02 /* bit 1 of MENU_CAP_FEAT: the menu answers EXP_ASK (the experimental-core warning). Lockstep with MENU_CAP_FEAT_EXPWARN in src/memmap.h. */
+#define MENU_CAP_FEAT_GOPT          $04 /* bit 2 of MENU_CAP_FEAT: the menu publishes at $C0FF09-$C0FF13 what the in-game menu's game options screen reads of it (MENU_GOPT_PTRS). Read by snes/igopt.i65 only. */
+#define MENU_CAP_FEAT               MENU_CAP_FEAT_HXPAD|MENU_CAP_FEAT_EXPWARN|MENU_CAP_FEAT_GOPT /* the feature bitmask the header stamps at $C0FF05 (the marker's old reserved byte). Add new bits here; never reuse one. */
+#define MENU_GOPT_PTRS              $C0FF09 /* MENU_CAP_FEAT_GOPT: one bank byte ($C1, all five live there; utils/hdrcheck.py checks it at build), then the words of menu_enttab_cfg, strtab_lo, strtab_hi, strpool_bank, strtab_nlang_latin (snes/header.a65). */
+#define MENU_ADDR_HXPAD             $C0FF06 /* DOCUMENTAL: 3-byte far address of hx_pad, valid only when MENU_CAP_FEAT bit 0 is set. Lockstep with MENU_ADDR_HXPAD in src/memmap.h. */
+#define MENU_HXPAD_BANK             $C1 /* the bank hookxlate.a65 is linked into, stamped as a LITERAL into the far address at MENU_ADDR_HXPAD because header.a65 assembles to IPS and snescom refuses a segment-type extern (`^label`) there. If hookxlate.a65 ever changes banks this literal must change with it -- the link would stay silent, and the firmware would `jsl` into the wrong bank. Lockstep with MENU_HXPAD_BANK in src/memmap.h and with the `.link page` in snes/hookxlate.a65. */
+#define LAST_GAME                   $FF1420
+#define LAST_GAME_DIR               $FF1F00
+#define WRAM_BAK                    $FF2000
+#define FAVORITE_GAMES              $FF6000 /* 20*256 = $1400 -> $FF6000..$FF73FF. Moved off $FF4000 (only fit 10) into the free gap past IPS_LIST so favorites could grow to 20. Lockstep with SRAM_FAVORITEGAMES_ADDR (src/memmap.h). Old $FF4000..$FF49FF now unused. */
+#define LAST_GAME_FILE              $FF4A00 /* base ROM basename for reset_to_menu==3 pre-select (now-fully-free gap before IPS_LIST $FF5000; favorites moved off $FF4000 to $FF6000). NOT LAST_GAME[0]: that is the recents display name, which for a patch-aware entry is the patch name and never matches a TYPE_ROM directory entry. */
+#define BROWSER_DIR                 $FF4B00 /* folder to reopen after a theme/BGM menu reload (browser_pos_save); read by filesel_nav_restore when ST_RESTORE_BROWSER is set. Lockstep with SRAM_BROWSER_DIR_ADDR (src/memmap.h). */
+#define BROWSER_FILE                $FF4C00 /* basename to put the cursor on after that reload ("" = reopen the folder only). Lockstep with SRAM_BROWSER_FILE_ADDR. */
+
+#define CMD_LOADROM                 $01 /* shortcut - load ROM with default settings */
+#define CMD_SETRTC                  $02
+#define CMD_SYSINFO                 $03
+#define CMD_LOADLAST                $04
+#define CMD_LOADSPC                 $05
+#define CMD_LOADFAVORITE            $06
+#define CMD_SET_ALLOW_PAIR          $07
+#define CMD_SET_VIDMODE_GAME        $08
+#define CMD_SET_VIDMODE_MENU        $09
+#define CMD_READDIR                 $0A
+#define CMD_MSU_PROBE               $10 /* info screen Up/Down stepping onto a folder (gnav_msu_dir): MCU_PARAM = cwd+direntry like LOADROM, +7 zeroed; the firmware writes +7 = 'M' when the folder may open as its MSU-1 game. A cheap filter -- the READDIR that follows a yes has the last word. Lockstep with src/snes.h. */
+#define CMD_MSU_PROBE_PAGE          $11 /* browser, before drawing a page (msu_probe_visible): MCU_PARAM+0..2 = the page's first entry in the directory table, +3 = row count; the firmware settles the MSU-1 icon mark ('?' -> 'M' or ' ') of the subfolders among them. Lockstep with src/snes.h. */
+#define CMD_FPGA_RECONF             $0B
+#define CMD_LOAD_CHT                $0C
+#define CMD_SAVE_CHT                $0D
+#define CMD_SAVE_CFG                $0E
+#define CMD_SET_CFG                 $0F
+#define CMD_SELECTROM               $10 /* TODO WIP */
+#define CMD_RUNROM                  $11 /* TODO WIP - ROM must first be selected by SELECTROM */
+#define CMD_LED_BRIGHTNESS          $12
+#define CMD_ADD_FAVORITE_ROM        $13
+#define CMD_ADD_FAVORITE_RECENT     $14
+#define CMD_REMOVE_FAVORITE_ROM     $15
+#define CMD_REMOVE_RECENT_ROM       $16
+#define CMD_SET_AUTOBOOT_ROM        $17 /* set autoboot from file browser */
+#define CMD_SET_AUTOBOOT_FAV        $18 /* set autoboot from favorites (index in MCU_PARAM) */
+#define CMD_SET_AUTOBOOT_RECENT     $19
+#define CMD_CLR_AUTOBOOT_ROM        $1a /* clear autoboot ROM setting */
+#define CMD_LOAD_AUTOBOOT           $1b /* trigger autoboot at cold boot */
+#define CMD_LOAD_COVER              $1c /* stage sibling .cov for highlighted ROM into bank C9 */
+#define CMD_QUERY_IPS_PATCHES       $1d /* find IPS patches for selected ROM */
+#define CMD_LOAD_MENU_SPC           $1e /* stage /sd2snes/menu.spc for background menu music */
+#define CMD_LOAD_COVER_RECENT       $1f /* stage downscaled .cov for recent game (index in MCU_PARAM) */
+#define CMD_LOAD_COVER_FAVORITE     $20 /* stage downscaled .cov for favorite game (index in MCU_PARAM) */
+#define CMD_DELETE_FILE             $21 /* delete selected file */
+#define CMD_DELETE_SRM              $22 /* delete SRM save file for selected ROM */
+#define CMD_TOGGLE_CHT              $23 /* MCU_PARAM low byte: cheat index. MCU XORs the flag bit in PSRAM record. */
+#define CMD_LOAD_CHT_FAV            $24 /* MCU_PARAM low byte: favorite index. Resolves path via cfg_get_listed_game(FAVORITES_FILE, ...) then cheat_yaml_load. */
+#define CMD_SAVE_CHT_FAV            $25 /* MCU_PARAM low byte: favorite index. Resolves path via cfg_get_listed_game(FAVORITES_FILE, ...) then cheat_yaml_save. */
+#define CMD_DELETE_FILE_FAV         $26 /* MCU_PARAM low byte: favorite index. Delete the ROM, then drop the favorites list entry. */
+#define CMD_DELETE_SRM_FAV          $27 /* MCU_PARAM low byte: favorite index. Delete only the .srm (ROM stays in favorites). */
+#define CMD_DELETE_FILE_RECENT      $28 /* MCU_PARAM low byte: recent index. Delete the ROM, then drop the recents list entry. */
+#define CMD_DELETE_SRM_RECENT       $29 /* MCU_PARAM low byte: recent index. Delete only the .srm (ROM stays in recents). */
+#define CMD_LOAD_CHT_RECENT         $2a /* MCU_PARAM low byte: recent index. Resolves path via LAST_FILE then cheat_yaml_load. */
+#define CMD_SAVE_CHT_RECENT         $2b /* MCU_PARAM low byte: recent index. Resolves path via LAST_FILE then cheat_yaml_save. */
+#define CMD_SET_THEME               $2c /* selected .thm in a visible folder (MCU_PARAM set like LOADROM): store full path, reload menu */
+#define CMD_CLR_THEME               $2d /* clear menu theme to baked default, reload menu */
+#define CMD_THEME_INFO              $53 /* before the box for a .thm: what does it bring? (src/theme.c theme_info) */
+#define CMD_CLR_FONT                $52 /* clear CFG.font_name (the .sfn) back to the menu's own font, reload menu. Lockstep with SNES_CMD_CLR_FONT */
+#define CMD_SET_MENU_SPC            $2e /* selected .spc (MCU_PARAM set like LOADROM): store full path in CFG.bgm_name, enable music */
+#define CMD_CLR_MENU_SPC            $2f /* clear CFG.bgm_name -> menu BGM falls back to /sd2snes/menu.spc */
+#define CMD_PATCH_META_SAVE         $3b /* patch selector: persist the header modes the menu edited (IPS_FLAGS) into /sd2snes/patches/<BB>/<stem>.yml. MCU_PARAM set like LOADROM. ($39 went to CMD_RESTORE_CLASSIC, developed in parallel.) */
+#define CMD_EXPORT_PATCHED_ROM      $3a /* patch selector: write a .sfc next to the ROM with the patch at MCU_PARAM+7 already applied, named after the PATCH FILE ("Foo - [BR].ips" -> "Foo - [BR].sfc"), then reload the menu. Slow (tens of seconds). */
+#define CMD_EXPORT_CHECK            $3c /* pre-flight for CMD_EXPORT_PATCHED_ROM (same MCU_PARAM, +7 = patch index): answers "would the .sfc collide?" in EXPORT_RESULT (0 free / 4 exists) and ACKs $55. Non-booting -- lets patch_create_rom refuse IN PLACE, before the screen teardown. Lockstep with src/snes.h. */
+#define CMD_MEMTEST                 $3d /* "Memory test": walk the RAM wiring, publish findings in MEMTEST_BLK. Reconfigures the FPGA to fpga_test and halts this CPU for the ~10s it runs, then reloads the menu -- so the RESULT is reported by the reloaded browser (mt_result_check), exactly like the patched-ROM export. Answers MT_STATE_NOCORE + $55 WITHOUT halting anything when fpga_test is missing, so that refusal is a modal over the live screen. Lockstep with src/snes.h. */
+#define CMD_PLAY_PCM                $3e /* menu PCM player: play the selected .pcm (an MSU-1 track) on the cartridge DAC. MCU_PARAM carries cwd+direntry exactly like a ROM launch. Non-booting and non-reloading: the menu stays up and the player screen reads PCMPLAY_BLK, which the firmware republishes on its own. Lockstep with src/snes.h. */
+#define CMD_PCM_CTL                 $3f /* menu PCM player transport: MCU_PARAM low byte = PCM_CTL_* below. Non-booting. Lockstep with src/snes.h. */
+#define CMD_MOD_OPEN                $4d /* open a card module (src/module.h) on the selected file: MCU_PARAM = cwd+direntry like CMD_PLAY_PCM, MCU_PARAM+7 = MODULE_ID_*. Lockstep with src/snes.h. */
+#define CMD_MOD_CTL                 $4e /* the open module's control: MCU_PARAM+0..1 as is (the NSF player: NSF_CTL_*, MCU_PARAM+1 = the song for NSF_CTL_SONG). Lockstep with src/snes.h. */
+#define MODULE_ID_NSF               1   /* src/module.h */
+#define MODULE_STATUS               $FF4E80 /* what the last CMD_MOD_OPEN did: 0 ok, MODULE_ST_MISSING = no usable module file. Lockstep with SRAM_MODULE_STATUS in src/memmap.h */
+#define MODULE_ST_MISSING           1
+#define CMD_FM                      $50 /* the browser's file manager: MCU_PARAM+8 = FM_OP_*. Lockstep with SNES_CMD_FM in src/snes.h and with src/fileman.h */
+#define CMD_SAVES                   $4f /* the saves screen (snes/saves.a65): MCU_PARAM+8 = SVW_* (where the game is; +0..7 as for that family's other commands), +9 = SVOP_*, +10 = kind << 4 | slot, +11 = the destination slot of a copy. The answer is SAVES_BLK. Lockstep with SNES_CMD_SAVES in src/snes.h. */
+#define SVW_BROWSER                 0
+#define SVW_RECENT                  1
+#define SVW_FAV                     2
+#define SVW_GIMS                    $ff /* menu only, never sent to the firmware: fm_menu_hook's code for the browser settings table (gimenu.a65) */
+#define SVW_LOCK                    $fe /* menu only, the same for the Settings table (lock.a65 adds the parental lock's row) */
+#define SVOP_INFO                   0
+#define SVOP_USE                    1
+#define SVOP_COPY                   2
+#define SVOP_DELETE                 3
+#define SAVES_BLK                   $FF4E90 /* 264 B: header + 4 battery saves + 4 savestates, layout SAVES_* in src/memory.h. Lockstep with SRAM_SAVES_ADDR in src/memmap.h */
+#define SVB_RESULT                  3   /* SVRES_* of the last action */
+#define SVB_SRM_SEL                 4   /* battery-save slot the game starts with, 0..3 */
+#define SVB_SS_SEL                  5   /* savestate slot the game starts with, 0..3 */
+#define SVB_FLAGS                   6   /* SVF_* */
+#define SVF_SRM_SLOTS               $01
+#define SVF_SS_SLOTS                $02
+#define SVF_STATES                  $04
+#define SVB_ENTRY0                  8   /* entries of 32 B: 4 battery saves then 4 savestates */
+#define SVB_ENTRY_SIZE              32
+#define SVE_FLAGS                   0   /* bit0 = the file exists */
+#define SVE_DATE                    1   /* 16 chars + NUL, the menu language's date order */
+#define SVE_SIZE                    18  /* "8 KB" + NUL */
+#define CMD_GAMEOPT                 $51 /* per-game settings (src/gameopt.h): MCU_PARAM+8 = SVW_* (menu only; +0..7 as for that family's other commands), +9 = GOOP_*, +10 = option, +11 = value. In game it acts on the running game and the value takes effect at once (only an option with the live bit). The answer is GAMEOPT_BLK. Lockstep with SNES_CMD_GAMEOPT in src/snes.h. */
+#define GOOP_INFO                   0
+#define GOOP_SET                    1
+#define GAMEOPT_BLK                 $FF4900 /* 168 B, layout GAMEOPT_* in src/gameopt.h. Lockstep with SRAM_GAMEOPT_ADDR in src/memmap.h */
+#define GO_VERSION                  2   /* +2: the layout below */
+#define GOB_COUNT                   3   /* options in the firmware's list (gameopt_list) */
+#define GOB_RESULT                  4   /* 0 ok, 1 the file could not be written / the option cannot change now */
+#define GOB_VAL                     8   /* +8.. each option's value for this game: GOV_DEFAULT, GOV_NA, or the value */
+#define GOB_GLOBAL                  48  /* +48.. the global option's value */
+#define GOB_OFF                     88  /* +88.. word: the option's cfg_t offset (CFG_ADDR+it is its Settings row's value), $8000 = it may change while the game runs, $2000 / $4000 = a Game Boy game: only its SGB / GBC core uses it */
+#define GO_MAX                      40  /* GAMEOPT_MAX */
+#define GOV_DEFAULT                 $FF /* follow the global option */
+#define GOV_NA                      $FE /* not on this board: the row is left out */
+#define SVRES_OK                    0
+#define PCM_CTL_STOP                0
+#define PCM_CTL_PAUSE               1   /* freezes the DAC only -- the file stays open at its position */
+#define PCM_CTL_RESUME              2
+#define PCM_CTL_SEEK                3   /* v2: MCU_PARAM+1..2 = target in whole seconds (u16 LE) */
+#define PCM_CTL_SEEKFRAC            4   /* v2: MCU_PARAM+1 = target as 0..255 of the track */
+/* WiFi-in-menu commands RESERVED for the Companion port (lockstep with src/snes.h):
+   WiFi owns $30-$33, so game-info lives at $34-$37. No menu/MCU handler in this
+   branch -- reserved so adding WiFi later needs zero command renumbering. */
+#define CMD_WIFI_SCAN               $30 /* RESERVED (Companion): queue an AP scan on the ESP */
+#define CMD_WIFI_GET                $31 /* RESERVED (Companion): write current status + scan list to WIFI_BLK */
+#define CMD_WIFI_CONNECT            $32 /* RESERVED (Companion): connect using ssid/pass written to WIFI_BLK */
+#define CMD_WIFI_FORGET             $33 /* RESERVED (Companion): forget the saved network */
+#define CMD_GAME_INFO               $34 /* parse /sd2snes/info/<rom>.yml + stage cover/screenshot (non-booting, like LOAD_COVER) */
+#define CMD_GAME_INFO_RECENT        $35 /* GAME_INFO for the recent game at MCU_PARAM index (LAST_FILE) */
+#define CMD_GAME_INFO_FAVORITE      $36 /* GAME_INFO for the favorite game at MCU_PARAM index (FAVORITES_FILE) */
+#define CMD_FMV_NEXT                $37 /* info-screen FMV pump: stream next <rom>.fmv frame into GI_TILES ($CA0000) for the menu to re-DMA (gameinfo_fmv_next); non-booting */
+#define CMD_GI_DESC_FULL            $38 /* stage the full (untruncated) description into GI_DESC_EXT ($FF7600) NUL-term; non-booting */
+#define CMD_RESTORE_CLASSIC         $39 /* apply /sd2snes/classic.thm (the pre-2.16 baked look), reload menu; NACK ($aa) if the file is missing */
+#define MENU_HANDOFF                $002BE1 /* fork: MENU_HANDOFF_MAGIC = this boot came from the onboarding tour WITHOUT a console reset (src/main.c writes it on every menu load, 0 when it resets): the S-SMP still runs what the tour left and BGM_STATE says what, so coldboot skips apu_ram_init. Coldboot clears it. Lockstep with SNESCMD_MENU_HANDOFF in src/snes.h */
+#define MENU_HANDOFF_MAGIC          $a5
+#define BOOT_INTRO                  $002BE2 /* fork: BOOT_INTRO_MAGIC = show the power-on screen (bootintro.a65) on this boot: the first menu load since power-on, CFG_BOOT_INTRO on, no autoboot. src/main.c writes it on every menu load before the console leaves reset; the screen clears it as it reads it, so the reset button in the menu does not replay it. Lockstep with SNESCMD_BOOT_INTRO in src/snes.h */
+#define BOOT_INTRO_MAGIC            $b7
+/* An optional extension of the menu image, linked in after the build: a header at the
+   top of bank $C3 ("EXT1", then two jml entries: +4 the System Information pad hook,
+   +8 the coldboot hook). The public build leaves it empty (bootgate.a65). */
+#define MENU_EXT_HDR                $C3FF00
+#define SFX_MAILBOX                 $002BE0 /* fork: menu sound effects mailbox (sfx.a65 <-> MCU menu loop). Value = effect+1 (1-4: cursor/confirm/back/error), 0 = consumed. DEDICATED byte: sharing MCU_CMD raced the real commands. NOT $2A08: MCU_PARAM is a 12-BYTE region ($2A04-$2A0F, settime writes +11) - parking there corrupted cover requests and saved garbled favorites. $2BE0 sits in the unreferenced $2BB4-$2BEF gap. Newest-wins, fire-and-forget. */
+
+/* WiFi status/scan block + connect params, RESERVED for the Companion port.
+   Own dedicated 437-byte block ($FF4000..$FF41B5) in the free gap left by the old
+   favorites slot ($FF4000..$FF49FF, vacated when favorites moved to $FF6000) -- no
+   longer aliases SYSINFO_BLK, so the WiFi and sysinfo screens can coexist. Layout
+   MUST match src/snes.h WIFI_OFF_* (lockstep with SRAM_WIFI_ADDR in src/memmap.h). */
+#define WIFI_BLK                    $FF4000
+#define WIFI_OFF_CONNECTED          0    /* u8 */
+#define WIFI_OFF_RSSI               1    /* i8 */
+#define WIFI_OFF_SSID               2    /* char[33] */
+#define WIFI_OFF_IP                 35   /* char[16] */
+#define WIFI_OFF_SCAN_CNT           51   /* u8 */
+#define WIFI_OFF_SCAN_SEQ           52   /* u8 */
+#define WIFI_OFF_APS                53   /* scan_cnt * {i8 rssi, u8 enc, char ssid[33]} */
+#define WIFI_AP_STRIDE              35
+#define WIFI_OFF_REQ_SSID           340  /* char[33] - menu writes (CONNECT) */
+#define WIFI_OFF_REQ_PASS           373  /* char[64] - menu writes (CONNECT) */
+
+/* IPS/BPS patch list staged by the MCU (ips_find_patches).  It lives in TWO
+   regions, and the split is forced by hardware:
+
+     IPS_LIST $FF5000 (BSRAM, the menu can WRITE here)
+       +0                              u8  num_patches
+       +IPS_FLAGS_BASE + N             u8  flags: bits0-1 type (0 IPS, 1 BPS),
+                                           bits2-3 header mode (0 auto, 1 headered,
+                                           2 headerless)
+     IPS_TEXT $D90000 (PSRAM, read-only for the menu)
+       +IPS_NAME_BASE + N*IPS_NAME_LEN 48B display slot: name (NUL-term) at +0,
+                                           "IPS"/"BPS" badge at +IPS_NAME_BADGE
+       +$3000 (MCU only)                   full SD paths, 254*192
+
+   In menu mode the FPGA only makes banks $F0-$FF writable by the SNES (mapper 7:
+   IS_SAVERAM = &SNES_ADDR[23:20] in address.v).  The flags byte is the one field
+   the menu also WRITES -- the Y context menu cycles the header mode, and
+   patchsel_persist_meta hands it back via CMD_PATCH_META_SAVE -- so it has to stay
+   at $FF5000.  Anywhere else the sta is swallowed and the override silently never
+   persists; CHEAT_FLAGS $FF0500 exists for exactly the same reason.  Reading $D9
+   is fine: the menu already reads CHEAT_TITLE at $D80000.
+   The names are 12 KB at 254 patches and could not stay in the 4096 bytes below
+   FAVORITE_GAMES $FF6000 -- that budget is exactly what used to cap the list at 16.
+   Everything is in DISPLAY order (alphabetical), which is also what the 1-based
+   index the menu writes to MCU_PARAM+7 refers to.
+   The display name arrives already resolved (yml Name: override or the cleaned
+   suffix after the ROM stem) so the menu only renders.
+   Lockstep with src/patch.h (offsets) and src/memmap.h (region comments). */
+/* Sufami Turbo Slot B: the same pre-boot dialog picks either an IPS/BPS patch or the
+   companion minicart, because the two lists have identical shape.  The firmware
+   publishes the minicarts through the patch contract below (sufami_query_slotb,
+   src/sufami.c) and flags which job this list is for in the reserved byte right after
+   the count; snes/stdlg.a65 turns that into the title and the row-0 wording.
+   Lockstep with IPS_DLGMODE_* in src/patch.h. */
+/* Name column widths, shared by snes/patch.a65 (draws) and snes/stdlg.a65 (picks).
+   The patch list keeps a badge column at PS_COL_BADGE; the Slot B list has none, so
+   the name runs to the window edge. */
+#define PS_CNT_NAME                 42
+#define PS_CNT_SLOTB                54      /* what fits between PS_COL_NAME and the window edge */
+
+#define IPS_DLGMODE                 $FF5001
+#define IPS_DLGMODE_PATCH           $00
+#define IPS_DLGMODE_SLOTB           $01
+
+#define IPS_LIST                    $FF5000  /* count + flags, SNES-writable */
+#define IPS_TEXT                    $D90000  /* names + paths, SNES read-only */
+#define IPS_FLAGS_BASE              16       /* offset of the per-patch flag bytes in IPS_LIST */
+#define IPS_NAME_BASE               0        /* offset of the first display slot in IPS_TEXT */
+#define IPS_NAME_LEN                64       /* bytes per display slot */
+#define IPS_NAME_BADGE              58       /* badge offset inside a display slot */
+#define IPS_MAX_PATCHES             254      /* maximum patches per ROM; 254 and not 255 because listsel_max = num_patches+1 is a byte */
+#define IPS_NAMES                   $D90000  /* = IPS_TEXT + IPS_NAME_BASE, spelled out because snescom will not size-infer an immediate like #(!IPS_TEXT + IPS_NAME_BASE) */
+#define IPS_FLAGS                   $FF5010  /* = IPS_LIST + IPS_FLAGS_BASE, spelled out so it can be indexed (lda @IPS_FLAGS,x) */
+#define LOAD_NACK                   $FF071D /* 1 = the MCU refused this game load (missing chip BIOS / unimplemented chip). The $aa it also writes to SNES_CMD is TRANSIENT -- the menu loop re-arms MCU_CMD_RDY ($55, which doubles as the ACK) microseconds later -- so it cannot be observed by a poll that starts after the iris animation. This byte is written BEFORE that $aa and never re-armed, so game_handshake can test it at its leisure. Cleared by the SNES right before it sends the load command. Lockstep with SRAM_LOAD_NACK_ADDR in src/memmap.h. */
+#define EXPORT_RESULT               $FF071E /* "create patched ROM" outcome, shown after the menu reload: 0 none, 1 written, 2 failed, 3 written but a sidecar that existed did not copy, 4 refused because the .sfc already exists (checked before anything ran; delete the old file first to regenerate), $ff = CAPABILITY SENTINEL written by patch_create_rom right before CMD_EXPORT_CHECK -- the firmware never writes $ff, so an $ff that survives the $55 means the firmware has no export handler (old dispatchers ACK unknown commands). Values are the PATCH_EXPORT_* constants in src/patch.h. The export holds the SNES in reset the whole time, so this is the only way to tell the user anything. Read+cleared by export_result_check (snes/patch.a65) once the browser has repainted. Lockstep with SRAM_EXPORT_RESULT_ADDR in src/memmap.h. */
+#define PATCH_HDR_SEL               $FF071C  /* scratch byte the patch context menu edits as a plain 0/1/2 header mode (MTYPE_VALUE + kv_patch_hdrmode); patchsel_contextmenu seeds it from the patch's flags byte and folds the result back. Free $FF0701..$FF07FF gap, after SS_STAGED_SLOT. Lockstep with SRAM_PATCH_HDR_SEL_ADDR in src/memmap.h. */
+#define PATCH_FLAG_TYPE_MASK        $03
+#define PATCH_TYPE_BPS              $01
+#define PATCH_FLAG_HDR_MASK         $0c
+#define PATCH_FLAG_HDR_CLR          $f3      /* ~PATCH_FLAG_HDR_MASK */
+#define PATCH_HDR_AUTO              $00
+#define PATCH_HDR_HEADERED          $04      /* mode 1 << 2, pre-shifted */
+#define PATCH_HDR_HEADERLESS        $08      /* mode 2 << 2, pre-shifted */
+#define CMD_SAVESTATE               $40
+#define CMD_LOADSTATE               $41
+#define CMD_CHEAT_REPROGRAM         $42 /* in-game cheat overlay: reconcile BSRAM flag mirror ($FF0500) into canonical records + re-deploy cheats live */
+#define CMD_MCU_RDY                 $55
+#define CMD_RESET                   $80
+#define CMD_RESET_TO_MENU           $81
+#define CMD_ENABLE_CHEATS           $82
+#define CMD_DISABLE_CHEATS          $83
+#define CMD_KILL_NMIHOOK            $84
+#define CMD_TEMP_KILL_NMIHOOK       $85
+#define CMD_RESET_LOOP_FAIL         $88
+#define CMD_RESET_LOOP_PASS         $89
+#define CMD_RESET_LOOP_TIMEOUT      $8A
+#define CMD_COMBO_TRANSITION        $90
+
+#define CFG_VIDMODE_MENU                CFG_ADDR+$0000
+#define CFG_VIDMODE_GAME                CFG_ADDR+$0001
+#define CFG_PAIR_MODE_ALLOWED           CFG_ADDR+$0002
+#define CFG_BSX_USE_USERTIME            CFG_ADDR+$0003
+#define CFG_BSX_TIME                    CFG_ADDR+$0004
+#define CFG_R213F_OVERRIDE              CFG_ADDR+$0010
+#define CFG_ENABLE_INGAME_HOOK          CFG_ADDR+$0011
+#define CFG_ENABLE_INGAME_BUTTONS       CFG_ADDR+$0012
+#define CFG_ENABLE_HOOK_HOLDOFF         CFG_ADDR+$0013
+#define CFG_ENABLE_SCREENSAVER          CFG_ADDR+$0014
+#define CFG_SCREENSAVER_TIMEOUT         CFG_ADDR+$0015
+#define CFG_SORT_DIRECTORIES            CFG_ADDR+$0017
+#define CFG_HIDE_EXTENSIONS             CFG_ADDR+$0018
+#define CFG_CX4_SPEED                   CFG_ADDR+$0019
+#define CFG_SKIN_NAME                   CFG_ADDR+$001A
+#define CFG_CONTROL_TYPE                CFG_ADDR+$009A
+#define CFG_MSU_VOLUME_BOOST            CFG_ADDR+$009B
+#define CFG_1CHIP_TRANSIENT_FIXES       CFG_ADDR+$009C
+#define CFG_BRIGHTNESS_LIMIT            CFG_ADDR+$009D
+#define CFG_GSU_SPEED                   CFG_ADDR+$009E
+#define CFG_ENABLE_RST_TO_MENU          CFG_ADDR+$009F
+#define CFG_LED_BRIGHTNESS              CFG_ADDR+$00A0
+#define CFG_ENABLE_CHEATS               CFG_ADDR+$00A1
+#define CFG_RESET_PATCH                 CFG_ADDR+$00A2
+#define CFG_ENABLE_INGAME_SAVESTATE     CFG_ADDR+$00A3
+#define CFG_LOADSTATE_DELAY             CFG_ADDR+$00A4
+#define CFG_ENABLE_SAVESTATE_SLOTS      CFG_ADDR+$00A5
+#define CFG_INGAME_BUTTONS_SAVE_STATE   CFG_ADDR+$00A6
+#define CFG_INGAME_BUTTONS_LOAD_STATE   CFG_ADDR+$00A8
+#define CFG_INGAME_BUTTONS_CHANGE_STATE CFG_ADDR+$00AA
+#define CFG_SGB_ENABLE_INGAMEHOOK       CFG_ADDR+$00AC
+#define CFG_SGB_ENABLE_STATE            CFG_ADDR+$00AD
+#define CFG_SGB_VOLUME_BOOST            CFG_ADDR+$00AE
+#define CFG_SGB_ENH_OVERRIDE            CFG_ADDR+$00AF
+#define CFG_SGB_SPR_INCREASE            CFG_ADDR+$00B0
+#define CFG_SGB_CLOCK_FIX               CFG_ADDR+$00B1
+#define CFG_SGB_BIOS_VERSION            CFG_ADDR+$00B2
+#define CFG_SHOW_TRIBUTE                CFG_ADDR+$00B3
+#define CFG_ENABLE_AUTOSAVE             CFG_ADDR+$00B4
+#define CFG_ENABLE_AUTOSAVE_MSU1        CFG_ADDR+$00B5
+#define CFG_SHOW_COVERS                 CFG_ADDR+$00B6
+#define CFG_LANGUAGE                    CFG_ADDR+$00B7
+#define CFG_PATCH_VERIFY_RSVD           CFG_ADDR+$00B8 /* RETIRED in 2.17 (was PatchVerifyIntegrity); the byte only keeps the offsets. Lockstep with src/cfg.h. */
+#define CFG_ENABLE_MENU_MUSIC           CFG_ADDR+$00B9
+#define CFG_COVERS_IN_LISTS             CFG_ADDR+$00BA
+#define CFG_ENABLE_MENU_SFX             CFG_ADDR+$00BB
+#define CFG_MENU_MUSIC_FILE             CFG_ADDR+$00BC
+#define CFG_SORT_FAVORITES              CFG_ADDR+$013C
+#define CFG_ENABLE_CHEAT_OVERLAY        CFG_ADDR+$013D
+#define CFG_SHOW_GAME_INFO              CFG_ADDR+$013E
+#define CFG_ENABLE_WIFI                 CFG_ADDR+$013F /* RESERVED (Companion master switch). Placed at $13F (NOT $BD: that overlapped CFG_MENU_MUSIC_FILE $BC, 128B) so the WiFi port slots in with no cfg-offset drift. Lockstep with src/cfg.h. */
+#define CFG_GAME_INFO_VIDEO             CFG_ADDR+$0140 /* play the .fmv clip on the game info screen (off -> static .gss snapshot) */
+#define CFG_GAME_INFO_MUSIC             CFG_ADDR+$0141 /* play the clip's .pcm soundtrack (requires CFG_GAME_INFO_VIDEO) */
+#define CFG_BPS_COPIER_RSVD             CFG_ADDR+$0142 /* RETIRED in 2.18 (was EnableBpsCopier: BPS always goes through the FPGA copier when the core has one); the byte only keeps the offsets. Lockstep with src/cfg.h. */
+#define CFG_CLEAR_PPU_RSVD              CFG_ADDR+$0143 /* RETIRED in 2.17 (was ClearPpuOnBoot: the PPU is now cleared before every launch); the byte only keeps the offsets. Lockstep with src/cfg.h. */
+#define CFG_BUS_COMPAT                  CFG_ADDR+$0144 /* bus-timing compat: narrow databus window (v1.11.0) for timing-sensitive 1-CHIP consoles; drives featurebits[13]; lockstep with src/cfg.h */
+#define CFG_ENABLE_SRAM_SLOTS           CFG_ADDR+$0146 /* multi-slot battery SRAM -- ALWAYS ON since 2.15 (the EnableSramSlots YAML flag + menu toggle were retired; cfg.c forces the byte to 1, kept at $0146 for offset stability). The SAVES tab is the 4-slot selector. Lockstep with src/cfg.h. */
+#define CFG_INGAME_BUTTONS_MENU         CFG_ADDR+$0147 /* WORD: pad combo that opens the in-game menu (IngameButtonsMenu, default $4230 = L+R+Y+Left). YAML-only -- the menu has no entry for it and never reads this offset; mapped here purely to RESERVE it, so the next field does not land on $0147 and so the _Static_assert block in src/cfg.c has a counterpart (same reason CFG_SHOW_TRIBUTE $B3 and CFG_ENABLE_WIFI $13F are mapped). What the in-game handler acts on is the BSRAM copy at MENU_COMBO $FF0704, armed by cheat_program(). Lockstep with src/cfg.h. */
+#define CFG_A26_VIDEO_WIDTH             CFG_ADDR+$0149 /* Atari 2600 picture width (0: 160 px native 1:1, pillarboxed; 1: 256 px stretched to fill the screen). $0149 because CFG_INGAME_BUTTONS_MENU above is a WORD ($0147-$0148). Read by the firmware at .a26 load and shipped to the core as feat16[5] of CHIPFEAT $EF. Lockstep with src/cfg.h. */
+#define CFG_CC_TIME_LIMIT               CFG_ADDR+$014A /* Competition Cart (Campus Challenge '92 / PowerFest '94) round timer, 0..15 = 3..18 minutes (the physical DIP bank). Edited by the "Competition Cart timer (min)" entry in the chip options menu (menu_enttab_chip, contextdata.a65 $C1); smc_id ships it to the dsp core in dsp_feat[12:8]. Lockstep with src/cfg.h. */
+#define CFG_MENU_MUSIC_RANDOM           CFG_ADDR+$014B /* pick a random .spc from CFG_MENU_MUSIC_FOLDER on every menu load instead of one fixed track. Lockstep with src/cfg.h. */
+#define CFG_MENU_MUSIC_FOLDER           CFG_ADDR+$014C /* 128 B: folder scanned by MenuMusicRandom. YAML/Web Manager only -- no menu entry can type a path -- but mapped here to RESERVE the range, like CFG_SHOW_TRIBUTE and CFG_ENABLE_WIFI. */
+#define CFG_TEXT_OUTLINE                CFG_ADDR+$01CC /* $1CC because CFG_MENU_MUSIC_FOLDER above is 128 B ($14C-$1CB). Menu font keeps its dark outline ring (0 = ring pixels rewritten to transparent in the PSRAM font). Lockstep with src/cfg.h. */
+#define CFG_TEXT_ANTIALIAS              CFG_ADDR+$01CD /* menu font keeps its mid-tone AA step (0 = shade 3 folded into the fill colour). Lockstep with src/cfg.h. */
+#define CFG_ASK_CLOCK_ON_BOOT           CFG_ADDR+$01CE /* show the "Please set the time" prompt at menu start when ST_RTC_VALID != 0. Read by snes/main.a65 right before fileselloop. Lockstep with src/cfg.h. */
+#define CFG_SHOW_SD2SNES_FOLDER         CFG_ADDR+$01D0 /* list the sd2snes directory in the browser (scan_dir drops both the name filter and the hidden/system filter for it). The menu reads this one itself: filesel_key_x re-issues CMD_READDIR when the value changed while the settings were open. Lockstep with src/cfg.h. */
+#define CFG_OPEN_MSU_FOLDERS            CFG_ADDR+$01CF /* A on a folder whose only ROM has a matching .msu opens that ROM. Gated MCU-side (scan_dir skips the probe when off), so the menu only reads the READDIR reply; the define is the menu entry's target. Lockstep with src/cfg.h. */
+#define CFG_GBC_MODE                    CFG_ADDR+$01D1 /* which core a Game Boy image boots on: 0 Auto (.gbc or $0143 bit 7 -> GBC core), 1 Prefer SGB (only CGB-only images), 2 Prefer GBC. YAML GbcMode; menu row "Game Boy Color mode" in the SGB menu (kv_gbc_mode, greyed on Mk.II by mfunc_isenabled_gbc). Lockstep with src/cfg.h. */
+#define CFG_GBC_SYNC                    CFG_ADDR+$01D2 /* GBC core clock: 0 Genlock (GB frame locked to the SNES frame), 1 Exact (real 4.194304 MHz). YAML GbcSync; menu row "Game Boy Color sync" in the SGB menu (kv_gbc_sync, greyed on Mk.II). Lockstep with src/cfg.h. */
+#define CFG_ENABLE_INGAME_PAD2          CFG_ADDR+$01D3 /* 0/1: also read the in-game button gestures from the controller in port 2 (EnableIngamePad2, default OFF). The menu entry lives in menu_enttab_ingame under "In-game buttons"; the firmware acts on it at game load by patching `jsl @hx_pad` over the nmihook stub's `sta @NMI_PAD`. Lockstep with src/cfg.h. */
+#define CFG_GBC_STRETCH                 CFG_ADDR+$01D4 /* 0/1: stretch the GBC core's framebuffer (hi-colour, wire $03) screens to 256x192. YAML GbcStretch; menu row "Game Boy Color stretch" in the SGB menu (kv_onoff, greyed on Mk.II by mfunc_isenabled_gbc). The player never reads this byte: the MCU copies it into the "GBCF" block of the staged gbc_snes.bin (image offset $7F80, +5). Lockstep with src/cfg.h. */
+#define CFG_ONBOARDING_VERSION          CFG_ADDR+$01D5 /* the tour version seen (0 = never). The gate (snes/onboarding/onboarding_gate.a65) asks while it is below ONB_VERSION; the gate on B and the tour at its end write ONB_VERSION. YAML OnboardingVersion, no menu entry. Lockstep with src/cfg.h. */
+#define CFG_BOOT_INTRO                  CFG_ADDR+$01D6 /* the power-on screen on/off (the MCU folds it into BOOT_INTRO; the menu only edits it). YAML BootIntro. Lockstep with src/cfg.h. */
+#define CFG_WARN_EXPERIMENTAL           CFG_ADDR+$01D7 /* ask before an experimental console core starts (expwarn.a65; the firmware skips the question when 0). YAML WarnExperimental. Lockstep with src/cfg.h. */
+#define CFG_BROWSER_ICONS               CFG_ADDR+$01D8 /* 0/1: the file-type icon at the start of every browser row (dirent_icon, snes/diricon.a65; 0 = the name starts in the icon's column). YAML BrowserIcons. Lockstep with src/cfg.h. */
+#define CFG_PLAYER_REPEAT               CFG_ADDR+$01D9 /* 0/1: the music players (.spc / .pcm / .nsf) repeat the track that ends instead of moving on. X on a player screen flips it (media_rep_toggle, pcmplay.a65) and the player sends SAVE_CFG when it closes; the card modules read this live byte (SRAM_CFG_PLAYER_REPEAT_ADDR). YAML PlayerRepeat, no menu entry. Lockstep with src/cfg.h. */
+#define CFG_GB_ROTATE_BUTTONS           CFG_ADDR+$01DA /* 0/1: SNES B plays the Game Boy's A and Y alone its B, on both Game Boy cores. YAML GbRotateButtons; menu row "Rotate Game Boy buttons" in the SGB menu (kv_onoff, NOT greyed: it applies to the SGB on the Mk.II too). The menu only edits it: at game load the MCU patches the SGB BIOS (sgb_stage_config) or the GBC player's "GBCF" block +6 (gbc_stage_config). Lockstep with src/cfg.h. */
+#define CFG_STOP_MUSIC_GI               CFG_ADDR+$01DB /* 0/1: stop the menu music while the game info screen is up, start it again on the way back (snes/gimusic.a65). $1D9/$1DA are reserved in cfg_t. YAML StopMusicOnGameInfo. Lockstep with src/cfg.h. */
+#define CFG_LOCK_CODE                   CFG_ADDR+$01DC /* 5 B: the parental lock's code (lock.a65), 4 to 10 buttons a nibble each (1..12), the first on top, a 0 nibble ends it; all zero = none. Lockstep with cfg_t.lock_code */
+#define CFG_FONT_NAME                   CFG_ADDR+$01E1 /* 128 B: full SD path of the chosen .sfn (the menu font on its own; theme.c). Only the MCU reads it. Lockstep with cfg_t.font_name */
+#define CFG_THEME_USE_FONT              CFG_ADDR+$0261 /* 0/1: the chosen .thm's own font goes on the menu (the theme box's answer). Only the MCU reads it. YAML ThemeUseFont. Lockstep with cfg_t.theme_use_font */
+#define CFG_THEME_USE_SOUND             CFG_ADDR+$0262 /* 0/1: the chosen .thm's own effects (the theme box's answer). Only the MCU reads it. YAML ThemeUseSound. Lockstep with cfg_t.theme_use_sound */
+#define CFG_THEME_USE_MUSIC             CFG_ADDR+$0263 /* 0/1: the chosen .thm's own music (the same answer; picking a .spc clears it). Only the MCU reads it. YAML ThemeUseMusic. Lockstep with cfg_t.theme_use_music */
+#define ONB_VERSION                     3              /* the first-boot tour's version: bump it when a release adds cards to the tour (tag them with it, +ONB_FD_SINCE), and the tour comes back once showing only them. Lockstep with snes/onboarding/onb_memmap.i65. */
+
+#define MENU_ENTRY_SIZE             23
+#define PATCHSEL_VISMAX             14 /* max patch-selector rows shown at once (incl. the "[No patch]" row). Nothing to do with IPS_MAX_PATCHES (254): window_h = vis+4, and the window cannot start above row 9 -- rows 0..8 are the baked logo, which the per-frame DMA never re-uploads for BG1 (do_screen_dma, snes/reset.a65). 9 + (14+4) = 27, so the window ends on row 26 and leaves the status bar row 27 alone, exactly like FAV_VISMAX. 15 also "fits" the 28-row screen but ends ON row 27, where printtime repaints the clock over the bottom border every frame -- invisible while the list could never scroll, permanent once it can. Anything longer than vis scrolls and listsel_scrollbar draws. */
+#define FAV_VISMAX                  13/* max favorites rows shown at once (window at last_win_y=12 -> rows 12..26, status bar 27); the rest scroll */
+#define MENU_VISMAX                 7 /* settings menu (show_menu): max entry rows shown before the viewport scrolls. Deepest scrolling submenu opens at window_y=13 (mm 11 -> cfg 12 -> submenu 13); window_h=(vis-1)*step+3 so bottom=window_y+vis+1 -> vis=12 is the max that keeps the bottom border at row 26 (status bar = 27); the description box then shows ABOVE (rows 9..12). Must be >= the largest CURRENTLY-fitting menu's entry count (cfg=10) so those never start scrolling. Do NOT raise above 12, and keep scrolling menus at window_y<=13. */
+
+#define ST_RTC_VALID                ST_MCU_ADDR+$0000
+#define ST_NUM_RECENT_GAMES         ST_MCU_ADDR+$0001
+#define ST_PAIRMODE                 ST_MCU_ADDR+$0002
+#define ST_NUM_FAVORITE_GAMES       ST_MCU_ADDR+$0003
+#define ST_AUTOBOOT_ENABLED         ST_MCU_ADDR+$0004
+#define ST_RESET_TO_MENU_ACTIVE     ST_MCU_ADDR+$0005
+#define ST_FAVORITES_FULL           ST_MCU_ADDR+$0006 /* 1 if the last add-favorite was refused (list full) */
+#define ST_RESTORE_BROWSER          ST_MCU_ADDR+$0007 /* 1 = reopen BROWSER_DIR and select BROWSER_FILE after this menu boot */
+#define ST_IS_MK2                   ST_MCU_ADDR+$0008 /* 1 on Mk.II. Board identity: m3nu.bin is shared by every config, so anything the mk2 firmware cannot carry has to be gated at runtime from this byte. Read by mfunc_isenabled_gbc (contextdata.a65) to grey the Game Boy Color rows -- a cosmetic gate, the rows stay editable. Lockstep with mcu_status_t.is_mk2 in src/snes.h (offset = field order; both were written against +$0007 in parallel branches). */
+
+#define ST_IS_U16                   ST_SNES_ADDR+$0000
+#define ST_U16_CFG                  ST_SNES_ADDR+$0001
+#define ST_HAS_SATELLAVIEW          ST_SNES_ADDR+$0002
+
+#define MTYPE_FUNC                  $01
+#define MTYPE_SUBMENU               $02
+#define MTYPE_VALUE                 $03
+#define MTYPE_FUNC_CLOSE            $04
+
+#define OPTTYPE_NONE                $00
+#define OPTTYPE_BYTE                $01
+#define OPTTYPE_WORD                $02
+#define OPTTYPE_STRING              $03
+#define OPTTYPE_KVBYTE              $04
+#define OPTTYPE_KVWORD              $05
+#define OPTTYPE_FILESEL             $06
+#define OPTTYPE_TIME                $07
+
+#define VIDMODE_NTSC                $00
+#define VIDMODE_PAL                 $01
+#define VIDMODE_AUTO                $02
+
+#define IDLE_THRES                  33000
+
+#define TYPE_ROM                    $01
+#define TYPE_SRM                    $02
+#define TYPE_SPC                    $03
+#define TYPE_IPS                    $04
+#define TYPE_CHT                    $05
+#define TYPE_SKIN                   $06
+#define TYPE_NES                    $07 /* .nes (core NES mk3-only); lockstep com filetypes.h */
+#define TYPE_PCM                    $08 /* .pcm (MSU-1 audio track, menu PCM player); lockstep com filetypes.h */
+#define TYPE_FILE                   $09 /* arquivo de SISTEMA dentro de /sd2snes (scan_dir): firmware.im3, m3nu.bin, fpga_*.bi3, menu.spc. Mostrado com tamanho mas NAO acionavel e SEM excluir -- nao ha case para ele em select_item nem em open_context_menu, entao A da o blip de erro e o Y nao abre nada. E isso que impede um Y perdido de levar os arquivos de boot do cartao. Lockstep com filetypes.h */
+#define TYPE_DATA                   $0A /* arquivo de DADOS do usuario (is_card_data_ext): saves (.srm/.slot/.mpk/.rtc), savestates (.state), sidecars (.yml/.cov/.gcv/.gss/.fmv/.man), .cfg das listas e .msu. Listado como o TYPE_FILE mas o menu de contexto (Y) oferece Excluir, reusando ctx_is_delonly. Lockstep com filetypes.h */
+#define TYPE_TEXT                   $0C /* a text file (.txt .md .nfo .diz .yml .yaml .cfg .ini .log .json .csv .xml .htm .html outside the card's own data): A opens the file manager's viewer. Listed with the .pcm request, like the .nsf. Lockstep com filetypes.h */
+#define TYPE_NSF                    $0B /* .nsf (NES music): played by the menu NSF player (snes/nsfplay.a65). Lockstep com filetypes.h */
+#define TYPE_SUBDIR                 $40
+#define TYPE_PARENT                 $80
+
+#define DIM_BRIGHTNESS              $03
+/* ---- the browser's file manager (src/fileman.h; menu side: fmres.a65 resident in $C1,
+   fileman.a65 in $C3) ---------------------------------------------------------------- */
+#define FM_MARKS                    $FFA000 /* 2048 B: bit i = directory entry i marked (SNES-written). Lockstep with SRAM_FM_MARKS_ADDR */
+#define FM_STAT                     $FFA800 /* fm_stat_t (fileops.bin). Lockstep with SRAM_FM_STAT_ADDR */
+#define FM_NAME                     $FFA900 /* the new name for rename / new folder (SNES-written). Lockstep with SRAM_FM_NAME_ADDR */
+#define FM_CLIPINFO                 $FFAA00 /* 'F','C',version,mode,count(u16),err. Lockstep with SRAM_FM_CLIPINFO_ADDR */
+#define FM_VIEW                     $E40000 /* the viewer's lines, 64 B each. Lockstep with SRAM_FM_VIEW_ADDR */
+#define FM_VERSION                  1
+#define FM_VIEW_STRIDE              64
+#define FM_VIEW_COLS                56
+#define FM_VIEW_PCT                 63 /* the line record's byte: where it starts in the file, 0..100 */
+/* fm_stat_t offsets */
+#define FMS_STATE                   3
+#define FMS_BYTES_TOTAL             12 /* dword; a delete: the folder's size in KB */
+#define FMS_OP                      4
+#define FMS_ERR                     5
+#define FMS_ASK                     6
+#define FMS_FLAGS                   7
+#define FMS_ITEMS_DONE              16
+#define FMS_ITEMS_TOTAL             18
+#define FMS_NDONE                   20
+#define FMS_NSKIP                   22
+#define FMS_NFAIL                   24
+#define FMS_PROGRESS                26
+#define FMS_VPCT                    27
+#define FMS_VLINES                  28
+#define FMS_VWIN                    30
+#define FMS_VLAST                   32
+#define FMS_NAME                    40
+#define FMS_RM_FILES                34 /* word: a delete's files counted */
+#define FMS_RM_DIRS                 36 /* word: ...and folders */
+/* ops (MCU_PARAM+8 of CMD_FM) */
+#define FM_OP_PROBE                 0
+#define FM_OP_BANK                  1
+#define FM_OP_CLIP                  2
+#define FM_OP_UNCLIP                3
+#define FM_OP_PASTE                 4
+#define FM_OP_RENAME                5
+#define FM_OP_VIEW                  6
+#define FM_OP_MKDIR                 7
+#define FM_OP_RMDIR                 8 /* MCU_PARAM+9: 0 = the selected folder, 1 = the folder the browser shows */
+#define FM_OP_RMSEL                 9 /* the marked entries of the folder shown (rmdir.bin) */
+#define FM_OP_NAMECHK              10 /* would the browser list FM_NAME here?  FM_CLIPINFO+7 = 1: no */
+#define FM_CLIP_COPY                1
+#define FM_CLIP_CUT                 2
+/* CMD_MOD_CTL to fileops.bin */
+#define FM_CTL_CANCEL               1
+#define FM_CTL_ANSWER               2
+#define FM_CTL_VIEW_WIN             3
+#define FM_ANS_REPLACE              1
+#define FM_ANS_SKIP                 2
+#define FM_ANS_KEEPBOTH             3
+/* states / errors / conflict kinds */
+#define FM_ST_SCAN                  1
+#define FM_ST_RUN                   2
+#define FM_ST_ASK                   3
+#define FM_ST_DONE                  4
+#define FM_ST_ERROR                 5
+#define FM_ST_VIEW                  6
+#define FM_ST_BUSY                  7
+#define FM_ERR_IO                   4
+#define FM_ERR_CANCELLED            6
+#define FM_ERR_MAX                  12
+#define FM_CLIP_MODE                $E10000 /* the clipboard's first byte: FM_CLIP_* (src/fileman.h) */
+#define FM_ASK_DIR                  2
+#define FM_ASK_MIXED                3
+#define FM_ASK_RMDIR                4
+#define FM_FL_UNCLIP                $08
+#define MODULE_ST_MISSING           1
+/* WRAM: $7E9400-$7E9FFF, the free tail of the iris block (the saves screen, the game options
+   and Settings (FM_TAB_CFG) take turns at $7E9000-$7E93FF, the Ficha $7E8800-$7E8BFF).  setup_gfx zeroes it at every boot, so the flags start at 0
+   without anyone clearing them (the $55 of clear_wram never survives here). */
+#define FM_SELMODE                  $7E9400 /* 1 = the browser is in selection mode */
+#define FM_NMARK                    $7E9402 /* word: entries marked */
+#define FM_ARM                      $7E9404 /* 1 = the next show_menu is the browser's context menu: fm_menu_hook appends the file rows */
+#define FM_IDX                      $7E9406 /* word: the directory entry the context menu was opened on */
+#define FM_TYPE                     $7E9408 /* its type */
+#define FM_ARMV                     $7E9409 /* what FM_ARM held when fm_menu_hook took it: 2 = an MSU-1 folder's game menu (only the delete-folder row) */
+#define LOCK_OPEN                   $7E940A /* 1 = the parental lock's code was given this session (lock.a65); zeroed with the block at every boot, so a reset locks again */
+#define FM_TAB                      $7E9500 /* the context table fm_ctx_build writes (up to 24 entries) */
+#define FM_TAB_CFG                  $7E9000 /* Settings with the parental lock's row (lock.a65), up to $7E93FF; not FM_TAB, where Browser Settings (gimenu.a65), opened from it, is rebuilt */
+#define FM_SCR                      $7E9800 /* bank $C3's own scratch, up to $7E9FFF */
+#define FM_BANK_MAGIC               $C30000 /* "FMB1": bank $C3 is the file manager's (fileman.a65) */

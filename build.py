@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT=Path(__file__).resolve().parent
 
 def font8():
-    path=ROOT/'fonts/fusion-pixel-8px-monospaced-zh_hans.bdf'
+    path=ROOT/'original/fonts/fusion-pixel-8px-monospaced-zh_hans.bdf'
     text=path.read_text('utf-8');glyphs={}
     for item in text.split('STARTCHAR ')[1:]:
         code=int(re.search(r'(?m)^ENCODING (\d+)$',item)[1])
@@ -28,7 +28,7 @@ def font8():
     return bytes(data),glyphs
 
 def font12():
-    pack=(ROOT/'fonts/menu_font12.pack').read_bytes()
+    pack=(ROOT/'original/fonts/menu_font12.pack').read_bytes()
     records={int.from_bytes(pack[i:i+4],'little'):(pack[i+4:i+8],pack[i+8:i+32])
              for i in range(530,len(pack),32)}
     codes=sorted(records);slots={cp:n for n,cp in enumerate(codes)}
@@ -49,11 +49,11 @@ def font12():
                 pair=(value>>(10-2*segment))&3
                 data[0x30000+n*72+yy*6+segment]=(12 if pair&2 else 0)|(3 if pair&1 else 0)
     assert 0x30000+len(codes)*72<=0xec000
-    text=(ROOT/'src/original_8px/font.a65').read_text('utf-8')
+    text=(ROOT/'original/src/original_8px/font.a65').read_text('utf-8')
     lines='\n'.join(line.split(';')[0] for line in text.splitlines() if '.byt' in line)
     font=bytes(int(v,16) for v in re.findall(r'\$([0-9a-fA-F]{2})(?![0-9a-fA-F])',lines))
     assert len(font)==4096
-    frames=(ROOT/'fonts/frame12.a65').read_text('utf-8').split('zh12_frame:')[1].split('#define')[0]
+    frames=(ROOT/'original/fonts/frame12.a65').read_text('utf-8').split('zh12_frame:')[1].split('#define')[0]
     frame_rows=[]
     for line in frames.splitlines():
         if '.byt' in line:
@@ -101,7 +101,7 @@ def main():
         for language in ([args.language] if args.language else ['zh','en']):
             project=ROOT/'build'/(variant+'_'+language)/'project'
             project.mkdir(parents=True,exist_ok=True)
-            for folder in (ROOT/'src/common',ROOT/'src'/variant):
+            for folder in (ROOT/'original/src/common',ROOT/'original/src'/variant):
                 for file in folder.iterdir():
                     if file.suffix in ('.a65','.i65'):shutil.copyfile(file,project/file.name)
             (project/'language.i65').write_text('#define FIXED_LANGUAGE '+str(int(language=='en'))+'\n','utf-8')

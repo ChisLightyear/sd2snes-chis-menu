@@ -1,0 +1,2060 @@
+.link page $c2
+
+; ==== interned language string pool A (deduplicated) ====
+; strpool_lo: the bank of THIS label is the bank of every string of the
+; columns strpool_bank maps here (resolve_str / ovl_fill_noname).
+strpool_lo
+strpool_0 .byt "Please set the time", 0
+strpool_1 .byt "Ajuste a hora", 0
+strpool_2 .byt "Ajuste la hora", 0
+strpool_3 .byt "Bitte Uhrzeit einstellen", 0
+strpool_4 .byt "Veuillez r", 134, "gler l'heure", 0
+strpool_5 .byt "Imposta l'ora", 0
+strpool_6 .byt "Main Menu", 0
+strpool_7 .byt "Menu Principal", 0
+strpool_8 .byt "Men", 140, " Principal", 0
+strpool_9 .byt "Hauptmenue", 0
+strpool_10 .byt "Menu principal", 0
+strpool_11 .byt "Menu Principale", 0
+strpool_12 .byt "Recent Games", 0
+strpool_13 .byt "Jogos Recentes", 0
+strpool_14 .byt "Juegos Recientes", 0
+strpool_15 .byt "Letzte Spiele", 0
+strpool_16 .byt "Jeux r", 134, "cents", 0
+strpool_17 .byt "Giochi Recenti", 0
+strpool_18 .byt "Favorite Games", 0
+strpool_19 .byt "Jogos Favoritos", 0
+strpool_20 .byt "Juegos Favoritos", 0
+strpool_21 .byt "Favoriten", 0
+strpool_22 .byt "Jeux favoris", 0
+strpool_23 .byt "Giochi Preferiti", 0
+strpool_24 .byt "Configuration", 0
+strpool_25 .byt "Configura", 141, 139, "es", 0
+strpool_26 .byt "Configuraci", 137, "n", 0
+strpool_27 .byt "Einstellungen", 0
+strpool_28 .byt "Configurazione", 0
+strpool_29 .byt "System Information", 0
+strpool_30 .byt "Informa", 141, 139, "es do Sistema", 0
+strpool_31 .byt "Informaci", 137, "n del Sistema", 0
+strpool_32 .byt "Systeminfo", 0
+strpool_33 .byt "Informations syst", 224, "me", 0
+strpool_34 .byt "Informazioni di Sistema", 0
+strpool_35 .byt "Memory test", 0
+strpool_36 .byt "Teste de mem", 137, "ria", 0
+strpool_37 .byt "Prueba de memoria", 0
+strpool_38 .byt "Speichertest", 0
+strpool_39 .byt "Test m", 134, "moire", 0
+strpool_40 .byt "Test memoria", 0
+strpool_41 .byt "Language", 0
+strpool_42 .byt "Idioma", 0
+strpool_43 .byt "Sprache", 0
+strpool_44 .byt "Langue", 0
+strpool_45 .byt "Lingua", 0
+strpool_46 .byt "Set Clock", 0
+strpool_47 .byt "Ajustar Rel", 137, "gio", 0
+strpool_48 .byt "Ajustar Reloj", 0
+strpool_49 .byt "Uhr stellen", 0
+strpool_50 .byt "R", 134, "gler l'horloge", 0
+strpool_51 .byt "Imposta Orologio", 0
+strpool_52 .byt "Ask for clock on boot", 0
+strpool_53 .byt "Pedir rel", 137, "gio ao iniciar", 0
+strpool_54 .byt "Pedir la hora al iniciar", 0
+strpool_55 .byt "Uhr beim Start abfragen", 0
+strpool_56 .byt "Demander l'heure au d", 134, "marrage", 0
+strpool_57 .byt "Chiedere l'ora all'avvio", 0
+strpool_58 .byt "Power-on screen", 0
+strpool_59 .byt "Tela ao ligar", 0
+strpool_60 .byt "Pantalla al encender", 0
+strpool_61 .byt "Einschaltbildschirm", 0
+strpool_62 .byt 146, "cran ", 131, " l'allumage", 0
+strpool_63 .byt "Schermata all'accensione", 0
+strpool_64 .byt "Experimental core warning", 0
+strpool_65 .byt "Aviso de n", 140, "cleo experimental", 0
+strpool_66 .byt "Warnung: experimenteller Kern", 0
+strpool_67 .byt "Avertir des cores exp", 134, "rimentaux", 0
+strpool_68 .byt "Avviso core sperimentale", 0
+strpool_69 .byt "BS-X Settings", 0
+strpool_70 .byt "Op", 141, 139, "es BS-X", 0
+strpool_71 .byt "Opciones BS-X", 0
+strpool_72 .byt "BS-X Optionen", 0
+strpool_73 .byt "Param", 224, "tres BS-X", 0
+strpool_74 .byt "Opzioni BS-X", 0
+strpool_75 .byt "Browser Settings", 0
+strpool_76 .byt "Op", 141, 139, "es do Navegador", 0
+strpool_77 .byt "Opciones del Navegador", 0
+strpool_78 .byt "Browser-Optionen", 0
+strpool_79 .byt "Param", 224, "tres du navigateur", 0
+strpool_80 .byt "Opzioni Browser", 0
+strpool_81 .byt "Chip Options", 0
+strpool_82 .byt "Op", 141, 139, "es de Chip", 0
+strpool_83 .byt "Opciones de Chip", 0
+strpool_84 .byt "Chip-Optionen", 0
+strpool_85 .byt "Options des puces", 0
+strpool_86 .byt "Opzioni Chip", 0
+strpool_87 .byt "SGB Settings", 0
+strpool_88 .byt "Op", 141, 139, "es SGB", 0
+strpool_89 .byt "Opciones SGB", 0
+strpool_90 .byt "SGB Optionen", 0
+strpool_91 .byt "Param", 224, "tres SGB", 0
+strpool_92 .byt "Opzioni SGB", 0
+strpool_93 .byt "In-game Settings", 0
+strpool_94 .byt "Op", 141, 139, "es no Jogo", 0
+strpool_95 .byt "Opciones en Juego", 0
+strpool_96 .byt "Im-Spiel Optionen", 0
+strpool_97 .byt "Param", 224, "tres en jeu", 0
+strpool_98 .byt "Opzioni In Gioco", 0
+strpool_99 .byt "Savestates Settings", 0
+strpool_100 .byt "Op", 141, 139, "es de Savestates", 0
+strpool_101 .byt "Opciones de Savestates", 0
+strpool_102 .byt "Savestate-Optionen", 0
+strpool_103 .byt "Param", 224, "tres des savestates", 0
+strpool_104 .byt "Opzioni Savestate", 0
+strpool_105 .byt "SuperCIC Settings", 0
+strpool_106 .byt "Op", 141, 139, "es SuperCIC", 0
+strpool_107 .byt "Opciones SuperCIC", 0
+strpool_108 .byt "SuperCIC Optionen", 0
+strpool_109 .byt "Param", 224, "tres SuperCIC", 0
+strpool_110 .byt "Opzioni SuperCIC", 0
+strpool_111 .byt "BS-X clock", 0
+strpool_112 .byt "Rel", 137, "gio BS-X", 0
+strpool_113 .byt "Reloj BS-X", 0
+strpool_114 .byt "BS-X Uhr", 0
+strpool_115 .byt "Horloge BS-X", 0
+strpool_116 .byt "Orologio BS-X", 0
+strpool_117 .byt "Custom time", 0
+strpool_118 .byt "Hora customizada", 0
+strpool_119 .byt "Hora personalizada", 0
+strpool_120 .byt "Eigene Zeit", 0
+strpool_121 .byt "Heure personnalis", 134, "e", 0
+strpool_122 .byt "Ora personalizzata", 0
+strpool_123 .byt "Enable SuperCIC", 0
+strpool_124 .byt "Ativar SuperCIC", 0
+strpool_125 .byt "Activar SuperCIC", 0
+strpool_126 .byt "SuperCIC aktivieren", 0
+strpool_127 .byt "Activer le SuperCIC", 0
+strpool_128 .byt "Attiva SuperCIC", 0
+strpool_129 .byt " ",129,"Menu video mode", 0
+strpool_130 .byt " ", 129, "Modo v", 136, "deo do menu", 0
+strpool_131 .byt " ", 129, "Modo v", 136, "deo men", 140, 0
+strpool_132 .byt " ", 129, "Video-Modus Menue", 0
+strpool_133 .byt " ", 129, "Mode vid", 134, "o du menu", 0
+strpool_134 .byt " ", 129, "Modo video menu", 0
+strpool_135 .byt " ",129,"Game video mode", 0
+strpool_136 .byt " ", 129, "Modo v", 136, "deo do jogo", 0
+strpool_137 .byt " ", 129, "Modo v", 136, "deo juego", 0
+strpool_138 .byt " ", 129, "Video-Modus Spiel", 0
+strpool_139 .byt " ", 129, "Mode vid", 134, "o du jeu", 0
+strpool_140 .byt " ", 129, "Modo video gioco", 0
+strpool_141 .byt "Bus timing compat", 0
+strpool_142 .byt "Compat. de barramento", 0
+strpool_143 .byt "Compat. de bus", 0
+strpool_144 .byt "Bus-Timing-Kompat.", 0
+strpool_145 .byt "Compat. timing bus", 0
+strpool_146 .byt "Sort directories", 0
+strpool_147 .byt "Ordenar diret", 137, "rios", 0
+strpool_148 .byt "Ordenar directorios", 0
+strpool_149 .byt "Ordner sortieren", 0
+strpool_150 .byt "Trier les dossiers", 0
+strpool_151 .byt "Ordina cartelle", 0
+strpool_152 .byt "Hide file extensions", 0
+strpool_153 .byt "Ocultar extens", 139, "es", 0
+strpool_154 .byt "Ocultar extensiones", 0
+strpool_155 .byt "Endungen ausblenden", 0
+strpool_156 .byt "Masquer les extensions", 0
+strpool_157 .byt "Nascondi estensioni", 0
+strpool_158 .byt "File type icons", 0
+strpool_159 .byt 148, "cones de tipo", 0
+strpool_160 .byt "Iconos de tipo", 0
+strpool_161 .byt "Dateityp-Symbole", 0
+strpool_162 .byt "Ic", 138, "nes de type", 0
+strpool_163 .byt "Icone del tipo", 0
+strpool_164 .byt "Open MSU-1 folders as games", 0
+strpool_165 .byt "Abrir pastas MSU-1 como jogo", 0
+strpool_166 .byt "Abrir carpetas MSU-1 como juego", 0
+strpool_167 .byt "MSU-1-Ordner als Spiel ", 237, "ffnen", 0
+strpool_168 .byt "Ouvrir dossiers MSU-1 comme jeu", 0
+strpool_169 .byt "Apri cartelle MSU-1 come gioco", 0
+strpool_170 .byt "Show sd2snes folder", 0
+strpool_171 .byt "Mostrar pasta sd2snes", 0
+strpool_172 .byt "Mostrar carpeta sd2snes", 0
+strpool_173 .byt "sd2snes-Ordner zeigen", 0
+strpool_174 .byt "Afficher le dossier sd2snes", 0
+strpool_175 .byt "Mostra cartella sd2snes", 0
+strpool_176 .byt "Screensaver", 0
+strpool_177 .byt "Protetor de tela", 0
+strpool_178 .byt "Protector de pantalla", 0
+strpool_179 .byt "Bildschirmschoner", 0
+strpool_180 .byt 146, "cran de veille", 0
+strpool_181 .byt "Salvaschermo", 0
+strpool_182 .byt "Fade screen after", 0
+strpool_183 .byt "Escurecer tela ap", 137, "s", 0
+strpool_184 .byt "Atenuar pantalla tras", 0
+strpool_185 .byt "Abdunkeln nach", 0
+strpool_186 .byt "Assombrir l'", 134, "cran apr", 224, "s", 0
+strpool_187 .byt "Oscura schermo dopo", 0
+strpool_188 .byt "LED brightness", 0
+strpool_189 .byt "Brilho dos LEDs", 0
+strpool_190 .byt "Brillo de los LEDs", 0
+strpool_191 .byt "LED-Helligkeit", 0
+strpool_192 .byt "Luminosit", 134, " des LED", 0
+strpool_193 .byt "Luminosit", 131, " LED", 0
+strpool_194 .byt "Show covers", 0
+strpool_195 .byt "Mostrar capas", 0
+strpool_196 .byt "Mostrar car", 130, "tulas", 0
+strpool_197 .byt "Cover anzeigen", 0
+strpool_198 .byt "Afficher les jaquettes", 0
+strpool_199 .byt "Mostra copertine", 0
+strpool_200 .byt " ",129,"Favorites/Recents", 0
+strpool_201 .byt " ", 129, "Favoritos/Recentes", 0
+strpool_202 .byt " ", 129, "Favoritos/Recientes", 0
+strpool_203 .byt " ", 129, "Favoriten/Letzte", 0
+strpool_204 .byt " ", 129, "Favoris/R", 134, "cents", 0
+strpool_205 .byt " ", 129, "Preferiti/Recenti", 0
+strpool_206 .byt "Tour of the new features", 0
+strpool_207 .byt "Tour das novidades", 0
+strpool_208 .byt "Tour de las novedades", 0
+strpool_209 .byt "Tour durch die Neuheiten", 0
+strpool_210 .byt "Visite des nouveaut", 134, "s", 0
+strpool_211 .byt "Tour delle novit", 131, 0
+strpool_212 .byt "From the start", 0
+strpool_213 .byt "Desde o in", 136, "cio", 0
+strpool_214 .byt "Desde el principio", 0
+strpool_215 .byt "Von Anfang an", 0
+strpool_216 .byt "Depuis le d", 134, "but", 0
+strpool_217 .byt "Dall'inizio", 0
+strpool_218 .byt "From version 2.17 on", 0
+strpool_219 .byt "Da vers", 133, "o 2.17 em diante", 0
+strpool_220 .byt "De la versi", 137, "n 2.17 en adelante", 0
+strpool_221 .byt "Ab Version 2.17", 0
+strpool_222 .byt 143, " partir de la version 2.17", 0
+strpool_223 .byt "Dalla versione 2.17 in poi", 0
+strpool_224 .byt "From version 2.18 on", 0
+strpool_225 .byt "Da vers", 133, "o 2.18 em diante", 0
+strpool_226 .byt "De la versi", 137, "n 2.18 en adelante", 0
+strpool_227 .byt "Ab Version 2.18", 0
+strpool_228 .byt 143, " partir de la version 2.18", 0
+strpool_229 .byt "Dalla versione 2.18 in poi", 0
+strpool_230 .byt "From version 2.19 on", 0
+strpool_231 .byt "Da vers", 133, "o 2.19 em diante", 0
+strpool_232 .byt "De la versi", 137, "n 2.19 en adelante", 0
+strpool_233 .byt "Ab Version 2.19", 0
+strpool_234 .byt 143, " partir de la version 2.19", 0
+strpool_235 .byt "Dalla versione 2.19 in poi", 0
+strpool_236 .byt "Menu music", 0
+strpool_237 .byt "M", 140, "sica do menu", 0
+strpool_238 .byt "M", 140, "sica del men", 140, 0
+strpool_239 .byt "Menue-Musik", 0
+strpool_240 .byt "Musique du menu", 0
+strpool_241 .byt "Musica del menu", 0
+strpool_242 .byt " ", 129, "Random music", 0
+strpool_243 .byt " ", 129, "M", 140, "sica aleat", 137, "ria", 0
+strpool_244 .byt " ", 129, "M", 140, "sica aleatoria", 0
+strpool_245 .byt " ", 129, "Zuf", 236, "llige Musik", 0
+strpool_246 .byt " ", 129, "Musique al", 134, "atoire", 0
+strpool_247 .byt " ", 129, "Musica casuale", 0
+strpool_248 .byt "Menu sounds", 0
+strpool_249 .byt "Sons do menu", 0
+strpool_250 .byt "Sonidos del men", 140, 0
+strpool_251 .byt "Menue-Sounds", 0
+strpool_252 .byt "Sons du menu", 0
+strpool_253 .byt "Suoni del menu", 0
+strpool_254 .byt "Text outline", 0
+strpool_255 .byt "Contorno do texto", 0
+strpool_256 .byt "Contorno del texto", 0
+strpool_257 .byt "Textkontur", 0
+strpool_258 .byt "Contour du texte", 0
+strpool_259 .byt "Contorno del testo", 0
+strpool_260 .byt "Text anti-aliasing", 0
+strpool_261 .byt "Suaviza", 141, 133, "o do texto", 0
+strpool_262 .byt "Suavizado del texto", 0
+strpool_263 .byt "Textkantengl", 236, "ttung", 0
+strpool_264 .byt "Lissage du texte", 0
+strpool_265 .byt "Anti-aliasing testo", 0
+strpool_266 .byt "Sort favorites", 0
+strpool_267 .byt "Ordenar favoritos", 0
+strpool_268 .byt "Favoriten sortieren", 0
+strpool_269 .byt "Trier les favoris", 0
+strpool_270 .byt "Ordina preferiti", 0
+strpool_271 .byt "Game Info", 0
+strpool_272 .byt "Ficha de Jogo", 0
+strpool_273 .byt "Info del Juego", 0
+strpool_274 .byt "Spielinfo", 0
+strpool_275 .byt "Infos du jeu avant lancement", 0
+strpool_276 .byt "Info Gioco", 0
+strpool_277 .byt "Show info screen", 0
+strpool_278 .byt "Mostrar tela de info", 0
+strpool_279 .byt "Mostrar pantalla de info", 0
+strpool_280 .byt "Infoseite anzeigen", 0
+strpool_281 .byt "Afficher l'", 134, "cran d'infos", 0
+strpool_282 .byt "Mostra scheda info", 0
+strpool_283 .byt " ", 129, "Show video", 0
+strpool_284 .byt " ", 129, "Exibir v", 136, "deo", 0
+strpool_285 .byt " ", 129, "Mostrar v", 136, "deo", 0
+strpool_286 .byt " ", 129, "Video zeigen", 0
+strpool_287 .byt " ", 129, "Afficher la vid", 134, "o", 0
+strpool_288 .byt " ", 129, "Mostra video", 0
+strpool_289 .byt " ", 129, "Play video music", 0
+strpool_290 .byt " ", 129, "Tocar m", 140, "sica do v", 136, "deo", 0
+strpool_291 .byt " ", 129, "M", 140, "sica del v", 136, "deo", 0
+strpool_292 .byt " ", 129, "Videomusik", 0
+strpool_293 .byt " ", 129, "Jouer la musique de la vid", 134, "o", 0
+strpool_294 .byt " ", 129, "Musica del video", 0
+strpool_295 .byt "Restore theme", 0
+strpool_296 .byt "Restaurar tema", 0
+strpool_297 .byt "Theme zuruecksetzen", 0
+strpool_298 .byt "Restaurer le th", 224, "me", 0
+strpool_299 .byt "Ripristina tema", 0
+strpool_300 .byt "Restore classic theme", 0
+strpool_301 .byt "Restaurar tema cl", 130, "ssico", 0
+strpool_302 .byt "Restaurar tema cl", 130, "sico", 0
+strpool_303 .byt "Klassisches Theme laden", 0
+strpool_304 .byt "Restaurer le th", 224, "me classique", 0
+strpool_305 .byt "Ripristina tema classico", 0
+strpool_306 .byt "Restore music", 0
+strpool_307 .byt "Restaurar m", 140, "sica", 0
+strpool_308 .byt "Musik zuruecksetzen", 0
+strpool_309 .byt "Restaurer la musique", 0
+strpool_310 .byt "Ripristina musica", 0
+strpool_311 .byt "Start with cheats enabled", 0
+strpool_312 .byt "Iniciar com cheats", 0
+strpool_313 .byt "Iniciar con cheats", 0
+strpool_314 .byt "Mit Cheats starten", 0
+strpool_315 .byt "Cheats au d", 134, "marrage", 0
+strpool_316 .byt "Avvia con i cheat attivi", 0
+strpool_317 .byt "Reset to menu", 0
+strpool_318 .byt "Reset para o menu", 0
+strpool_319 .byt "Reset al men", 140, 0
+strpool_320 .byt "Reset zum Menue", 0
+strpool_321 .byt "Reset vers le menu", 0
+strpool_322 .byt "Reset al menu", 0
+strpool_323 .byt "In-game hook", 0
+strpool_324 .byt "Hook no jogo", 0
+strpool_325 .byt "Hook en juego", 0
+strpool_326 .byt "Im-Spiel Hook", 0
+strpool_327 .byt "Hook en jeu", 0
+strpool_328 .byt "Hook in gioco", 0
+strpool_329 .byt " ",129,"In-game buttons", 0
+strpool_330 .byt " ", 129, "Bot", 139, "es no jogo", 0
+strpool_331 .byt " ", 129, "Botones en juego", 0
+strpool_332 .byt " ", 129, "Im-Spiel Tasten", 0
+strpool_333 .byt " ", 129, "Touches en jeu", 0
+strpool_334 .byt " ", 129, "Tasti in gioco", 0
+strpool_335 .byt " ",129,"Buttons on controller 2", 0
+strpool_336 .byt " ", 129, "Bot", 139, "es no controle 2", 0
+strpool_337 .byt " ", 129, "Botones en el mando 2", 0
+strpool_338 .byt " ", 129, "Tasten am Controller 2", 0
+strpool_339 .byt " ", 129, "Boutons manette 2", 0
+strpool_340 .byt " ", 129, "Tasti sul controller 2", 0
+strpool_341 .byt " ",129,"In-game menu", 0
+strpool_342 .byt " ", 129, "Menu dentro do jogo", 0
+strpool_343 .byt " ", 129, "Men", 140, " dentro del juego", 0
+strpool_344 .byt " ", 129, "Menue im Spiel", 0
+strpool_345 .byt " ", 129, "Menu en jeu", 0
+strpool_346 .byt " ", 129, "Menu in gioco", 0
+strpool_347 .byt " ",129,"Initial holdoff", 0
+strpool_348 .byt " ", 129, "Espera inicial", 0
+strpool_349 .byt " ", 129, "Start-Wartezeit", 0
+strpool_350 .byt " ", 129, "D", 134, "lai initial", 0
+strpool_351 .byt " ", 129, "Attesa iniziale", 0
+strpool_352 .byt "In-game savestates", 0
+strpool_353 .byt "Savestates no jogo", 0
+strpool_354 .byt "Savestates en juego", 0
+strpool_355 .byt "Im-Spiel Savestates", 0
+strpool_356 .byt "Savestates en jeu", 0
+strpool_357 .byt "Savestate in gioco", 0
+strpool_358 .byt " ",129,"Savestate slots", 0
+strpool_359 .byt " ", 129, "Slots de savestate", 0
+strpool_360 .byt " ", 129, "Ranuras de savestate", 0
+strpool_361 .byt " ", 129, "Savestate-Slots", 0
+strpool_362 .byt " ", 129, "Slot de la savestate", 0
+strpool_363 .byt " ", 129, "Slot savestate", 0
+strpool_364 .byt " ",129,"Load delay (frames)", 0
+strpool_365 .byt " ", 129, "Atraso ao carregar", 0
+strpool_366 .byt " ", 129, "Retardo de carga", 0
+strpool_367 .byt " ", 129, "Ladeverzoegerung", 0
+strpool_368 .byt " ", 129, "D", 134, "lai de chargement (frames)", 0
+strpool_369 .byt " ", 129, "Ritardo carica (frame)", 0
+strpool_370 .byt "In-game hooks", 0
+strpool_371 .byt "Hooks no jogo", 0
+strpool_372 .byt "Hooks en juego", 0
+strpool_373 .byt "Im-Spiel Hooks", 0
+strpool_374 .byt "Hooks en jeu", 0
+strpool_375 .byt "Savestates (XR, XL)", 0
+strpool_376 .byt "Savestate (XR, XL)", 0
+strpool_377 .byt "SGB features", 0
+strpool_378 .byt "Recursos do SGB", 0
+strpool_379 .byt "Funciones SGB", 0
+strpool_380 .byt "SGB Funktionen", 0
+strpool_381 .byt "Fonctionnalit", 134, "s SGB", 0
+strpool_382 .byt "Funzioni SGB", 0
+strpool_383 .byt "Maximum sprites limit (40)", 0
+strpool_384 .byt "Limite m", 130, "x. sprites (40)", 0
+strpool_385 .byt "L", 136, "mite m", 130, "x. sprites (40)", 0
+strpool_386 .byt "Sprite-Limit (40)", 0
+strpool_387 .byt "Limite max. de sprites (40)", 0
+strpool_388 .byt "Limite massimo sprite (40)", 0
+strpool_389 .byt "Volume boost", 0
+strpool_390 .byt "Boost de volume", 0
+strpool_391 .byt "Aumento de volumen", 0
+strpool_392 .byt "Lautstaerke-Boost", 0
+strpool_393 .byt "Amplification du volume", 0
+strpool_394 .byt "Aumento volume", 0
+strpool_395 .byt "Clock (Timing)", 0
+strpool_396 .byt "Takt (Timing)", 0
+strpool_397 .byt "Horloge (Timing)", 0
+strpool_398 .byt "BIOS version", 0
+strpool_399 .byt "Vers", 133, "o do BIOS", 0
+strpool_400 .byt "Versi", 137, "n del BIOS", 0
+strpool_401 .byt "BIOS-Version", 0
+strpool_402 .byt "Version du BIOS", 0
+strpool_403 .byt "Versione BIOS", 0
+strpool_404 .byt "Game Boy Color mode", 0
+strpool_405 .byt "Modo Game Boy Color", 0
+strpool_406 .byt "Game Boy Color Modus", 0
+strpool_407 .byt "Mode Game Boy Color", 0
+strpool_408 .byt "Modalit", 131, " Game Boy Color", 0
+strpool_409 .byt "Game Boy Color sync", 0
+strpool_410 .byt "Sincronia Game Boy Color", 0
+strpool_411 .byt "Sincron", 136, "a Game Boy Color", 0
+strpool_412 .byt "Game Boy Color Sync", 0
+strpool_413 .byt "Synchro Game Boy Color", 0
+strpool_414 .byt "Game Boy Color stretch", 0
+strpool_415 .byt "Esticar Game Boy Color", 0
+strpool_416 .byt "Estirar Game Boy Color", 0
+strpool_417 .byt "Game Boy Color Streckung", 0
+strpool_418 .byt 146, "tirement Game Boy Color", 0
+strpool_419 .byt "Allarga Game Boy Color", 0
+strpool_420 .byt "Rotate Game Boy buttons", 0
+strpool_421 .byt "Girar bot", 139, "es do Game Boy", 0
+strpool_422 .byt "Girar botones de Game Boy", 0
+strpool_423 .byt "Game Boy Tasten drehen", 0
+strpool_424 .byt "Pivoter boutons Game Boy", 0
+strpool_425 .byt "Ruota tasti Game Boy", 0
+strpool_426 .byt "Auto region patch", 0
+strpool_427 .byt "Patch auto. de regi", 133, "o", 0
+strpool_428 .byt "Patch auto. de regi", 137, "n", 0
+strpool_429 .byt "Auto-Regionpatch", 0
+strpool_430 .byt "Patch de r", 134, "gion auto", 0
+strpool_431 .byt "Patch regione auto.", 0
+strpool_432 .byt "1CHIP transient fixes", 0
+strpool_433 .byt "Corre", 141, 139, "es 1CHIP", 0
+strpool_434 .byt "Correcciones 1CHIP", 0
+strpool_435 .byt "1CHIP Korrekturen", 0
+strpool_436 .byt "Correctifs transitoires 1CHIP", 0
+strpool_437 .byt "Correzioni 1CHIP", 0
+strpool_438 .byt "Brightness limit", 0
+strpool_439 .byt "Limite de brilho", 0
+strpool_440 .byt "L", 136, "mite de brillo", 0
+strpool_441 .byt "Helligkeitslimit", 0
+strpool_442 .byt "Limite de luminosit", 134, 0
+strpool_443 .byt "Limite luminosit", 131, 0
+strpool_444 .byt "Reset patch for clock phase", 0
+strpool_445 .byt "Patch de reset (clock)", 0
+strpool_446 .byt "Reset-Patch (Takt)", 0
+strpool_447 .byt "Patch de reset pour la phase d'horloge", 0
+strpool_448 .byt "Patch reset (fase clock)", 0
+strpool_449 .byt "Autosave", 0
+strpool_450 .byt "Auto-salvar", 0
+strpool_451 .byt "Autoguardado", 0
+strpool_452 .byt "Auto-Speichern", 0
+strpool_453 .byt "Sauvegarde auto", 0
+strpool_454 .byt "Autosalvataggio", 0
+strpool_455 .byt " ",129,"MSU-1 Autosave", 0
+strpool_456 .byt " ", 129, "Auto-salvar MSU-1", 0
+strpool_457 .byt " ", 129, "Autoguardado MSU-1", 0
+strpool_458 .byt " ", 129, "MSU-1 Auto-Speich.", 0
+strpool_459 .byt " ", 129, "Sauvegarde auto MSU-1", 0
+strpool_460 .byt " ", 129, "Autosalva MSU-1", 0
+strpool_461 .byt "Cx4 speed", 0
+strpool_462 .byt "Velocidade Cx4", 0
+strpool_463 .byt "Velocidad Cx4", 0
+strpool_464 .byt "Cx4 Geschwindigkeit", 0
+strpool_465 .byt "Vitesse Cx4", 0
+strpool_466 .byt "Velocit", 131, " Cx4", 0
+strpool_467 .byt "SuperFX speed", 0
+strpool_468 .byt "Velocidade SuperFX", 0
+strpool_469 .byt "Velocidad SuperFX", 0
+strpool_470 .byt "SuperFX Geschw.", 0
+strpool_471 .byt "Vitesse SuperFX", 0
+strpool_472 .byt "Velocit", 131, " SuperFX", 0
+strpool_473 .byt "MSU-1 volume boost", 0
+strpool_474 .byt "Boost volume MSU-1", 0
+strpool_475 .byt "Aumento volumen MSU-1", 0
+strpool_476 .byt "MSU-1 Lautstaerke", 0
+strpool_477 .byt "Amplification du volume MSU-1", 0
+strpool_478 .byt "Aumento volume MSU-1", 0
+strpool_479 .byt "Atari 2600 video width", 0
+strpool_480 .byt "Largura de v", 136, "deo Atari 2600", 0
+strpool_481 .byt "Ancho de v", 136, "deo Atari 2600", 0
+strpool_482 .byt "Atari 2600 Bildbreite", 0
+strpool_483 .byt "Largeur vid", 134, "o Atari 2600", 0
+strpool_484 .byt "Larghezza video Atari 2600", 0
+strpool_485 .byt "Competition Cart timer (min)", 0
+strpool_486 .byt "Timer do Competition Cart (min)", 0
+strpool_487 .byt "Timer del Competition Cart (min)", 0
+strpool_488 .byt "Competition-Cart-Timer (min)", 0
+strpool_489 .byt "Timer du Competition Cart (min)", 0
+strpool_490 .byt "Show up to 10 most recently played games", 0
+strpool_491 .byt "Mostra at", 134, " 10 jogos recentes", 0
+strpool_492 .byt "Muestra hasta 10 juegos recientes", 0
+strpool_493 .byt "Zeigt bis zu 10 zuletzt gespielte Spiele", 0
+strpool_494 .byt "Afficher jusqu'", 131, " 10 jeux r", 134, "cemment jou", 134, "s", 0
+strpool_495 .byt "Mostra fino a 10 giochi recenti", 0
+strpool_496 .byt "Show up to 20 favorite games", 0
+strpool_497 .byt "Mostra at", 134, " 20 jogos favoritos", 0
+strpool_498 .byt "Muestra hasta 20 juegos favoritos", 0
+strpool_499 .byt "Zeigt bis zu 20 Favoriten", 0
+strpool_500 .byt "Afficher jusqu'", 131, " 20 jeux favoris", 0
+strpool_501 .byt "Mostra fino a 20 giochi preferiti", 0
+strpool_502 .byt "Configure the sd2snes", 0
+strpool_503 .byt "Configurar o sd2snes", 0
+strpool_504 .byt "Configurar el sd2snes", 0
+strpool_505 .byt "sd2snes konfigurieren", 0
+strpool_506 .byt "Configurer le sd2snes", 0
+strpool_507 .byt "Configura il sd2snes", 0
+strpool_508 .byt "Info about FW version, SD Card, SNES, CIC", 127, 128, 0
+strpool_509 .byt "Info de FW, SD, SNES, CIC", 127, 128, 0
+strpool_510 .byt "Info zu FW, SD, SNES, CIC", 127, 128, 0
+strpool_511 .byt "Infos sur version FW, carte SD, SNES, CIC", 127, 128, 0
+strpool_512 .byt "Info su versione FW, scheda SD, SNES, CIC", 127, 128, 0
+strpool_513 .byt "Checks the FPGA-RAM wiring, then every memory cell (60 s). Resets the console.", 0
+strpool_514 .byt "Verifica a fia", 141, 133, "o FPGA-RAM e depois cada c", 134, "lula (60 s). Reinicia o console.", 0
+strpool_515 .byt "Comprueba el cableado FPGA-RAM y luego cada celda (60 s). Reinicia la consola.", 0
+strpool_516 .byt "Pr", 156, "ft die Verbindungen FPGA-RAM, dann jede Zelle (60 s). Neustart.", 0
+strpool_517 .byt "V", 134, "rifie les liaisons FPGA-RAM, puis chaque cellule (60 s). Red", 134, "marre.", 0
+strpool_518 .byt "Controlla i collegamenti FPGA-RAM e poi ogni cella (60 s). Riavvia la console.", 0
+strpool_519 .byt "Set the menu/firmware language", 0
+strpool_520 .byt "Define o idioma do menu/firmware", 0
+strpool_521 .byt "Definir el idioma del men", 140, "/firmware", 0
+strpool_522 .byt "Sprache fuer Menue/Firmware setzen", 0
+strpool_523 .byt "D", 134, "finir la langue du menu/firmware", 0
+strpool_524 .byt "Imposta la lingua del menu/firmware", 0
+strpool_525 .byt "Set the date and time", 0
+strpool_526 .byt "Ajustar data e hora", 0
+strpool_527 .byt "Ajustar fecha y hora", 0
+strpool_528 .byt "Datum und Uhrzeit einstellen", 0
+strpool_529 .byt "R", 134, "gler la date et l'heure", 0
+strpool_530 .byt "Imposta data e ora", 0
+strpool_531 .byt "Ask for the time at startup while the clock is unset", 0
+strpool_532 .byt "Pede a hora ao iniciar enquanto o rel", 137, "gio n", 133, "o for ajustado", 0
+strpool_533 .byt "Pide la hora al iniciar mientras el reloj no est", 134, " ajustado", 0
+strpool_534 .byt "Fragt beim Start nach der Zeit, solange die Uhr ungestellt ist", 0
+strpool_535 .byt "Demande l'heure au d", 134, "marrage tant que l'horloge est non r", 134, "gl", 134, "e", 0
+strpool_536 .byt "Chiede l'ora all'avvio finch", 134, " l'orologio non ", 224, " impostato", 0
+strpool_537 .byt "Show an opening screen, with a chime, when the console is switched on", 0
+strpool_538 .byt "Mostra uma tela de abertura, com som, ao ligar o console", 0
+strpool_539 .byt "Muestra una pantalla de inicio, con sonido, al encender la consola", 0
+strpool_540 .byt "Zeigt beim Einschalten der Konsole einen Startbildschirm mit Klang", 0
+strpool_541 .byt "Affiche un ", 134, "cran d'ouverture, avec un carillon, ", 131, " l'allumage de la console", 0
+strpool_542 .byt "Mostra una schermata iniziale, con un suono, all'accensione della console", 0
+strpool_543 .byt "Ask before a game starts on an experimental console core (NES, Master System, Atari 2600, Game Boy Color)", 0
+strpool_544 .byt "Pergunta antes de iniciar um jogo num n", 140, "cleo de console experimental (NES, Master System, Atari 2600, Game Boy Color)", 0
+strpool_545 .byt "Pregunta antes de iniciar un juego en un n", 140, "cleo de consola experimental (NES, Master System, Atari 2600, Game Boy Color)", 0
+strpool_546 .byt "Fragt vor dem Start eines Spiels auf einem experimentellen Konsolenkern (NES, Master System, Atari 2600, Game Boy Color)", 0
+strpool_547 .byt "Demande avant de lancer un jeu sur un core de console exp", 134, "rimental (NES, Master System, Atari 2600, Game Boy Color)", 0
+strpool_548 .byt "Chiede prima di avviare un gioco su un core di console sperimentale (NES, Master System, Atari 2600, Game Boy Color)", 0
+strpool_549 .byt "BS-X/Satellaview specific settings", 0
+strpool_550 .byt "Op", 141, 139, "es espec", 136, "ficas BS-X/Satellaview", 0
+strpool_551 .byt "Opciones espec", 136, "ficas BS-X/Satellaview", 0
+strpool_552 .byt "BS-X/Satellaview-spezifische Optionen", 0
+strpool_553 .byt "Param", 224, "tres sp", 134, "cifiques au BS-X/Satellaview", 0
+strpool_554 .byt "Opzioni specifiche BS-X/Satellaview", 0
+strpool_555 .byt "Change file browser settings", 0
+strpool_556 .byt "Alterar op", 141, 139, "es do navegador", 0
+strpool_557 .byt "Cambiar opciones del navegador", 0
+strpool_558 .byt "Optionen des Dateibrowsers aendern", 0
+strpool_559 .byt "Modifier les param", 224, "tres du navigateur de fichiers", 0
+strpool_560 .byt "Cambia le opzioni del browser file", 0
+strpool_561 .byt "Set special chip features", 0
+strpool_562 .byt "Recursos especiais de chip", 0
+strpool_563 .byt "Funciones especiales de chip", 0
+strpool_564 .byt "Spezialchip-Funktionen einstellen", 0
+strpool_565 .byt "D", 134, "finir les fonctionnalit", 134, "s des puces sp", 134, "ciales", 0
+strpool_566 .byt "Imposta le funzioni dei chip speciali", 0
+strpool_567 .byt "Set in-game features", 0
+strpool_568 .byt "Recursos durante o jogo", 0
+strpool_569 .byt "Funciones durante el juego", 0
+strpool_570 .byt "Funktionen waehrend des Spiels einstellen", 0
+strpool_571 .byt "D", 134, "finir les fonctionnalit", 134, "s en jeu", 0
+strpool_572 .byt "Imposta le funzioni in gioco", 0
+strpool_573 .byt "Set Super Game Boy features", 0
+strpool_574 .byt "Recursos do Super Game Boy", 0
+strpool_575 .byt "Funciones del Super Game Boy", 0
+strpool_576 .byt "Super Game Boy Funktionen einstellen", 0
+strpool_577 .byt "D", 134, "finir les fonctionnalit", 134, "s du Super Game Boy", 0
+strpool_578 .byt "Imposta le funzioni Super Game Boy", 0
+strpool_579 .byt "Set savestates features", 0
+strpool_580 .byt "Recursos de savestates", 0
+strpool_581 .byt "Funciones de savestates", 0
+strpool_582 .byt "Savestate-Funktionen einstellen", 0
+strpool_583 .byt "D", 134, "finir les fonctionnalit", 134, "s des savestates", 0
+strpool_584 .byt "Imposta le funzioni dei savestate", 0
+strpool_585 .byt "Enable/Disable SuperCIC and set video modes", 0
+strpool_586 .byt "Ativar SuperCIC e modos de v", 136, "deo", 0
+strpool_587 .byt "Activar SuperCIC y modos de v", 136, "deo", 0
+strpool_588 .byt "SuperCIC und Videomodi einstellen", 0
+strpool_589 .byt "Activer/D", 134, "sactiver le SuperCIC et d", 134, "finir les modes vid", 134, "o", 0
+strpool_590 .byt "Attiva/disattiva SuperCIC e imposta i modi video", 0
+strpool_591 .byt "Choose what date and time BS-X games see", 0
+strpool_592 .byt "Data/hora vistas pelos jogos BS-X", 0
+strpool_593 .byt "Fecha/hora que ven los juegos BS-X", 0
+strpool_594 .byt "Datum/Uhrzeit fuer BS-X Spiele", 0
+strpool_595 .byt "Choisir la date et l'heure que voient les jeux BS-X", 0
+strpool_596 .byt "Scegli quale data e ora vedono i giochi BS-X", 0
+strpool_597 .byt "Set custom time and date for BS-X games", 0
+strpool_598 .byt "Hora e data customizadas para BS-X", 0
+strpool_599 .byt "Hora y fecha personalizadas para BS-X", 0
+strpool_600 .byt "Eigene Uhrzeit und eigenes Datum fuer BS-X", 0
+strpool_601 .byt "D", 134, "finir une date et heure personnalis", 134, "es pour les jeux BS-X", 0
+strpool_602 .byt "Imposta data e ora personalizzate per i giochi BS-X", 0
+strpool_603 .byt "Required for SuperCIC enhanced features", 0
+strpool_604 .byt "Necess", 130, "rio para recursos SuperCIC", 0
+strpool_605 .byt "Necesario para funciones SuperCIC", 0
+strpool_606 .byt "Noetig fuer SuperCIC-Funktionen", 0
+strpool_607 .byt "Requis pour les fonctionnalit", 134, "s am", 134, "lior", 134, "es du SuperCIC", 0
+strpool_608 .byt "Necessario per le funzioni SuperCIC", 0
+strpool_609 .byt "Set video mode for menu", 0
+strpool_610 .byt "Modo de v", 136, "deo do menu", 0
+strpool_611 .byt "Modo de v", 136, "deo del men", 140, 0
+strpool_612 .byt "Videomodus des Menues", 0
+strpool_613 .byt "D", 134, "finir le mode vid", 134, "o pour le menu", 0
+strpool_614 .byt "Imposta il modo video del menu", 0
+strpool_615 .byt "Set video mode for games", 0
+strpool_616 .byt "Modo de v", 136, "deo dos jogos", 0
+strpool_617 .byt "Modo de v", 136, "deo de los juegos", 0
+strpool_618 .byt "Videomodus der Spiele", 0
+strpool_619 .byt "D", 134, "finir le mode vid", 134, "o pour les jeux", 0
+strpool_620 .byt "Imposta il modo video dei giochi", 0
+strpool_621 .byt "Narrow cart bus timing for consoles where some games hang or glitch. Enable only if you see freezes on this console.", 0
+strpool_622 .byt "Timing de barramento estreito para consoles onde alguns jogos travam ou d", 133, "o glitch. Ative s", 137, " se voc", 135, " v", 135, " travamentos neste console.", 0
+strpool_623 .byt "Timing de bus estrecho para consolas donde algunos juegos se cuelgan o fallan. Act", 136, "valo solo si ves bloqueos en esta consola.", 0
+strpool_624 .byt "Engeres Bus-Timing f", 156, "r Konsolen, auf denen manche Spiele h", 236, "ngen oder Grafikfehler zeigen. Nur aktivieren, wenn Abst", 156, "rze auftreten.", 0
+strpool_625 .byt "Timing de bus ", 134, "troit pour consoles o", 225, " des jeux plantent ou ont des glitchs. Activez seulement si vous voyez des blocages.", 0
+strpool_626 .byt "Timing del bus cartuccia pi", 225, " stretto per console dove alcuni giochi si bloccano o hanno glitch. Attiva solo se vedi blocchi su questa console.", 0
+strpool_627 .byt "Choose whether to sort file lists", 0
+strpool_628 .byt "Ordenar listas de arquivos", 0
+strpool_629 .byt "Ordenar listas de archivos", 0
+strpool_630 .byt "Dateilisten sortieren", 0
+strpool_631 .byt "Choisir de trier ou non les listes de fichiers", 0
+strpool_632 .byt "Scegli se ordinare le liste di file", 0
+strpool_633 .byt "Choose whether to hide file extensions", 0
+strpool_634 .byt "Ocultar extens", 139, "es de arquivos", 0
+strpool_635 .byt "Ocultar extensiones de archivos", 0
+strpool_636 .byt "Dateiendungen ausblenden", 0
+strpool_637 .byt "Choisir de masquer ou non les extensions de fichiers", 0
+strpool_638 .byt "Scegli se nascondere le estensioni dei file", 0
+strpool_639 .byt "Show an icon of the file type at the start of every row of the file list", 0
+strpool_640 .byt "Mostra um ", 136, "cone do tipo de arquivo no in", 136, "cio de cada linha da lista", 0
+strpool_641 .byt "Muestra un icono del tipo de archivo al inicio de cada fila de la lista", 0
+strpool_642 .byt "Zeigt am Anfang jeder Zeile der Dateiliste ein Symbol des Dateityps", 0
+strpool_643 .byt "Affiche une ic", 138, "ne du type de fichier au d", 134, "but de chaque ligne de la liste", 0
+strpool_644 .byt "Mostra una icona del tipo di file all'inizio di ogni riga della lista", 0
+strpool_645 .byt "A on a folder whose only ROM is MSU-1 opens that game", 0
+strpool_646 .byt "A numa pasta com uma s", 137, " ROM MSU-1 abre o jogo", 0
+strpool_647 .byt "A en una carpeta con una sola ROM MSU-1 abre el juego", 0
+strpool_648 .byt "A auf einem Ordner mit nur einer MSU-1-ROM ", 237, "ffnet das Spiel", 0
+strpool_649 .byt "A sur un dossier avec une seule ROM MSU-1 ouvre le jeu", 0
+strpool_650 .byt "A su una cartella con una sola ROM MSU-1 apre il gioco", 0
+strpool_651 .byt "Show /sd2snes in the file list", 0
+strpool_652 .byt "Mostra /sd2snes na lista de arquivos", 0
+strpool_653 .byt "Muestra /sd2snes en la lista de archivos", 0
+strpool_654 .byt "Zeigt /sd2snes in der Dateiliste", 0
+strpool_655 .byt "Affiche /sd2snes dans la liste", 0
+strpool_656 .byt "Mostra /sd2snes nella lista file", 0
+strpool_657 .byt "Fade-out the screen after some time", 0
+strpool_658 .byt "Escurecer a tela ap", 137, "s um tempo", 0
+strpool_659 .byt "Oscurecer la pantalla tras un tiempo", 0
+strpool_660 .byt "Bild nach einer Zeit abdunkeln", 0
+strpool_661 .byt "Assombrir l'", 134, "cran apr", 224, "s un certain temps", 0
+strpool_662 .byt "Oscura lo schermo dopo un po' di tempo", 0
+strpool_663 .byt "Set time after which to fade the screen", 0
+strpool_664 .byt "Tempo para escurecer a tela", 0
+strpool_665 .byt "Tiempo para oscurecer la pantalla", 0
+strpool_666 .byt "Zeit bis zum Abdunkeln", 0
+strpool_667 .byt "D", 134, "finir le d", 134, "lai avant d'assombrir l'", 134, "cran", 0
+strpool_668 .byt "Imposta dopo quanto tempo oscurare lo schermo", 0
+strpool_669 .byt "Change brightness of LEDs", 0
+strpool_670 .byt "Alterar brilho dos LEDs", 0
+strpool_671 .byt "Cambiar brillo de los LEDs", 0
+strpool_672 .byt "LED-Helligkeit aendern", 0
+strpool_673 .byt "Modifier la luminosit", 134, " des LED", 0
+strpool_674 .byt "Cambia la luminosit", 131, " dei LED", 0
+strpool_675 .byt "Show game covers in the menu", 0
+strpool_676 .byt "Exibir capas dos jogos no menu", 0
+strpool_677 .byt "Mostrar las car", 130, "tulas de los juegos en el men", 140, 0
+strpool_678 .byt "Spielcover im Menue anzeigen", 0
+strpool_679 .byt "Afficher les jaquettes des jeux dans le menu", 0
+strpool_680 .byt "Mostra le copertine dei giochi nel menu", 0
+strpool_681 .byt "Show covers in the Recent and Favorite lists too", 0
+strpool_682 .byt "Exibir capas tamb", 134, "m nas listas Recentes e Favoritos", 0
+strpool_683 .byt "Mostrar car", 130, "tulas tambi", 134, "n en las listas Recientes y Favoritos", 0
+strpool_684 .byt "Cover auch in Letzte/Favoriten anzeigen", 0
+strpool_685 .byt "Afficher aussi les jaquettes dans les listes R", 134, "cents et Favoris", 0
+strpool_686 .byt "Mostra le copertine anche nelle liste Recenti e Preferiti", 0
+strpool_687 .byt "Show again the tour shown on the first boot", 0
+strpool_688 .byt "Mostra de novo o tour do primeiro boot", 0
+strpool_689 .byt "Muestra otra vez el tour del primer arranque", 0
+strpool_690 .byt "Zeigt die Tour vom ersten Start erneut", 0
+strpool_691 .byt "Revoir la visite du premier d", 134, "marrage", 0
+strpool_692 .byt "Mostra di nuovo il tour del primo avvio", 0
+strpool_693 .byt "Play background music (menu.spc) in the menu", 0
+strpool_694 .byt "Tocar m", 140, "sica de fundo (menu.spc) no menu", 0
+strpool_695 .byt "Reproducir m", 140, "sica de fondo (menu.spc) en el men", 140, 0
+strpool_696 .byt "Hintergrundmusik (menu.spc) im Menue spielen", 0
+strpool_697 .byt "Jouer la musique de fond (menu.spc) dans le menu", 0
+strpool_698 .byt "Riproduce la musica di sottofondo (menu.spc) nel menu", 0
+strpool_699 .byt "Play sound effects when navigating the menu", 0
+strpool_700 .byt "Tocar efeitos sonoros ao navegar pelo menu", 0
+strpool_701 .byt "Reproducir efectos de sonido al navegar por el men", 140, 0
+strpool_702 .byt "Soundeffekte beim Navigieren durch das Men", 156, " abspielen", 0
+strpool_703 .byt "Jouer des effets sonores lors de la navigation dans le menu", 0
+strpool_704 .byt "Riproduce effetti sonori navigando nel menu", 0
+strpool_705 .byt "Sort the favorites list alphabetically", 0
+strpool_706 .byt "Ordena a lista de favoritos em ordem alfab", 134, "tica", 0
+strpool_707 .byt "Ordenar la lista de favoritos alfab", 134, "ticamente", 0
+strpool_708 .byt "Favoritenliste alphabetisch sortieren", 0
+strpool_709 .byt "Trier la liste des favoris par ordre alphab", 134, "tique", 0
+strpool_710 .byt "Ordina la lista dei preferiti in ordine alfabetico", 0
+strpool_711 .byt "Show cover, screenshot and info before booting a ROM that has a /sd2snes/info entry", 0
+strpool_712 .byt "Mostra capa, screenshot e infos antes de iniciar uma ROM que tenha uma entrada em /sd2snes/info", 0
+strpool_713 .byt "Muestra car", 130, "tula, captura e info antes de iniciar una ROM que tenga una entrada en /sd2snes/info", 0
+strpool_714 .byt "Cover, Screenshot und Infos vor dem Start einer ROM mit /sd2snes/info-Eintrag anzeigen", 0
+strpool_715 .byt "Afficher la jaquette, la capture d'", 134, "cran et les infos avant de lancer une ROM ayant une entr", 134, "e dans /sd2snes/info", 0
+strpool_716 .byt "Mostra copertina, screenshot e info prima di avviare una ROM che ha una voce in /sd2snes/info", 0
+strpool_717 .byt "Options for the pre-boot game info screen", 0
+strpool_718 .byt "Op", 141, 139, "es da tela de info do jogo (antes de bootar)", 0
+strpool_719 .byt "Opciones de la pantalla de info del juego (antes de iniciar)", 0
+strpool_720 .byt "Optionen der Spielinfo-Seite (vor dem Start)", 0
+strpool_721 .byt "Options de l'", 134, "cran d'infos du jeu (avant lancement)", 0
+strpool_722 .byt "Opzioni della schermata info prima dell'avvio", 0
+strpool_723 .byt "Play the animated clip on the game info screen (off shows a static snapshot)", 0
+strpool_724 .byt "Reproduz o clipe animado na Ficha de Jogo (desligado mostra um snapshot est", 130, "tico)", 0
+strpool_725 .byt "Reproduce el clip animado en la ficha (apagado muestra una captura est", 130, "tica)", 0
+strpool_726 .byt "Animierten Clip in der Spielinfo abspielen (aus: statisches Standbild)", 0
+strpool_727 .byt "Lire le clip anim", 134, " sur l'", 134, "cran d'infos du jeu (d", 134, "sactiv", 134, " affiche une capture statique)", 0
+strpool_728 .byt "Riproduce il filmato animato nella scheda gioco (off mostra un'immagine fissa)", 0
+strpool_729 .byt "Play the clip's soundtrack while it shows. Requires Show video.", 0
+strpool_730 .byt "Toca a trilha do v", 136, "deo enquanto o clipe aparece. Requer Exibir v", 136, "deo.", 0
+strpool_731 .byt "Reproduce la m", 140, "sica del v", 136, "deo mientras se muestra el clip. Requiere Mostrar v", 136, "deo.", 0
+strpool_732 .byt "Videomusik abspielen, w", 236, "hrend der Clip l", 236, "uft. Ben", 237, "tigt Video zeigen.", 0
+strpool_733 .byt "Jouer la bande-son du clip pendant sa lecture. N", 134, "cessite Afficher la vid", 134, "o.", 0
+strpool_734 .byt "Riproduce la colonna sonora del filmato mentre ", 224, " visibile. Richiede Mostra video.", 0
+strpool_735 .byt "Revert the menu theme to the built-in default", 0
+strpool_736 .byt "Voltar o tema do menu para o padr", 133, "o de f", 130, "brica", 0
+strpool_737 .byt "Restaurar el tema del men", 140, " al predeterminado", 0
+strpool_738 .byt "Menue-Theme auf Standard zuruecksetzen", 0
+strpool_739 .byt "R", 134, "tablir le th", 224, "me par d", 134, "faut du menu", 0
+strpool_740 .byt "Riporta il tema del menu a quello predefinito", 0
+strpool_741 .byt "The sd2snes+ look without the moving background (/sd2snes/classic.thm)", 0
+strpool_742 .byt "O visual sd2snes+ sem o fundo animado (precisa de /sd2snes/classic.thm no cart", 133, "o)", 0
+strpool_743 .byt "El aspecto sd2snes+ sin el fondo animado (requiere /sd2snes/classic.thm)", 0
+strpool_744 .byt "Das sd2snes+-Aussehen ohne bewegten Hintergrund (/sd2snes/classic.thm)", 0
+strpool_745 .byt "L'apparence sd2snes+ sans le fond anim", 134, " (n", 134, "cessite /sd2snes/classic.thm)", 0
+strpool_746 .byt "L'aspetto sd2snes+ senza lo sfondo animato (richiede /sd2snes/classic.thm)", 0
+strpool_747 .byt "Revert the menu background music to the default (menu.spc)", 0
+strpool_748 .byt "Voltar a m", 140, "sica do menu para o padr", 133, "o (menu.spc)", 0
+strpool_749 .byt "Restaurar la m", 140, "sica del men", 140, " al predeterminado (menu.spc)", 0
+strpool_750 .byt "Menue-Musik auf Standard zuruecksetzen (menu.spc)", 0
+strpool_751 .byt "R", 134, "tablir la musique de fond par d", 134, "faut (menu.spc)", 0
+strpool_752 .byt "Riporta la musica del menu a quella predefinita (menu.spc)", 0
+strpool_753 .byt "Pick a random .spc from the music folder on each load", 0
+strpool_754 .byt "Sorteia um .spc da pasta de m", 140, "sicas a cada carga", 0
+strpool_755 .byt "Elige un .spc al azar de la carpeta en cada carga", 0
+strpool_756 .byt "Bei jedem Laden eine zuf", 236, "llige .spc aus dem Ordner", 0
+strpool_757 .byt "Tire un .spc au hasard du dossier ", 131, " chaque chargement", 0
+strpool_758 .byt "Sceglie uno .spc a caso dalla cartella a ogni carica", 0
+strpool_759 .byt "Dark outline around the menu text: follow the theme, or force it", 0
+strpool_760 .byt "Contorno escuro no texto do menu: seguir o tema, ou for", 141, "ar", 0
+strpool_761 .byt "Contorno oscuro del texto del men", 140, ": seguir el tema, o forzar", 0
+strpool_762 .byt "Dunkle Kontur am Men", 156, "text: dem Thema folgen oder erzwingen", 0
+strpool_763 .byt "Contour sombre du texte du menu : suivre le th", 224, "me, ou forcer", 0
+strpool_764 .byt "Contorno scuro del testo del menu: seguire il tema, o forzare", 0
+strpool_765 .byt "Smooth edges on the menu text: follow the theme, or force it", 0
+strpool_766 .byt "Bordas suaves no texto do menu: seguir o tema, ou for", 141, "ar", 0
+strpool_767 .byt "Bordes suaves del texto del men", 140, ": seguir el tema, o forzar", 0
+strpool_768 .byt "Weiche Kanten am Men", 156, "text: dem Thema folgen oder erzwingen", 0
+strpool_769 .byt "Bords liss", 134, "s du texte du menu : suivre le th", 224, "me, ou forcer", 0
+strpool_770 .byt "Bordi morbidi del testo del menu: seguire il tema, o forzare", 0
+strpool_771 .byt "Whether to start out with cheats enabled. Can be changed using in-game buttons", 0
+strpool_772 .byt "Iniciar com cheats ativados", 0
+strpool_773 .byt "Iniciar con cheats activados. Se puede cambiar con los botones en juego", 0
+strpool_774 .byt "Mit aktivierten Cheats starten", 0
+strpool_775 .byt "D", 134, "marrer ou non avec les cheats activ", 134, "s. Peut ", 135, "tre modifi", 134, " via les touches en jeu", 0
+strpool_776 .byt "Avvia con i cheat gi", 131, " attivi. Si pu", 231, " cambiare con i tasti in gioco", 0
+strpool_777 .byt "Where a reset goes. Folder/ROM reopen the last game folder. Duration: a short press resets the game, a long one goes to the ROM.", 0
+strpool_778 .byt "Para onde o reset leva. Pasta/ROM reabrem a pasta do ", 140, "ltimo jogo. Dura", 141, 133, "o: toque curto reseta o jogo, longo leva ", 131, " ROM.", 0
+strpool_779 .byt "Ad", 137, "nde lleva el reset. Carpeta/ROM reabren la carpeta del ", 140, "ltimo juego. Duraci", 137, "n: pulsaci", 137, "n corta resetea el juego, larga va a la ROM.", 0
+strpool_780 .byt "Wohin ein Reset f", 156, "hrt. Ordner/ROM ", 237, "ffnen den letzten Spielordner. Dauer: kurz setzt das Spiel zur", 156, "ck, lang f", 156, "hrt zur ROM.", 0
+strpool_781 .byt "O", 225, " m", 224, "ne un reset. Dossier/ROM rouvrent le dossier du dernier jeu. Dur", 134, "e : appui court relance le jeu, long va ", 131, " la ROM.", 0
+strpool_782 .byt "Dove porta il reset. Cartella/ROM riaprono la cartella dell'ultimo gioco. Durata: pressione breve resetta il gioco, lunga va alla ROM.", 0
+strpool_783 .byt "Required for the in-game menu, savestates, in-game buttons and cheats that change the game's memory", 0
+strpool_784 .byt "Necess", 130, "rio para o menu dentro do jogo, savestates, bot", 139, "es no jogo e cheats que alteram a mem", 137, "ria do jogo", 0
+strpool_785 .byt "Necesario para el men", 140, " dentro del juego, savestates, botones en juego y cheats que cambian la memoria del juego", 0
+strpool_786 .byt "Noetig fuer Menue im Spiel, Savestates, Im-Spiel Tasten und Cheats, die den Speicher des Spiels aendern", 0
+strpool_787 .byt "Requis pour le menu en jeu, les savestates, les touches en jeu et les cheats qui modifient la m", 134, "moire du jeu", 0
+strpool_788 .byt "Necessario per il menu in gioco, i savestate, i tasti in gioco e i cheat che modificano la memoria del gioco", 0
+strpool_789 .byt "Also accept the in-game button combos from the controller in port 2. Adds a little time to every interrupt.", 0
+strpool_790 .byt "Aceita os combos de bot", 139, "es tamb", 134, "m no controle da porta 2. Custa um pouco de tempo em cada interrup", 141, 133, "o.", 0
+strpool_791 .byt "Acepta las combinaciones de botones tambi", 134, "n en el mando del puerto 2. Cuesta algo de tiempo en cada interrupci", 137, "n.", 0
+strpool_792 .byt "Nimmt die Tastenkombinationen auch vom Controller an Port 2 an. Kostet bei jedem Interrupt etwas Zeit.", 0
+strpool_793 .byt "Accepte aussi les combos de boutons de la manette du port 2. Co", 229, "te un peu de temps ", 131, " chaque interruption.", 0
+strpool_794 .byt "Accetta le combinazioni di tasti anche dal controller nella porta 2. Costa un po' di tempo a ogni interrupt.", 0
+strpool_795 .byt "Enable in-game buttons (reset, en/disable cheats", 127, 128, "). Requires in-game hook to be enabled.", 0
+strpool_796 .byt "Bot", 139, "es no jogo (reset, cheats", 127, 128, "). Requer hook ativo.", 0
+strpool_797 .byt "Botones en juego (reset, activar/desactivar cheats", 127, 128, "). Requiere el hook activado.", 0
+strpool_798 .byt "Im-Spiel Tasten (Reset, Cheats", 127, 128, "). Benoetigt Hook.", 0
+strpool_799 .byt "Activer les touches en jeu (reset, active/d", 134, "sactive les cheats", 127, 128, "). N", 134, "cessite le hook en jeu.", 0
+strpool_800 .byt "Attiva i tasti in gioco (reset, attiva/disattiva cheat", 127, 128, "). Richiede l'hook in gioco attivo.", 0
+strpool_801 .byt "In-game menu (hold L+R+Y+Left): cheats, savestates, saves and guides. Requires in-game hook. Not available on a few special-chip games.", 0
+strpool_802 .byt "Menu dentro do jogo (segure L+R+Y+Esq): cheats, savestates, saves e guias. Requer hook. Indispon", 136, "vel em alguns chips especiais.", 0
+strpool_803 .byt "Men", 140, " dentro del juego (manten L+R+Y+Izq): cheats, savestates, saves y gu", 136, "as. Requiere hook. No disponible en algunos chips especiales.", 0
+strpool_804 .byt "Menue im Spiel (L+R+Y+Links halten): Cheats, Savestates, Saves, Guides. Benoetigt Hook. Bei einigen Spezialchips nicht verfuegbar.", 0
+strpool_805 .byt "Menu en jeu (maintenir L+R+Y+Gauche) : cheats, savestates, saves et guides. N", 134, "cessite le hook. Indisponible sur quelques puces sp", 134, "ciales.", 0
+strpool_806 .byt "Menu in gioco (tieni L+R+Y+Sin): cheat, savestate, salvataggi e guide. Richiede l'hook. Non disponibile su alcuni giochi con chip speciali.", 0
+strpool_807 .byt "Wait 10 seconds before enabling hook (helps some games boot with hook enabled)", 0
+strpool_808 .byt "Espera 10s antes de ativar o hook", 0
+strpool_809 .byt "Espera 10 segundos antes de activar el hook (ayuda a algunos juegos a arrancar con el hook activado)", 0
+strpool_810 .byt "10 Sekunden warten, bevor der Hook aktiviert wird", 0
+strpool_811 .byt "Attendre 10 secondes avant d'activer le hook (aide certains jeux ", 131, " d", 134, "marrer)", 0
+strpool_812 .byt "Attende 10 secondi prima di attivare l'hook (aiuta alcuni giochi ad avviarsi con l'hook attivo)", 0
+strpool_813 .byt "Enable in-game savestates and choose controller. Default: Save - Start+R / Load - Start+L", 0
+strpool_814 .byt "Savestates no jogo. Padr", 133, "o: Salvar Start+R, Carregar Start+L", 0
+strpool_815 .byt "Activar savestates en juego y elegir mando. Predet.: Guardar - Start+R / Cargar - Start+L", 0
+strpool_816 .byt "Savestates im Spiel aktivieren", 0
+strpool_817 .byt "Activer les savestates en jeu et choisir la manette. Par d", 134, "faut : Sauvegarder - Start+R / Charger - Start+L", 0
+strpool_818 .byt "Attiva i savestate in gioco e scegli il controller. Predef.: Salva - Start+R / Carica - Start+L", 0
+strpool_819 .byt "Enable savestate slots. Select+Dpad: Each direction is a slot to choose", 0
+strpool_820 .byt "Slots de savestate. Select+Dpad escolhe o slot", 0
+strpool_821 .byt "Activar ranuras de savestate. Select+Dpad: cada direcci", 137, "n es una ranura", 0
+strpool_822 .byt "Savestate-Slots aktivieren. Select+Dpad waehlt Slot", 0
+strpool_823 .byt "Activer les emplacements de savestate. Select+Dpad : chaque direction est un emplacement", 0
+strpool_824 .byt "Attiva gli slot savestate. Select+D-Pad: ogni direzione ", 224, " uno slot da scegliere", 0
+strpool_825 .byt "Adjust the savestate load delay (frames)", 0
+strpool_826 .byt "Ajustar atraso ao carregar savestate (frames)", 0
+strpool_827 .byt "Ajustar el retardo de carga de savestate (frames)", 0
+strpool_828 .byt "Savestate-Ladeverzoegerung einstellen (Frames)", 0
+strpool_829 .byt "Ajuster le d", 134, "lai de chargement de la savestate (frames)", 0
+strpool_830 .byt "Regola il ritardo di caricamento dei savestate (frame)", 0
+strpool_831 .byt "Required for in-game buttons", 0
+strpool_832 .byt "Necess", 130, "rio para bot", 139, "es no jogo", 0
+strpool_833 .byt "Necesario para los botones en juego", 0
+strpool_834 .byt "Noetig fuer Im-Spiel Tasten", 0
+strpool_835 .byt "Requis pour les touches en jeu", 0
+strpool_836 .byt "Necessario per i tasti in gioco", 0
+strpool_837 .byt "Enable built-in savestates on SGB2 (XR, XL)", 0
+strpool_838 .byt "Savestates internos no SGB2 (XR, XL)", 0
+strpool_839 .byt "Activar savestates internos en SGB2 (XR, XL)", 0
+strpool_840 .byt "Interne Savestates in SGB2 aktivieren (XR, XL)", 0
+strpool_841 .byt "Activer les savestates int", 134, "gr", 134, "es sur SGB2 (XR, XL)", 0
+strpool_842 .byt "Attiva i savestate integrati su SGB2 (XR, XL)", 0
+strpool_843 .byt "Disable/enable the SGB enhancements", 0
+strpool_844 .byt "Ativar/desativar recursos SGB", 0
+strpool_845 .byt "Desactivar/activar las mejoras SGB", 0
+strpool_846 .byt "SGB-Erweiterungen aus-/einschalten", 0
+strpool_847 .byt "D", 134, "sactiver/activer les am", 134, "liorations SGB", 0
+strpool_848 .byt "Disattiva/attiva le migliorie SGB", 0
+strpool_849 .byt "Increase number of supported visible sprites", 0
+strpool_850 .byt "Aumentar n", 140, "mero de sprites vis", 136, "veis", 0
+strpool_851 .byt "Aumentar el n", 140, "mero de sprites visibles", 0
+strpool_852 .byt "Mehr sichtbare Sprites erlauben", 0
+strpool_853 .byt "Augmenter le nombre de sprites visibles pris en charge", 0
+strpool_854 .byt "Aumenta il numero di sprite visibili supportati", 0
+strpool_855 .byt "Set volume boost for SGB audio if its too quiet", 0
+strpool_856 .byt "Aumentar volume do ", 130, "udio SGB", 0
+strpool_857 .byt "Aumentar volumen del audio SGB si es muy bajo", 0
+strpool_858 .byt "SGB-Audio lauter machen", 0
+strpool_859 .byt "Ajuster l'amplification du volume audio SGB s'il est trop faible", 0
+strpool_860 .byt "Aumenta il volume dell'audio SGB se ", 224, " troppo basso", 0
+strpool_861 .byt "Adjusts the SGB clock (timing)", 0
+strpool_862 .byt "Ajustar clock do SGB (timing)", 0
+strpool_863 .byt "Ajusta el clock del SGB (timing)", 0
+strpool_864 .byt "SGB-Takt einstellen (Timing)", 0
+strpool_865 .byt "Ajuste l'horloge SGB (timing)", 0
+strpool_866 .byt "Regola il clock del SGB (timing)", 0
+strpool_867 .byt "Select a SGB firmware/BIOS version", 0
+strpool_868 .byt "Selecionar vers", 133, "o de BIOS do SGB", 0
+strpool_869 .byt "Seleccionar una versi", 137, "n de firmware/BIOS del SGB", 0
+strpool_870 .byt "SGB Firmware/BIOS-Version auswaehlen", 0
+strpool_871 .byt "S", 134, "lectionner une version de firmware/BIOS SGB", 0
+strpool_872 .byt "Seleziona una versione del firmware/BIOS SGB", 0
+strpool_873 .byt "Core for Game Boy games: SGB or GBC. Mk.III only", 0
+strpool_874 .byt "Core dos jogos de Game Boy: SGB ou GBC. S", 137, " Mk.III", 0
+strpool_875 .byt "N", 140, "cleo para juegos de Game Boy: SGB o GBC. Solo Mk.III", 0
+strpool_876 .byt "Kern f", 156, "r Game-Boy-Spiele: SGB oder GBC. Nur Mk.III", 0
+strpool_877 .byt "Core des jeux Game Boy : SGB ou GBC. Mk.III uniquement", 0
+strpool_878 .byt "Core per i giochi Game Boy: SGB o GBC. Solo Mk.III", 0
+strpool_879 .byt "Genlock: smooth. Exact: real speed, may skip frames. Mk.III only", 0
+strpool_880 .byt "Genlock: fluido. Exato: velocidade real, pode pular quadros. S", 137, " Mk.III", 0
+strpool_881 .byt "Genlock: fluido. Exacto: velocidad real, puede saltar cuadros. Solo Mk.III", 0
+strpool_882 .byt "Genlock: fl", 156, "ssig. Exakt: echtes Tempo, kann Bilder auslassen. Nur Mk.III", 0
+strpool_883 .byt "Genlock : fluide. Exact : vitesse r", 134, "elle, peut sauter des images. Mk.III uniquement", 0
+strpool_884 .byt "Genlock: fluido. Esatto: velocit", 131, " reale, pu", 231, " saltare fotogrammi. Solo Mk.III", 0
+strpool_885 .byt "Hi-colour screens fill 256x192. Mk.III only", 0
+strpool_886 .byt "Telas hi-color preenchem 256x192. S", 137, " Mk.III", 0
+strpool_887 .byt "Las pantallas hi-color llenan 256x192. Solo Mk.III", 0
+strpool_888 .byt "Hi-Color-Bilder f", 156, "llen 256x192. Nur Mk.III", 0
+strpool_889 .byt "Les ", 134, "crans hi-color remplissent 256x192. Mk.III uniquement", 0
+strpool_890 .byt "Le schermate hi-color riempiono 256x192. Solo Mk.III", 0
+strpool_891 .byt "SNES B is the Game Boy A and Y is the B. SGB and GBC", 0
+strpool_892 .byt "O B do SNES vira o A do Game Boy e o Y vira o B. SGB e GBC", 0
+strpool_893 .byt "El B del SNES es el A de Game Boy y el Y es el B. SGB y GBC", 0
+strpool_894 .byt "SNES-B wird zum Game Boy A und Y zum B. SGB und GBC", 0
+strpool_895 .byt "Le B de la SNES devient le A du Game Boy et le Y le B. SGB et GBC", 0
+strpool_896 .byt "Il tasto B dello SNES fa da A del Game Boy e Y fa da B. SGB e GBC", 0
+strpool_897 .byt "Bypass simple region protection by games", 0
+strpool_898 .byt "Ignora prote", 141, 133, "o simples de regi", 133, "o", 0
+strpool_899 .byt "Evita la protecci", 137, "n simple de regi", 137, "n de los juegos", 0
+strpool_900 .byt "Einfache Regionssperren umgehen", 0
+strpool_901 .byt "Contourner la protection de r", 134, "gion simple des jeux", 0
+strpool_902 .byt "Aggira la protezione di regione semplice dei giochi", 0
+strpool_903 .byt "Patch brightness changes to fix sync glitches, fading scanlines and missing shadow on 1CHIP/Jr. consoles", 0
+strpool_904 .byt "Corrige glitches de brilho em 1CHIP/Jr.", 0
+strpool_905 .byt "Corrige glitches de brillo, l", 136, "neas y sombras en consolas 1CHIP/Jr.", 0
+strpool_906 .byt "Helligkeitsfehler auf 1CHIP/Jr. korrigieren", 0
+strpool_907 .byt "Corriger les variations de luminosit", 134, " pour r", 134, "parer les bugs de synchro, fondus de scanlines et ombres manquantes sur consoles 1CHIP/Jr.", 0
+strpool_908 .byt "Corregge glitch di sync, scanline in dissolvenza e ombre mancanti su console 1CHIP/Jr.", 0
+strpool_909 .byt "Limit overall brightness (e.g. on 1CHIP consoles to meet RGB line levels)", 0
+strpool_910 .byt "Limitar brilho geral (RGB em 1CHIP)", 0
+strpool_911 .byt "Limitar el brillo general (p. ej. en consolas 1CHIP para niveles RGB)", 0
+strpool_912 .byt "Gesamthelligkeit begrenzen", 0
+strpool_913 .byt "Limiter la luminosit", 134, " globale (ex : sur consoles 1CHIP pour respecter les niveaux RVB)", 0
+strpool_914 .byt "Limita la luminosit", 131, " generale (es. su console 1CHIP per rispettare i livelli RGB)", 0
+strpool_915 .byt "Enable reset patch to align clocks. Fixes graphical issues in some games", 0
+strpool_916 .byt "Patch de reset para alinhar clocks", 0
+strpool_917 .byt "Activar patch de reset para alinear clocks. Corrige fallos gr", 130, "ficos en algunos juegos", 0
+strpool_918 .byt "Reset-Patch fuer Taktausrichtung aktivieren", 0
+strpool_919 .byt "Activer le patch de reset pour synchroniser les horloges. Corrige les bugs graphiques de certains jeux", 0
+strpool_920 .byt "Attiva la patch di reset per allineare i clock. Corregge problemi grafici in alcuni giochi", 0
+strpool_921 .byt "Automatically save SRM file when Save RAM contents change", 0
+strpool_922 .byt "Salvar SRM automaticamente quando muda", 0
+strpool_923 .byt "Guardar SRM autom", 130, "ticamente cuando cambia la Save RAM", 0
+strpool_924 .byt "SRM automatisch speichern, wenn es sich aendert", 0
+strpool_925 .byt "Sauvegarder automatiquement le fichier SRM quand la Save RAM change", 0
+strpool_926 .byt "Salva automaticamente il file SRM quando la Save RAM cambia", 0
+strpool_927 .byt "MSU-1: Take some opportunities to auto-save SRM file. May cause brief stuttering.", 0
+strpool_928 .byt "MSU-1: salva SRM em pausas. Pode travar.", 0
+strpool_929 .byt "MSU-1: aprovecha pausas para autoguardar SRM. Puede causar breves cortes.", 0
+strpool_930 .byt "MSU-1: SRM in Pausen speichern. Kann kurz stocken.", 0
+strpool_931 .byt "MSU-1 : Saisit des opportunit", 134, "s pour auto-sauvegarder le fichier SRM. Peut causer de br", 224, "ves saccades.", 0
+strpool_932 .byt "MSU-1: sfrutta alcune occasioni per autosalvare l'SRM. Pu", 231, " causare brevi scatti.", 0
+strpool_933 .byt "Set speed of Cx4 soft core", 0
+strpool_934 .byt "Velocidade do soft core Cx4", 0
+strpool_935 .byt "Velocidad del soft core Cx4", 0
+strpool_936 .byt "Geschwindigkeit des Cx4 Softcores", 0
+strpool_937 .byt "D", 134, "finir la vitesse du coeur Cx4", 0
+strpool_938 .byt "Imposta la velocit", 131, " del soft core Cx4", 0
+strpool_939 .byt "Set speed of SuperFX soft core", 0
+strpool_940 .byt "Velocidade do soft core SuperFX", 0
+strpool_941 .byt "Velocidad del soft core SuperFX", 0
+strpool_942 .byt "Geschwindigkeit des SuperFX Softcores", 0
+strpool_943 .byt "D", 134, "finir la vitesse du coeur SuperFX", 0
+strpool_944 .byt "Imposta la velocit", 131, " del soft core SuperFX", 0
+strpool_945 .byt "Set volume boost for MSU1 audio if your sd2snes is too quiet (Rev. E-G)", 0
+strpool_946 .byt "Boost de volume MSU-1 (Rev. E-G)", 0
+strpool_947 .byt "Aumento de volumen MSU-1 si tu sd2snes suena muy bajo (Rev. E-G)", 0
+strpool_948 .byt "MSU-1 Lautstaerke-Boost", 0
+strpool_949 .byt "Ajuster l'amplification du volume audio MSU1 si le sd2snes est trop silencieux (R", 134, "v. E-G)", 0
+strpool_950 .byt "Aumenta il volume MSU-1 se il tuo sd2snes ", 224, " troppo basso (Rev. E-G)", 0
+strpool_951 .byt "Atari 2600 picture width: 160 is native 1:1, 256 fills the screen", 0
+strpool_952 .byt "Largura da imagem do Atari 2600: 160 ", 134, " nativa 1:1, 256 preenche a tela", 0
+strpool_953 .byt "Ancho de imagen del Atari 2600: 160 es nativo 1:1, 256 llena la pantalla", 0
+strpool_954 .byt "Atari-2600-Bildbreite: 160 ist nativ 1:1, 256 fuellt den Bildschirm", 0
+strpool_955 .byt "Largeur d'image Atari 2600 : 160 est native 1:1, 256 remplit l'", 134, "cran", 0
+strpool_956 .byt "Larghezza immagine Atari 2600: 160 ", 224, " nativa 1:1, 256 riempie lo schermo", 0
+strpool_957 .byt "Campus Challenge '92 / PowerFest '94 round timer", 0
+strpool_958 .byt "Timer de round dos cartuchos de evento (Campus Challenge '92, PowerFest '94)", 0
+strpool_959 .byt "Temporizador de ronda de los cartuchos de evento (Campus Challenge '92, PowerFest '94)", 0
+strpool_960 .byt "Runden-Timer der Event-Module (Campus Challenge '92, PowerFest '94)", 0
+strpool_961 .byt "Minuteur de manche des cartouches d'", 134, "v", 134, "nement (Campus Challenge '92, PowerFest '94)", 0
+strpool_962 .byt "Timer del round delle cartucce evento (Campus Challenge '92, PowerFest '94)", 0
+strpool_963 .byt "Selected file", 0
+strpool_964 .byt "Arquivo selecionado", 0
+strpool_965 .byt "Archivo seleccionado", 0
+strpool_966 .byt "Gewaehlte Datei", 0
+strpool_967 .byt "Fichier s", 134, "lectionn", 134, 0
+strpool_968 .byt "File selezionato", 0
+strpool_969 .byt "Add to favorites", 0
+strpool_970 .byt "Adicionar aos favoritos", 0
+strpool_971 .byt "A", 154, "adir a favoritos", 0
+strpool_972 .byt "Zu Favoriten", 0
+strpool_973 .byt "Ajouter aux favoris", 0
+strpool_974 .byt "Aggiungi ai preferiti", 0
+strpool_975 .byt "Add the selected file to favorites", 0
+strpool_976 .byt "Adiciona o arquivo aos favoritos", 0
+strpool_977 .byt "A", 154, "ade el archivo seleccionado a favoritos", 0
+strpool_978 .byt "Datei zu Favoriten hinzufuegen", 0
+strpool_979 .byt "Ajouter le fichier s", 134, "lectionn", 134, " aux favoris", 0
+strpool_980 .byt "Aggiunge il file selezionato ai preferiti", 0
+strpool_981 .byt "Remove from favorites", 0
+strpool_982 .byt "Remover dos favoritos", 0
+strpool_983 .byt "Quitar de favoritos", 0
+strpool_984 .byt "Aus Favoriten entfernen", 0
+strpool_985 .byt "Retirer des favoris", 0
+strpool_986 .byt "Togli dai preferiti", 0
+strpool_987 .byt "Remove the selected file from favorites", 0
+strpool_988 .byt "Remove o arquivo dos favoritos", 0
+strpool_989 .byt "Quita el archivo seleccionado de favoritos", 0
+strpool_990 .byt "Datei aus Favoriten entfernen", 0
+strpool_991 .byt "Retirer le fichier s", 134, "lectionn", 134, " des favoris", 0
+strpool_992 .byt "Toglie il file selezionato dai preferiti", 0
+strpool_993 .byt "Remove from recent games", 0
+strpool_994 .byt "Remover dos recentes", 0
+strpool_995 .byt "Quitar de recientes", 0
+strpool_996 .byt "Aus letzten entfernen", 0
+strpool_997 .byt "Retirer des jeux r", 134, "cents", 0
+strpool_998 .byt "Togli dai recenti", 0
+strpool_999 .byt "Remove selected file from the recent games list", 0
+strpool_1000 .byt "Remove o arquivo dos jogos recentes", 0
+strpool_1001 .byt "Quita el archivo de la lista de recientes", 0
+strpool_1002 .byt "Datei aus letzter Liste entfernen", 0
+strpool_1003 .byt "Retirer le fichier s", 134, "lectionn", 134, " de la liste des jeux r", 134, "cents", 0
+strpool_1004 .byt "Toglie il file dalla lista dei giochi recenti", 0
+strpool_1005 .byt "Set as autoboot", 0
+strpool_1006 .byt "Definir como autoboot", 0
+strpool_1007 .byt "Als Autoboot setzen", 0
+strpool_1008 .byt "D", 134, "finir comme d", 134, "marrage auto", 0
+strpool_1009 .byt "Imposta come autoboot", 0
+strpool_1010 .byt "Boot this ROM automatically on next power-on (hold START during powerup/reset to cancel)", 0
+strpool_1011 .byt "Inicia esta ROM no pr", 137, "ximo power-on (START cancela)", 0
+strpool_1012 .byt "Arranca esta ROM en el pr", 137, "ximo encendido (mant", 134, "n START para cancelar)", 0
+strpool_1013 .byt "Diese ROM beim naechsten Einschalten starten", 0
+strpool_1014 .byt "Lancer cette ROM automatiquement au prochain allumage (maintenir START au d", 134, "marrage/reset pour annuler)", 0
+strpool_1015 .byt "Avvia questa ROM alla prossima accensione (tieni START all'avvio per annullare)", 0
+strpool_1016 .byt "Set as menu music", 0
+strpool_1017 .byt "Definir como m", 140, "sica do menu", 0
+strpool_1018 .byt "Definir como m", 140, "sica del men", 140, 0
+strpool_1019 .byt "Als Menuemusik setzen", 0
+strpool_1020 .byt "D", 134, "finir comme musique de menu", 0
+strpool_1021 .byt "Imposta come musica del menu", 0
+strpool_1022 .byt "Use this SPC as the menu background music", 0
+strpool_1023 .byt "Usar este SPC como m", 140, "sica de fundo do menu", 0
+strpool_1024 .byt "Usar este SPC como m", 140, "sica de fondo del men", 140, 0
+strpool_1025 .byt "Dieses SPC als Menue-Hintergrundmusik verwenden", 0
+strpool_1026 .byt "Utiliser ce fichier SPC comme musique de fond du menu", 0
+strpool_1027 .byt "Usa questo SPC come musica di sottofondo del menu", 0
+strpool_1028 .byt "Delete", 0
+strpool_1029 .byt "Deletar", 0
+strpool_1030 .byt "Eliminar", 0
+strpool_1031 .byt "Loeschen", 0
+strpool_1032 .byt "Supprimer", 0
+strpool_1033 .byt "Elimina", 0
+strpool_1034 .byt "Delete the selected file", 0
+strpool_1035 .byt "Deleta o arquivo selecionado", 0
+strpool_1036 .byt "Elimina el archivo seleccionado", 0
+strpool_1037 .byt "Gewaehlte Datei loeschen", 0
+strpool_1038 .byt "Supprimer le fichier s", 134, "lectionn", 134, 0
+strpool_1039 .byt "Elimina il file selezionato", 0
+strpool_1040 .byt "Saves", 0
+strpool_1041 .byt "Partidas guardadas", 0
+strpool_1042 .byt "Spielst", 236, "nde", 0
+strpool_1043 .byt "Sauvegardes", 0
+strpool_1044 .byt "Salvataggi", 0
+strpool_1045 .byt "Each slot's date. Pick, duplicate or delete", 0
+strpool_1046 .byt "Data de cada slot. Escolher, duplicar, apagar", 0
+strpool_1047 .byt "Fecha de cada ranura. Elegir, duplicar, borrar", 0
+strpool_1048 .byt "Datum je Slot. W", 236, "hlen, duplizieren, l", 237, "schen", 0
+strpool_1049 .byt "Date de chaque emplacement. Choisir, dupliquer, supprimer", 0
+strpool_1050 .byt "Data di ogni slot. Scegli, duplica, elimina", 0
+strpool_1051 .byt "Game saves", 0
+strpool_1052 .byt "Saves do jogo", 0
+strpool_1053 .byt "Partidas", 0
+strpool_1054 .byt "Savestates", 0
+strpool_1055 .byt "Estados", 0
+strpool_1056 .byt 146, "tats", 0
+strpool_1057 .byt "Stati", 0
+strpool_1058 .byt "Slot", 0
+strpool_1059 .byt "Ranura", 0
+strpool_1060 .byt "Platz", 0
+strpool_1061 .byt "Emplacement", 0
+strpool_1062 .byt "Date", 0
+strpool_1063 .byt "Data", 0
+strpool_1064 .byt "Fecha", 0
+strpool_1065 .byt "Datum", 0
+strpool_1066 .byt "Size", 0
+strpool_1067 .byt "Tamanho", 0
+strpool_1068 .byt "Tama", 154, "o", 0
+strpool_1069 .byt "Gr", 237, 238, "e", 0
+strpool_1070 .byt "Taille", 0
+strpool_1071 .byt "Dimensione", 0
+strpool_1072 .byt "A:Options  B:Back", 0
+strpool_1073 .byt "A:Op", 141, 139, "es  B:Voltar", 0
+strpool_1074 .byt "A:Opciones  B:Volver", 0
+strpool_1075 .byt "A:Optionen  B:Zur", 156, "ck", 0
+strpool_1076 .byt "A:Options  B:Retour", 0
+strpool_1077 .byt "A:Opzioni  B:Indietro", 0
+strpool_1078 .byt "(empty)", 0
+strpool_1079 .byt "(vazio)", 0
+strpool_1080 .byt "(vac", 136, "a)", 0
+strpool_1081 .byt "(leer)", 0
+strpool_1082 .byt "(vide)", 0
+strpool_1083 .byt "(vuoto)", 0
+strpool_1084 .byt "Use when starting", 0
+strpool_1085 .byt "Usar ao iniciar", 0
+strpool_1086 .byt "Usar al empezar", 0
+strpool_1087 .byt "Beim Start nutzen", 0
+strpool_1088 .byt "Utiliser au d", 134, "marrage", 0
+strpool_1089 .byt "Usa all'avvio", 0
+strpool_1090 .byt "Duplicate to", 0
+strpool_1091 .byt "Duplicar para", 0
+strpool_1092 .byt "Duplicar en", 0
+strpool_1093 .byt "Duplizieren nach", 0
+strpool_1094 .byt "Dupliquer vers", 0
+strpool_1095 .byt "Duplica in", 0
+strpool_1096 .byt "Replace this save?", 0
+strpool_1097 .byt "Substituir este save?", 0
+strpool_1098 .byt 158, "Reemplazar esta partida?", 0
+strpool_1099 .byt "Diesen Spielstand ersetzen?", 0
+strpool_1100 .byt 146, "craser cette sauvegarde ?", 0
+strpool_1101 .byt "Sostituire questo salvataggio?", 0
+strpool_1102 .byt "Cheats", 0
+strpool_1103 .byt "View, enable or disable cheats from this ROM's YAML file", 0
+strpool_1104 .byt "Visualizar, ativar ou desativar cheats do arquivo YAML desta ROM", 0
+strpool_1105 .byt "Visualizar, activar o desactivar cheats del archivo YAML de esta ROM", 0
+strpool_1106 .byt "Cheats aus der YAML-Datei ansehen oder umschalten", 0
+strpool_1107 .byt "Voir, activer ou d", 134, "sactiver les cheats depuis le fichier YAML de cette ROM", 0
+strpool_1108 .byt "Vedi, attiva o disattiva i cheat dal file YAML di questa ROM", 0
+strpool_1109 .byt "Game info", 0
+strpool_1110 .byt "Ficha do jogo", 0
+strpool_1111 .byt "Info del juego", 0
+strpool_1112 .byt "Infos du jeu", 0
+strpool_1113 .byt "Info gioco", 0
+strpool_1114 .byt "Show this ROM's info screen (cover, screenshot and metadata) before playing", 0
+strpool_1115 .byt "Mostra a ficha deste jogo (capa, screenshot e dados) antes de jogar", 0
+strpool_1116 .byt "Muestra la info de este juego (car", 130, "tula, captura y datos) antes de jugar", 0
+strpool_1117 .byt "Cover, Screenshot und Infos zu diesem Spiel vor dem Start anzeigen", 0
+strpool_1118 .byt "Afficher la jaquette, la capture d'", 134, "cran et les infos de ce jeu avant de jouer", 0
+strpool_1119 .byt "Mostra la scheda di questa ROM (copertina, screenshot e dati) prima di giocare", 0
+strpool_1120 .byt "Yes ", 0
+strpool_1121 .byt "Sim", 0
+strpool_1122 .byt "S", 136, 0
+strpool_1123 .byt "Ja ", 0
+strpool_1124 .byt "Oui ", 0
+strpool_1125 .byt "S", 230, 0
+strpool_1126 .byt "No  ", 0
+strpool_1127 .byt "N", 133, "o", 0
+strpool_1128 .byt "No", 0
+strpool_1129 .byt "Nein", 0
+strpool_1130 .byt "Non ", 0
+strpool_1131 .byt "No cheats found for this ROM", 0
+strpool_1132 .byt "Nenhum cheat para esta ROM", 0
+strpool_1133 .byt "No hay cheats para esta ROM", 0
+strpool_1134 .byt "Keine Cheats fuer diese ROM", 0
+strpool_1135 .byt "Aucun cheat trouv", 134, " pour cette ROM", 0
+strpool_1136 .byt "Nessun cheat per questa ROM", 0
+strpool_1137 .byt "Name", 0
+strpool_1138 .byt "Nome", 0
+strpool_1139 .byt "Nombre", 0
+strpool_1140 .byt "Nom", 0
+strpool_1141 .byt " A:Edit  Sel:Add code  Y:Remove  B:Back ", 0
+strpool_1142 .byt " A:Editar  Sel:Novo c", 137, "digo  Y:Remover  B:Voltar ", 0
+strpool_1143 .byt " A:Editar  Sel:Nuevo c", 137, "digo  Y:Quitar  B:Volver ", 0
+strpool_1144 .byt " A:Bearb.  Sel:Neuer Code  Y:L", 237, "schen  B:Zur", 156, "ck ", 0
+strpool_1145 .byt " A:Modifier  Sel:Nouv. code  Y:Suppr.  B:Retour ", 0
+strpool_1146 .byt " A:Modifica  Sel:Nuovo codice  Y:Togli  B:Esci ", 0
+strpool_1147 .byt " A:Type  Y:Del  Sel:Space  X:OK  B:Cancel ", 0
+strpool_1148 .byt " A:Digita Y:Apaga Sel:Espa", 141, "o X:OK B:Sair ", 0
+strpool_1149 .byt " A:Teclea Y:Borra Sel:Espacio X:OK B:Fin ", 0
+strpool_1150 .byt " A:Tippen Y:Entf Sel:Leerz. X:OK B:Abbr. ", 0
+strpool_1151 .byt " A:Taper Y:Eff. Sel:Espace X:OK B:Annul. ", 0
+strpool_1152 .byt " A:Scrivi Y:Canc Sel:Spazio X:OK B:Esci ", 0
+strpool_1153 .byt " A:Type  Y:Del  X:OK  B:Cancel ", 0
+strpool_1154 .byt " A:Digita  Y:Apaga  X:OK  B:Sair ", 0
+strpool_1155 .byt " A:Escribe  Y:Borra  X:OK  B:Salir ", 0
+strpool_1156 .byt " A:Tippen  Y:Entf  X:OK  B:Abbrechen ", 0
+strpool_1157 .byt " A:Taper  Y:Effacer  X:OK  B:Annuler ", 0
+strpool_1158 .byt " A:Scrivi  Y:Canc  X:OK  B:Annulla ", 0
+strpool_1159 .byt "Delete this file?", 0
+strpool_1160 .byt "Deletar este arquivo?", 0
+strpool_1161 .byt 158, "Borrar este archivo?", 0
+strpool_1162 .byt "Diese Datei loeschen?", 0
+strpool_1163 .byt "Supprimer ce fichier ?", 0
+strpool_1164 .byt "Eliminare questo file?", 0
+strpool_1165 .byt "A:Confirm  B:Cancel", 0
+strpool_1166 .byt "A:Confirmar  B:Cancelar", 0
+strpool_1167 .byt "A:Bestaet.  B:Abbruch", 0
+strpool_1168 .byt "A:Confirmer B:Annuler", 0
+strpool_1169 .byt "A:Conferma  B:Annulla", 0
+strpool_1170 .byt "[No]", 0
+strpool_1171 .byt "[N", 133, "o]", 0
+strpool_1172 .byt "[Nein]", 0
+strpool_1173 .byt "[Non]", 0
+strpool_1174 .byt " No ", 0
+strpool_1175 .byt " N", 133, "o ", 0
+strpool_1176 .byt "Nein ", 0
+strpool_1177 .byt " Non ", 0
+strpool_1178 .byt "[Yes]", 0
+strpool_1179 .byt "[Sim]", 0
+strpool_1180 .byt "[S", 136, "]", 0
+strpool_1181 .byt "[Ja]", 0
+strpool_1182 .byt "[Oui]", 0
+strpool_1183 .byt "[S", 230, "]", 0
+strpool_1184 .byt " Yes ", 0
+strpool_1185 .byt " Sim ", 0
+strpool_1186 .byt " S", 136, " ", 0
+strpool_1187 .byt " Ja ", 0
+strpool_1188 .byt " Oui ", 0
+strpool_1189 .byt " S", 230, " ", 0
+strpool_1190 .byt "A:Select B:Back X:Menu Y:Context", 0
+strpool_1191 .byt "A:OK B:Voltar X:Menu Y:Contexto", 0
+strpool_1192 .byt "A:OK B:Atr", 130, "s X:Men", 140, " Y:Contexto", 0
+strpool_1193 .byt "A:OK B:Zurueck X:Menue Y:Kontext", 0
+strpool_1194 .byt "A:S", 134, "lect. B:Retour X:Menu Y:Contexte", 0
+strpool_1195 .byt "A:OK B:Indietro X:Menu Y:Contesto", 0
+strpool_1196 .byt "Recent games", 0
+strpool_1197 .byt "Jogos recentes", 0
+strpool_1198 .byt "Juegos recientes", 0
+strpool_1199 .byt "Giochi recenti", 0
+strpool_1200 .byt "Favorite games", 0
+strpool_1201 .byt "Jogos favoritos", 0
+strpool_1202 .byt "Juegos favoritos", 0
+strpool_1203 .byt "Giochi preferiti", 0
+strpool_1204 .byt "No recent games", 0
+strpool_1205 .byt "Nenhum recente", 0
+strpool_1206 .byt "Sin recientes", 0
+strpool_1207 .byt "Keine letzten", 0
+strpool_1208 .byt "Aucun jeu r", 134, "cent", 0
+strpool_1209 .byt "Nessun recente", 0
+strpool_1210 .byt "No favorite games", 0
+strpool_1211 .byt "Nenhum favorito", 0
+strpool_1212 .byt "Sin favoritos", 0
+strpool_1213 .byt "Keine Favoriten", 0
+strpool_1214 .byt "Aucun jeu favori", 0
+strpool_1215 .byt "Nessun preferito", 0
+strpool_1216 .byt "Favorites list full", 0
+strpool_1217 .byt "Favoritos cheio", 0
+strpool_1218 .byt "Favoritos lleno", 0
+strpool_1219 .byt "Favoritenliste voll", 0
+strpool_1220 .byt "Liste des favoris pleine", 0
+strpool_1221 .byt "Preferiti pieni", 0
+strpool_1222 .byt "Required file not found:", 0
+strpool_1223 .byt "Arquivo ausente:", 0
+strpool_1224 .byt "Archivo no hallado:", 0
+strpool_1225 .byt "Datei nicht gefunden:", 0
+strpool_1226 .byt "Fichier requis manquant:", 0
+strpool_1227 .byt "File non trovato:", 0
+strpool_1228 .byt "Chip not supported:", 0
+strpool_1229 .byt "Chip n", 133, "o suportado:", 0
+strpool_1230 .byt "Chip no soportado:", 0
+strpool_1231 .byt "Nicht unterstuetzt:", 0
+strpool_1232 .byt "Puce non prise en charge :", 0
+strpool_1233 .byt "Chip non supportato:", 0
+strpool_1234 .byt "Requires Mk.III hardware:", 0
+strpool_1235 .byt "Requer hardware Mk.III:", 0
+strpool_1236 .byt "Requiere hardware Mk.III:", 0
+strpool_1237 .byt "Nur mit Mk.III-Hardware:", 0
+strpool_1238 .byt "Mat", 134, "riel Mk.III requis :", 0
+strpool_1239 .byt "Richiede hardware Mk.III:", 0
+strpool_1240 .byt "Load error:", 0
+strpool_1241 .byt "Erro ao carregar:", 0
+strpool_1242 .byt "Error al cargar:", 0
+strpool_1243 .byt "Ladefehler:", 0
+strpool_1244 .byt "Erreur de chargement :", 0
+strpool_1245 .byt "Errore di caricamento:", 0
+strpool_1246 .byt "*Experimental* core", 0
+strpool_1247 .byt "N", 140, "cleo *experimental*", 0
+strpool_1248 .byt "*Experimenteller* Kern", 0
+strpool_1249 .byt "Core *exp", 134, "rimental*", 0
+strpool_1250 .byt "Core *sperimentale*", 0
+strpool_1251 .byt "This core is still in development:", 0
+strpool_1252 .byt "Ele ainda est", 130, " em desenvolvimento:", 0
+strpool_1253 .byt "A", 140, "n est", 130, " en desarrollo:", 0
+strpool_1254 .byt "Er ist noch in Entwicklung:", 0
+strpool_1255 .byt "Il est encore en d", 134, "veloppement :", 0
+strpool_1256 .byt "Ancora in fase di sviluppo:", 0
+strpool_1257 .byt "- it may run slowly, with sound and", 0
+strpool_1258 .byt "- pode haver lentid", 133, "o, falhas no som", 0
+strpool_1259 .byt "- puede ir lento, con fallos de sonido", 0
+strpool_1260 .byt "- es kann langsam laufen, mit Ton- und", 0
+strpool_1261 .byt "- lenteurs possibles, d", 134, "fauts de son", 0
+strpool_1262 .byt "- pu", 231, " essere lento, con difetti audio", 0
+strpool_1263 .byt "  graphics glitches", 0
+strpool_1264 .byt "  e glitches gr", 130, "ficos", 0
+strpool_1265 .byt "  y gr", 130, "ficos", 0
+strpool_1266 .byt "  Grafikfehlern", 0
+strpool_1267 .byt "  et glitchs graphiques", 0
+strpool_1268 .byt "  e glitch grafici", 0
+strpool_1269 .byt "- some games may not work", 0
+strpool_1270 .byt "- alguns jogos podem n", 133, "o funcionar", 0
+strpool_1271 .byt "- algunos juegos pueden no funcionar", 0
+strpool_1272 .byt "- manche Spiele laufen evtl. nicht", 0
+strpool_1273 .byt "- certains jeux peuvent ne pas marcher", 0
+strpool_1274 .byt "- alcuni giochi potrebbero non andare", 0
+strpool_1275 .byt "- savestates and the in-game menu are", 0
+strpool_1276 .byt "- savestates e o menu in-game ainda", 0
+strpool_1277 .byt "- los savestates y el men", 140, " del juego", 0
+strpool_1278 .byt "- Savestates und das Ingame-Men", 156, " gibt", 0
+strpool_1279 .byt "- pas encore de savestates ni de menu", 0
+strpool_1280 .byt "- savestate e menu in gioco non sono", 0
+strpool_1281 .byt "  not available yet", 0
+strpool_1282 .byt "  n", 133, "o est", 133, "o dispon", 136, "veis", 0
+strpool_1283 .byt "  a", 140, "n no est", 130, "n disponibles", 0
+strpool_1284 .byt "  es noch nicht", 0
+strpool_1285 .byt "  en jeu", 0
+strpool_1286 .byt "  ancora disponibili", 0
+strpool_1287 .byt "Start", 0
+strpool_1288 .byt "Iniciar", 0
+strpool_1289 .byt "Starten", 0
+strpool_1290 .byt "Lancer", 0
+strpool_1291 .byt "Avvia", 0
+strpool_1292 .byt "Back", 0
+strpool_1293 .byt "Voltar", 0
+strpool_1294 .byt "Volver", 0
+strpool_1295 .byt "Zur", 156, "ck", 0
+strpool_1296 .byt "Retour", 0
+strpool_1297 .byt "Indietro", 0
+strpool_1298 .byt "Start and don't warn again", 0
+strpool_1299 .byt "Iniciar e n", 133, "o avisar mais", 0
+strpool_1300 .byt "Iniciar y no avisar m", 130, "s", 0
+strpool_1301 .byt "Starten, nicht mehr fragen", 0
+strpool_1302 .byt "Lancer sans plus avertir", 0
+strpool_1303 .byt "Avvia, non avvisare pi", 225, 0
+strpool_1304 .byt "    Firmware version: ", 2, 0
+strpool_1305 .byt "    Vers", 133, "o firmware: ", 2, 0
+strpool_1306 .byt "    Versi", 137, "n firmware: ", 2, 0
+strpool_1307 .byt "    Firmware-Version: ", 2, 0
+strpool_1308 .byt "    Version firmware: ", 2, 0
+strpool_1309 .byt "    Versione firmware: ", 2, 0
+strpool_1310 .byt "Calculating disk space", 127, 128, 0
+strpool_1311 .byt "Calculando espa", 141, "o em disco", 127, 128, 0
+strpool_1312 .byt "Calculando espacio en disco", 127, 128, 0
+strpool_1313 .byt "Berechne Speicherplatz", 127, 128, 0
+strpool_1314 .byt "Calcul de l'espace disque", 127, 128, 0
+strpool_1315 .byt "Calcolo spazio su disco", 127, 128, 0
+strpool_1316 .byt "    *** SD Card removed/USB busy ***", 0
+strpool_1317 .byt "    *** SD removido/USB ocupado ***", 0
+strpool_1318 .byt "   *** SD extra", 136, "do/USB ocupado ***", 0
+strpool_1319 .byt "    *** SD entfernt/USB belegt ***", 0
+strpool_1320 .byt "  *** Carte SD retir", 134, "e/USB occup", 134, " ***", 0
+strpool_1321 .byt "  *** SD rimossa/USB occupato ***", 0
+strpool_1322 .byt "SD Maker/OEM:    0x", 3, ", ", 34, 4, 34, 0
+strpool_1323 .byt "Fabricante SD:   0x", 3, ", ", 34, 4, 34, 0
+strpool_1324 .byt "SD Hersteller:   0x", 3, ", ", 34, 4, 34, 0
+strpool_1325 .byt "Fabricant SD:    0x", 3, ", ", 34, 4, 34, 0
+strpool_1326 .byt "Produttore SD:   0x", 3, ", ", 34, 4, 34, 0
+strpool_1327 .byt "SD Product Name: ", 34, 5, 34, ", Rev. ", 6, ".", 7, 0
+strpool_1328 .byt "Nome do produto: ", 34, 5, 34, ", Rev. ", 6, ".", 7, 0
+strpool_1329 .byt "Nombre producto: ", 34, 5, 34, ", Rev. ", 6, ".", 7, 0
+strpool_1330 .byt "SD Produktname: ", 34, 5, 34, ", Rev. ", 6, ".", 7, 0
+strpool_1331 .byt "Nom du produit: ", 34, 5, 34, ", Rev. ", 6, ".", 7, 0
+strpool_1332 .byt "Nome prodotto:   ", 34, 5, 34, ", Rev. ", 6, ".", 7, 0
+strpool_1333 .byt "SD Serial No.:   ", 8, ", Mfd. ", 9, "/", 10, 0
+strpool_1334 .byt "Serial SD:       ", 8, ", Fab. ", 9, "/", 10, 0
+strpool_1335 .byt "SD Seriennr.:   ", 8, ", Herst. ", 9, "/", 10, 0
+strpool_1336 .byt "S", 134, "rie SD:        ", 8, ", Fab. ", 9, "/", 10, 0
+strpool_1337 .byt "Seriale SD:      ", 8, ", Prod. ", 9, "/", 10, 0
+strpool_1338 .byt "SD acc. time: ", 11, ".", 12, " / ", 13, ".", 14, " ms avg/max", 0
+strpool_1339 .byt "Acesso SD:    ", 11, ".", 12, " / ", 13, ".", 14, " ms med/max", 0
+strpool_1340 .byt "Acceso SD:    ", 11, ".", 12, " / ", 13, ".", 14, " ms med/m", 130, "x", 0
+strpool_1341 .byt "SD Zugriff:  ", 11, ".", 12, " / ", 13, ".", 14, " ms avg/max", 0
+strpool_1342 .byt "Acc", 224, "s SD:     ", 11, ".", 12, " / ", 13, ".", 14, " ms moy/max", 0
+strpool_1343 .byt "Acc. SD:      ", 11, ".", 12, " / ", 13, ".", 14, " ms med/max", 0
+strpool_1344 .byt "SD acc. time: measuring", 127, 128, 0
+strpool_1345 .byt "Acesso SD:    medindo", 127, 128, 0
+strpool_1346 .byt "Acceso SD:    midiendo", 127, 128, 0
+strpool_1347 .byt "SD Zugriff:  messe", 127, 128, 0
+strpool_1348 .byt "Acc", 224, "s SD:     mesure", 127, 128, 0
+strpool_1349 .byt "Acc. SD:      misuro", 127, 128, 0
+strpool_1350 .byt "Card usage: ", 15, "MB / ", 16, "MB", 0
+strpool_1351 .byt "Uso do SD:  ", 15, "MB / ", 16, "MB", 0
+strpool_1352 .byt "Uso del SD: ", 15, "MB / ", 16, "MB", 0
+strpool_1353 .byt "SD Nutzung: ", 15, "MB / ", 16, "MB", 0
+strpool_1354 .byt "Usage SD:   ", 15, "MB / ", 16, "MB", 0
+strpool_1355 .byt "Uso scheda: ", 15, "MB / ", 16, "MB", 0
+strpool_1356 .byt "checking", 127, 128, 0
+strpool_1357 .byt "lendo", 127, 128, 0
+strpool_1358 .byt "leyendo", 127, 128, 0
+strpool_1359 .byt "pruefe", 127, 128, 0
+strpool_1360 .byt "lecture", 127, 128, 0
+strpool_1361 .byt "controllo", 127, 128, 0
+strpool_1362 .byt "missing", 0
+strpool_1363 .byt "ausente", 0
+strpool_1364 .byt "fehlt", 0
+strpool_1365 .byt "absent", 0
+strpool_1366 .byt "assente", 0
+strpool_1367 .byt "mismatch", 0
+strpool_1368 .byt "errado", 0
+strpool_1369 .byt "err", 137, "neo", 0
+strpool_1370 .byt "falsch", 0
+strpool_1371 .byt "diff", 134, "rent", 0
+strpool_1372 .byt "errato", 0
+strpool_1373 .byt "ok", 0
+strpool_1374 .byt "CIC state: ", 19, 0
+strpool_1375 .byt "Modo CIC: ", 19, 0
+strpool_1376 .byt "Estado CIC: ", 19, 0
+strpool_1377 .byt "CIC Status: ", 19, 0
+strpool_1378 .byt "Etat CIC: ", 19, 0
+strpool_1379 .byt "Stato CIC: ", 19, 0
+strpool_1380 .byt "SNES master clock: ", 20, "Hz", 0
+strpool_1381 .byt "Clock SNES: ", 20, "Hz", 0
+strpool_1382 .byt "SNES Takt: ", 20, "Hz", 0
+strpool_1383 .byt "Horloge SNES: ", 20, "Hz", 0
+strpool_1384 .byt "SNES master clock: measuring", 127, 128, 0
+strpool_1385 .byt "Clock SNES: medindo", 127, 128, 0
+strpool_1386 .byt "Clock SNES: midiendo", 127, 128, 0
+strpool_1387 .byt "SNES Takt: messe", 127, 128, 0
+strpool_1388 .byt "Horloge SNES: mesure", 127, 128, 0
+strpool_1389 .byt "Clock SNES: misuro", 127, 128, 0
+strpool_1390 .byt "Ultra16 serial no. ", 21, " (Autoboot On)", 0
+strpool_1391 .byt "Ultra16 s", 134, "rie ", 21, " (Autoboot Lig)", 0
+strpool_1392 .byt "Ultra16 serie ", 21, " (Autoboot activo)", 0
+strpool_1393 .byt "Ultra16 Seriennr. ", 21, " (Autoboot Ein)", 0
+strpool_1394 .byt "Ultra16 s", 134, "rie ", 21, " (Autoboot On)", 0
+strpool_1395 .byt "Ultra16 seriale ", 21, " (Autoboot On)", 0
+strpool_1396 .byt "Ultra16 serial no. ", 21, " (Autoboot Off)", 0
+strpool_1397 .byt "Ultra16 s", 134, "rie ", 21, " (Autoboot Des)", 0
+strpool_1398 .byt "Ultra16 serie ", 21, " (Autoboot inactivo)", 0
+strpool_1399 .byt "Ultra16 Seriennr. ", 21, " (Autoboot Aus)", 0
+strpool_1400 .byt "Ultra16 s", 134, "rie ", 21, " (Autoboot Off)", 0
+strpool_1401 .byt "Ultra16 seriale ", 21, " (Autoboot Off)", 0
+strpool_1402 .byt "Model: ", 22, 0
+strpool_1403 .byt "Modelo: ", 22, 0
+strpool_1404 .byt "Modell: ", 22, 0
+strpool_1405 .byt "Mod", 224, "le: ", 22, 0
+strpool_1406 .byt "Modello: ", 22, 0
+strpool_1407 .byt "*** Please update the firmware ***", 0
+strpool_1408 .byt "*** Atualize a firmware ***", 0
+strpool_1409 .byt "*** Actualice el firmware ***", 0
+strpool_1410 .byt "*** Firmware aktualisieren ***", 0
+strpool_1411 .byt "*** Mettez le firmware ", 131, " jour ***", 0
+strpool_1412 .byt "*** Aggiorna il firmware ***", 0
+strpool_1413 .byt "A: Start test  B: Close", 0
+strpool_1414 .byt "A: Iniciar teste  B: Sair", 0
+strpool_1415 .byt "A: Iniciar prueba  B: Cerrar", 0
+strpool_1416 .byt "A: Test starten  B: Zur", 156, "ck", 0
+strpool_1417 .byt "A: Lancer le test  B: Fermer", 0
+strpool_1418 .byt "A: Avvia test  B: Chiudi", 0
+strpool_1419 .byt "Resets the console. Takes about 60s.", 0
+strpool_1420 .byt "Reinicia o console. Leva uns 60s.", 0
+strpool_1421 .byt "Reinicia la consola. Tarda unos 60s.", 0
+strpool_1422 .byt "Startet neu. Dauert etwa 60s.", 0
+strpool_1423 .byt "Red", 134, "marre la console. Environ 60s.", 0
+strpool_1424 .byt "Riavvia la console. Dura circa 60s.", 0
+strpool_1425 .byt "Testing memory, please wait", 127, 128, 0
+strpool_1426 .byt "Testando a mem", 137, "ria, aguarde", 127, 128, 0
+strpool_1427 .byt "Probando la memoria, espera", 127, 128, 0
+strpool_1428 .byt "Teste Speicher, bitte warten", 127, 128, 0
+strpool_1429 .byt "Test de la m", 134, "moire, patientez", 127, 128, 0
+strpool_1430 .byt "Test della memoria, attendere", 127, 128, 0
+strpool_1431 .byt "No test has been run yet.", 0
+strpool_1432 .byt "Nenhum teste executado ainda.", 0
+strpool_1433 .byt "A", 140, "n no se ha hecho ninguna prueba.", 0
+strpool_1434 .byt "Noch kein Test durchgef", 156, "hrt.", 0
+strpool_1435 .byt "Aucun test effectu", 134, ".", 0
+strpool_1436 .byt "Nessun test ancora eseguito.", 0
+strpool_1437 .byt "All RAM lines OK.", 0
+strpool_1438 .byt "Todas as linhas da RAM OK.", 0
+strpool_1439 .byt "Todas las l", 136, "neas de RAM OK.", 0
+strpool_1440 .byt "Alle RAM-Leitungen OK.", 0
+strpool_1441 .byt "Toutes les lignes RAM OK.", 0
+strpool_1442 .byt "Tutte le linee RAM OK.", 0
+strpool_1443 .byt "Faults found:", 0
+strpool_1444 .byt "Falhas encontradas:", 0
+strpool_1445 .byt "Fallos encontrados:", 0
+strpool_1446 .byt "Fehler gefunden:", 0
+strpool_1447 .byt "D", 134, "fauts trouv", 134, "s :", 0
+strpool_1448 .byt "Guasti rilevati:", 0
+strpool_1449 .byt "/sd2snes/fpga_test missing or bad.", 0
+strpool_1450 .byt "/sd2snes/fpga_test ausente/inv", 130, "lido.", 0
+strpool_1451 .byt "/sd2snes/fpga_test ausente/no v", 130, "lido.", 0
+strpool_1452 .byt "/sd2snes/fpga_test fehlt/defekt.", 0
+strpool_1453 .byt "/sd2snes/fpga_test absent/invalide.", 0
+strpool_1454 .byt "/sd2snes/fpga_test assente/non valido.", 0
+strpool_1455 .byt "/sd2snes/memtest.bin missing or bad.", 0
+strpool_1456 .byt "/sd2snes/memtest.bin ausente/inv", 130, "lido.", 0
+strpool_1457 .byt "/sd2snes/memtest.bin ausente/no v", 130, "lido.", 0
+strpool_1458 .byt "/sd2snes/memtest.bin fehlt/defekt.", 0
+strpool_1459 .byt "/sd2snes/memtest.bin absent/invalide.", 0
+strpool_1460 .byt "/sd2snes/memtest.bin assente/non valido.", 0
+strpool_1461 .byt "(more faults not shown)", 0
+strpool_1462 .byt "(mais falhas n", 133, "o mostradas)", 0
+strpool_1463 .byt "(m", 130, "s fallos no mostrados)", 0
+strpool_1464 .byt "(weitere Fehler nicht gezeigt)", 0
+strpool_1465 .byt "(autres d", 134, "fauts non affich", 134, "s)", 0
+strpool_1466 .byt "(altri guasti non mostrati)", 0
+strpool_1467 .byt "All cells verified.", 0
+strpool_1468 .byt "Todas as c", 134, "lulas verificadas.", 0
+strpool_1469 .byt "Todas las celdas verificadas.", 0
+strpool_1470 .byt "Alle Zellen gepr", 156, "ft.", 0
+strpool_1471 .byt "Toutes les cellules v", 134, "rifi", 134, "es.", 0
+strpool_1472 .byt "Tutte le celle verificate.", 0
+strpool_1473 .byt "First bad cell at 0x", 0
+strpool_1474 .byt "Primeira c", 134, "lula ruim em 0x", 0
+strpool_1475 .byt "Primera celda mala en 0x", 0
+strpool_1476 .byt "Erste defekte Zelle bei 0x", 0
+strpool_1477 .byt "Premi", 224, "re cellule mauvaise en 0x", 0
+strpool_1478 .byt "Prima cella difettosa a 0x", 0
+strpool_1479 .byt "Cell scan skipped: fix wiring first.", 0
+strpool_1480 .byt "Varredura pulada: corrija as linhas.", 0
+strpool_1481 .byt "Escaneo omitido: corrige las l", 136, "neas.", 0
+strpool_1482 .byt "Zellentest entf", 236, "llt: erst Leitungen.", 0
+strpool_1483 .byt "Scan ignor", 134, " : corrigez les lignes.", 0
+strpool_1484 .byt "Scansione saltata: correggi linee.", 0
+strpool_1485 .byt "check data line D", 0
+strpool_1486 .byt "ver linha de dados D", 0
+strpool_1487 .byt "ver l", 136, "nea de datos D", 0
+strpool_1488 .byt "pr", 156, "fe Datenleitung D", 0
+strpool_1489 .byt "ligne de donn", 134, "es D ", 131, " v", 134, "rifier", 0
+strpool_1490 .byt "controlla linea dati D", 0
+strpool_1491 .byt "check address line A", 0
+strpool_1492 .byt "ver linha de endere", 141, "o A", 0
+strpool_1493 .byt "ver l", 136, "nea de direcciones A", 0
+strpool_1494 .byt "pr", 156, "fe Adressleitung A", 0
+strpool_1495 .byt "ligne d'adresse A ", 131, " v", 134, "rifier", 0
+strpool_1496 .byt "controlla linea indirizzi A", 0
+strpool_1497 .byt "possible short A", 0
+strpool_1498 .byt "poss", 136, "vel curto A", 0
+strpool_1499 .byt "posible corto A", 0
+strpool_1500 .byt "evtl. Kurzschluss A", 0
+strpool_1501 .byt "court-circuit possible A", 0
+strpool_1502 .byt "possibile corto A", 0
+strpool_1503 .byt "check LB# / UB#", 0
+strpool_1504 .byt "ver LB# / UB#", 0
+strpool_1505 .byt "pr", 156, "fe LB# / UB#", 0
+strpool_1506 .byt "LB# / UB# ", 131, " v", 134, "rifier", 0
+strpool_1507 .byt "controlla LB# / UB#", 0
+strpool_1508 .byt "check CE# / OE# / WE#", 0
+strpool_1509 .byt "ver CE# / OE# / WE#", 0
+strpool_1510 .byt "pr", 156, "fe CE# / OE# / WE#", 0
+strpool_1511 .byt "CE# / OE# / WE# ", 131, " v", 134, "rifier", 0
+strpool_1512 .byt "controlla CE# / OE# / WE#", 0
+strpool_1513 .byt "check FPGA CE# / OE# / WE#", 0
+strpool_1514 .byt "ver CE# / OE# / WE# do FPGA", 0
+strpool_1515 .byt "ver CE# / OE# / WE# de la FPGA", 0
+strpool_1516 .byt "pr", 156, "fe FPGA CE# / OE# / WE#", 0
+strpool_1517 .byt "CE#/OE#/WE# du FPGA ", 131, " v", 134, "rifier", 0
+strpool_1518 .byt "controlla CE#/OE#/WE# FPGA", 0
+strpool_1519 .byt "PCM Player", 0
+strpool_1520 .byt "Tocador de PCM", 0
+strpool_1521 .byt "Reproductor PCM", 0
+strpool_1522 .byt "PCM-Player", 0
+strpool_1523 .byt "Lecteur PCM", 0
+strpool_1524 .byt "Lettore PCM", 0
+strpool_1525 .byt "A: Play/Pause   B: Close", 0
+strpool_1526 .byt "A: Tocar/Pausar   B: Fechar", 0
+strpool_1527 .byt "A: Reproducir/Pausar   B: Cerrar", 0
+strpool_1528 .byt "A: Play/Pause   B: Schlie", 238, "en", 0
+strpool_1529 .byt "A: Lecture/Pause   B: Fermer", 0
+strpool_1530 .byt "A: Play/Pausa   B: Chiudi", 0
+strpool_1531 .byt "<>: -5s/+5s   L/R: Prev/Next track", 0
+strpool_1532 .byt "<>: -5s/+5s   L/R: Faixa ant./pr", 137, "x.", 0
+strpool_1533 .byt "<>: -5s/+5s   L/R: Pista ant./sig.", 0
+strpool_1534 .byt "<>: -5s/+5s   L/R: Titel zur", 156, "ck/vor", 0
+strpool_1535 .byt "<>: -5s/+5s   L/R: Piste pr", 134, "c./suiv.", 0
+strpool_1536 .byt "<>: -5s/+5s   L/R: Traccia prec./succ.", 0
+strpool_1537 .byt "End", 0
+strpool_1538 .byt "Fim", 0
+strpool_1539 .byt "Fin", 0
+strpool_1540 .byt "Ende", 0
+strpool_1541 .byt "Fine", 0
+strpool_1542 .byt "A: Next track   B: Close", 0
+strpool_1543 .byt "A: Pr", 137, "xima faixa   B: Fechar", 0
+strpool_1544 .byt "A: Pista siguiente   B: Cerrar", 0
+strpool_1545 .byt "A: N", 236, "chster Titel   B: Schlie", 238, "en", 0
+strpool_1546 .byt "A: Piste suivante   B: Fermer", 0
+strpool_1547 .byt "A: Traccia succ.   B: Chiudi", 0
+strpool_1548 .byt "L/R: Prev/Next track", 0
+strpool_1549 .byt "L/R: Faixa ant./pr", 137, "x.", 0
+strpool_1550 .byt "L/R: Pista ant./sig.", 0
+strpool_1551 .byt "L/R: Titel zur", 156, "ck/vor", 0
+strpool_1552 .byt "L/R: Piste pr", 134, "c./suiv.", 0
+strpool_1553 .byt "L/R: Traccia prec./succ.", 0
+strpool_1554 .byt "Y: Prev track   Z: Next track", 0
+strpool_1555 .byt "Y: Faixa anterior   Z: Pr", 137, "xima faixa", 0
+strpool_1556 .byt "Y: Pista anterior   Z: Pista siguiente", 0
+strpool_1557 .byt "Y: Vorheriger Titel   Z: N", 236, "chster Titel", 0
+strpool_1558 .byt "Y: Piste pr", 134, "c.   Z: Piste suiv.", 0
+strpool_1559 .byt "Y: Traccia prec.   Z: Traccia succ.", 0
+strpool_1560 .byt "X: Repeat", 0
+strpool_1561 .byt "X: Repetir", 0
+strpool_1562 .byt "X: Wiederholen", 0
+strpool_1563 .byt "X: R", 134, "p", 134, "ter", 0
+strpool_1564 .byt "X: Ripeti", 0
+strpool_1565 .byt "B: Close", 0
+strpool_1566 .byt "B: Fechar", 0
+strpool_1567 .byt "B: Cerrar", 0
+strpool_1568 .byt "B: Schlie", 238, "en", 0
+strpool_1569 .byt "B: Fermer", 0
+strpool_1570 .byt "B: Chiudi", 0
+strpool_1571 .byt "Paused", 0
+strpool_1572 .byt "Pausado", 0
+strpool_1573 .byt "En pausa", 0
+strpool_1574 .byt "Pausiert", 0
+strpool_1575 .byt "En pause", 0
+strpool_1576 .byt "In pausa", 0
+strpool_1577 .byt "Cannot read this file.", 0
+strpool_1578 .byt "N", 133, "o foi poss", 136, "vel ler o arquivo.", 0
+strpool_1579 .byt "No se pudo leer el archivo.", 0
+strpool_1580 .byt "Datei kann nicht gelesen werden.", 0
+strpool_1581 .byt "Impossible de lire ce fichier.", 0
+strpool_1582 .byt "Impossibile leggere il file.", 0
+strpool_1583 .byt "Not an MSU-1 PCM file.", 0
+strpool_1584 .byt "N", 133, "o ", 134, " um arquivo PCM MSU-1.", 0
+strpool_1585 .byt "No es un archivo PCM de MSU-1.", 0
+strpool_1586 .byt "Keine MSU-1-PCM-Datei.", 0
+strpool_1587 .byt "Ce n'est pas un fichier PCM MSU-1.", 0
+strpool_1588 .byt "Non ", 224, " un file PCM MSU-1.", 0
+strpool_1589 .byt "*** Atualize o firmware ***", 0
+strpool_1590 .byt "*** Actualiza el firmware ***", 0
+strpool_1591 .byt "*** Bitte Firmware aktualisieren ***", 0
+strpool_1592 .byt "Copy pcmplay.bin to /sd2snes", 0
+strpool_1593 .byt "Copie pcmplay.bin para /sd2snes", 0
+strpool_1594 .byt "Copia pcmplay.bin a /sd2snes", 0
+strpool_1595 .byt "pcmplay.bin nach /sd2snes kopieren", 0
+strpool_1596 .byt "Copiez pcmplay.bin dans /sd2snes", 0
+strpool_1597 .byt "Copia pcmplay.bin in /sd2snes", 0
+strpool_1598 .byt "NSF Player", 0
+strpool_1599 .byt "Tocador de NSF", 0
+strpool_1600 .byt "Reproductor NSF", 0
+strpool_1601 .byt "NSF-Player", 0
+strpool_1602 .byt "Lecteur NSF", 0
+strpool_1603 .byt "Lettore NSF", 0
+strpool_1604 .byt "<>: Prev/Next song   L/R: Other file", 0
+strpool_1605 .byt "<>: M", 140, "sica -/+   L/R: Outro arquivo", 0
+strpool_1606 .byt "<>: Canci", 137, "n -/+   L/R: Otro archivo", 0
+strpool_1607 .byt "<>: Titel -/+   L/R: Andere Datei", 0
+strpool_1608 .byt "<>: Morceau -/+   L/R: Autre fichier", 0
+strpool_1609 .byt "<>: Brano -/+   L/R: Altro file", 0
+strpool_1610 .byt "Song", 0
+strpool_1611 .byt "M", 140, "sica", 0
+strpool_1612 .byt "Canci", 137, "n", 0
+strpool_1613 .byt "Titel", 0
+strpool_1614 .byt "Morceau", 0
+strpool_1615 .byt "Brano", 0
+strpool_1616 .byt "Not an NSF file this player can run.", 0
+strpool_1617 .byt "N", 133, "o ", 134, " um NSF que d", 135, " para tocar.", 0
+strpool_1618 .byt "No es un NSF que se pueda tocar.", 0
+strpool_1619 .byt "Keine abspielbare NSF-Datei.", 0
+strpool_1620 .byt "Ce n'est pas un NSF lisible.", 0
+strpool_1621 .byt "Non ", 224, " un NSF riproducibile.", 0
+strpool_1622 .byt "Copy nsfplay.bin to /sd2snes", 0
+strpool_1623 .byt "Copie nsfplay.bin para /sd2snes", 0
+strpool_1624 .byt "Copia nsfplay.bin a /sd2snes", 0
+strpool_1625 .byt "nsfplay.bin nach /sd2snes kopieren", 0
+strpool_1626 .byt "Copiez nsfplay.bin dans /sd2snes", 0
+strpool_1627 .byt "Copia nsfplay.bin in /sd2snes", 0
+strpool_1628 .byt "This tune stopped (CPU crash).", 0
+strpool_1629 .byt "A m", 140, "sica travou (a CPU parou).", 0
+strpool_1630 .byt "La canci", 137, "n se colg", 137, " (CPU).", 0
+strpool_1631 .byt "Musik abgest", 156, "rzt (CPU).", 0
+strpool_1632 .byt "La musique a plant", 134, " (CPU).", 0
+strpool_1633 .byt "Il brano si ", 224, " bloccato (CPU).", 0
+strpool_1634 .byt "Expansion sound chip not played.", 0
+strpool_1635 .byt "Chip de som extra n", 133, "o ", 134, " tocado.", 0
+strpool_1636 .byt "El chip de sonido extra no suena.", 0
+strpool_1637 .byt "Zusatz-Soundchip wird nicht gespielt.", 0
+strpool_1638 .byt "Puce son additionnelle non jou", 134, "e.", 0
+strpool_1639 .byt "Il chip audio extra non suona.", 0
+strpool_1640 .byt "On: P1", 0
+strpool_1641 .byt "Lig: P1", 0
+strpool_1642 .byt "S", 136, ": P1", 0
+strpool_1643 .byt "Ein: P1", 0
+strpool_1644 .byt "On: J1", 0
+strpool_1645 .byt "S", 230, ": P1", 0
+strpool_1646 .byt "On: P2", 0
+strpool_1647 .byt "Lig: P2", 0
+strpool_1648 .byt "S", 136, ": P2", 0
+strpool_1649 .byt "Ein: P2", 0
+strpool_1650 .byt "On: J2", 0
+strpool_1651 .byt "S", 230, ": P2", 0
+strpool_1652 .byt "On", 0
+strpool_1653 .byt "Lig", 0
+strpool_1654 .byt "Ein", 0
+strpool_1655 .byt "Off", 0
+strpool_1656 .byt "Des", 0
+strpool_1657 .byt "Aus", 0
+strpool_1658 .byt "Theme", 0
+strpool_1659 .byt "Tema", 0
+strpool_1660 .byt "Thema", 0
+strpool_1661 .byt "Th", 224, "me", 0
+strpool_1662 .byt "Large", 0
+strpool_1663 .byt "Grande", 0
+strpool_1664 .byt "Gross", 0
+strpool_1665 .byt "Grand", 0
+strpool_1666 .byt "Small", 0
+strpool_1667 .byt "Pequeno", 0
+strpool_1668 .byt "Peque", 154, "o", 0
+strpool_1669 .byt "Klein", 0
+strpool_1670 .byt "Petit", 0
+strpool_1671 .byt "Piccola", 0
+strpool_1672 .byt "Context", 0
+strpool_1673 .byt "Contexto", 0
+strpool_1674 .byt "Kontext", 0
+strpool_1675 .byt "Contexte", 0
+strpool_1676 .byt "Contesto", 0
+strpool_1677 .byt "Folder", 0
+strpool_1678 .byt "Pasta", 0
+strpool_1679 .byt "Carpeta", 0
+strpool_1680 .byt "Ordner", 0
+strpool_1681 .byt "Dossier", 0
+strpool_1682 .byt "Cartella", 0
+strpool_1683 .byt "ROM", 0
+strpool_1684 .byt "Duration", 0
+strpool_1685 .byt "Dura", 141, 133, "o", 0
+strpool_1686 .byt "Duraci", 137, "n", 0
+strpool_1687 .byt "Dauer", 0
+strpool_1688 .byt "Dur", 134, "e", 0
+strpool_1689 .byt "Durata", 0
+strpool_1690 .byt "Enabled", 0
+strpool_1691 .byt "Ativado", 0
+strpool_1692 .byt "Activo", 0
+strpool_1693 .byt "Aktiv", 0
+strpool_1694 .byt "Activ", 134, 0
+strpool_1695 .byt "Attivo", 0
+strpool_1696 .byt "Disabled", 0
+strpool_1697 .byt "Desativ.", 0
+strpool_1698 .byt "Inactivo", 0
+strpool_1699 .byt "Inaktiv", 0
+strpool_1700 .byt "D", 134, "sactiv", 134, 0
+strpool_1701 .byt "Inattivo", 0
+strpool_1702 .byt "Normal", 0
+strpool_1703 .byt "Normale", 0
+strpool_1704 .byt "Fast", 0
+strpool_1705 .byt "R", 130, "pido", 0
+strpool_1706 .byt "Schnell", 0
+strpool_1707 .byt "Rapide", 0
+strpool_1708 .byt "Veloce", 0
+strpool_1709 .byt "256 (wide)", 0
+strpool_1710 .byt "256 (esticado)", 0
+strpool_1711 .byt "256 (ancho)", 0
+strpool_1712 .byt "256 (breit)", 0
+strpool_1713 .byt "256 (large)", 0
+strpool_1714 .byt "256 (largo)", 0
+strpool_1715 .byt "Real-time", 0
+strpool_1716 .byt "Tempo real", 0
+strpool_1717 .byt "Tiempo real", 0
+strpool_1718 .byt "Echtzeit", 0
+strpool_1719 .byt "Temps r", 134, "el", 0
+strpool_1720 .byt "Tempo reale", 0
+strpool_1721 .byt "Custom", 0
+strpool_1722 .byt "Custom.", 0
+strpool_1723 .byt "Person.", 0
+strpool_1724 .byt "Eigene", 0
+strpool_1725 .byt "Perso.", 0
+strpool_1726 .byt "Yes", 0
+strpool_1727 .byt "Ja", 0
+strpool_1728 .byt "Oui", 0
+strpool_1729 .byt "Non", 0
+strpool_1730 .byt "See a tour of the new features?", 0
+strpool_1731 .byt "Ver um tour das novidades?", 0
+strpool_1732 .byt 158, "Ver un tour de las novedades?", 0
+strpool_1733 .byt "Eine Tour durch die Neuheiten?", 0
+strpool_1734 .byt "Voir une visite des nouveaut", 134, "s ?", 0
+strpool_1735 .byt "Vedere un tour delle novit", 131, "?", 0
+strpool_1736 .byt "Language:", 0
+strpool_1737 .byt "Idioma:", 0
+strpool_1738 .byt "Sprache:", 0
+strpool_1739 .byt "Langue :", 0
+strpool_1740 .byt "Lingua:", 0
+strpool_1741 .byt "(A) Yes        (B) No", 0
+strpool_1742 .byt "(A) Sim        (B) N", 133, "o", 0
+strpool_1743 .byt "(A) S", 136, "        (B) No", 0
+strpool_1744 .byt "(A) Ja        (B) Nein", 0
+strpool_1745 .byt "(A) Oui        (B) Non", 0
+strpool_1746 .byt "(A) S", 230, "        (B) No", 0
+strpool_1747 .byt "Auto", 0
+strpool_1748 .byt "Add", 0
+strpool_1749 .byt "Adicionar", 0
+strpool_1750 .byt "A", 154, "adir", 0
+strpool_1751 .byt "Hinzuf.", 0
+strpool_1752 .byt "Ajouter", 0
+strpool_1753 .byt "Aggiungi", 0
+strpool_1754 .byt "Save", 0
+strpool_1755 .byt "Salvar", 0
+strpool_1756 .byt "Guardar", 0
+strpool_1757 .byt "Speichern", 0
+strpool_1758 .byt "Sauver", 0
+strpool_1759 .byt "Salva", 0
+strpool_1760 .byt "1 min", 0
+strpool_1761 .byt "2 mins", 0
+strpool_1762 .byt "2 min", 0
+strpool_1763 .byt "3 mins", 0
+strpool_1764 .byt "3 min", 0
+strpool_1765 .byt "4 mins", 0
+strpool_1766 .byt "4 min", 0
+strpool_1767 .byt "5 mins", 0
+strpool_1768 .byt "5 min", 0
+strpool_1769 .byt "10 mins", 0
+strpool_1770 .byt "10 min", 0
+strpool_1771 .byt "15 mins", 0
+strpool_1772 .byt "15 min", 0
+strpool_1773 .byt "20 mins", 0
+strpool_1774 .byt "20 min", 0
+strpool_1775 .byt "30 mins", 0
+strpool_1776 .byt "30 min", 0
+strpool_1777 .byt "45 mins", 0
+strpool_1778 .byt "45 min", 0
+strpool_1779 .byt "1 hour", 0
+strpool_1780 .byt "1 hora", 0
+strpool_1781 .byt "1 Stunde", 0
+strpool_1782 .byt "1 heure", 0
+strpool_1783 .byt "1 ora", 0
+strpool_1784 .byt "15 (max)", 0
+strpool_1785 .byt "15 (m", 130, "x)", 0
+strpool_1786 .byt "Prefer SGB", 0
+strpool_1787 .byt "Preferir SGB", 0
+strpool_1788 .byt "SGB bevorzugen", 0
+strpool_1789 .byt "Pr", 134, "f", 134, "rer SGB", 0
+strpool_1790 .byt "Preferisci SGB", 0
+strpool_1791 .byt "Prefer GBC", 0
+strpool_1792 .byt "Preferir GBC", 0
+strpool_1793 .byt "GBC bevorzugen", 0
+strpool_1794 .byt "Pr", 134, "f", 134, "rer GBC", 0
+strpool_1795 .byt "Preferisci GBC", 0
+strpool_1796 .byt "Genlock", 0
+strpool_1797 .byt "Exact", 0
+strpool_1798 .byt "Exato", 0
+strpool_1799 .byt "Exacto", 0
+strpool_1800 .byt "Exakt", 0
+strpool_1801 .byt "Esatto", 0
+strpool_1802 .byt "SPC Music Player", 0
+strpool_1803 .byt "Tocador de SPC", 0
+strpool_1804 .byt "Reproductor de SPC", 0
+strpool_1805 .byt "SPC-Player", 0
+strpool_1806 .byt "Lecteur audio SPC", 0
+strpool_1807 .byt "Lettore SPC", 0
+strpool_1808 .byt "Loading SPC data to SPC700", 127, 128, 0
+strpool_1809 .byt "Carregando SPC no SPC700", 127, 128, "  ", 0
+strpool_1810 .byt "Cargando SPC en SPC700", 127, 128, "    ", 0
+strpool_1811 .byt "Lade SPC in SPC700", 127, 128, "        ", 0
+strpool_1812 .byt "Chargement des donn", 134, "es SPC vers le SPC700", 127, 128, 0
+strpool_1813 .byt "Carico i dati SPC nello SPC700", 127, 128, 0
+strpool_1814 .byt "Loading", 127, 128, "                        ",0
+strpool_1815 .byt "Carregando", 127, 128, "                     ", 0
+strpool_1816 .byt "Cargando", 127, 128, "                       ", 0
+strpool_1817 .byt "Lade", 127, 128, "                            ", 0
+strpool_1818 .byt "Chargement", 127, 128, "                     ", 0
+strpool_1819 .byt "Caricamento", 127, 128, "                    ", 0
+strpool_1820 .byt "Cheats for ", 0
+strpool_1821 .byt "Cheats para ", 0
+strpool_1822 .byt "Cheats fuer ", 0
+strpool_1823 .byt "Cheats pour ", 0
+strpool_1824 .byt "Cheats per ", 0
+strpool_1825 .byt "(no name)", 0
+strpool_1826 .byt "(sem nome)", 0
+strpool_1827 .byt "(sin nombre)", 0
+strpool_1828 .byt "(kein Name)", 0
+strpool_1829 .byt "(sans nom)", 0
+strpool_1830 .byt "(senza nome)", 0
+strpool_1831 .byt "ON", 0
+strpool_1832 .byt "LIG", 0
+strpool_1833 .byt "SI", 0
+strpool_1834 .byt "AN", 0
+strpool_1835 .byt "S", 233, 0
+strpool_1836 .byt "OFF", 0
+strpool_1837 .byt "DES", 0
+strpool_1838 .byt "NO", 0
+strpool_1839 .byt "AUS", 0
+strpool_1840 .byt "Patches", 0
+strpool_1841 .byt "Parches", 0
+strpool_1842 .byt "Patch", 0
+strpool_1843 .byt "[No patch]", 0
+strpool_1844 .byt "[Sem patch]", 0
+strpool_1845 .byt "[Sin patch]", 0
+strpool_1846 .byt "[Kein Patch]", 0
+strpool_1847 .byt "[Pas de patch]", 0
+strpool_1848 .byt "[Nessuna patch]", 0
+strpool_1849 .byt "Sufami Turbo - Slot B", 0
+strpool_1850 .byt "Sufami Turbo - Ranura B", 0
+strpool_1851 .byt "Sufami Turbo - Port B", 0
+strpool_1852 .byt "[No cart in Slot B]", 0
+strpool_1853 .byt "[Sem cartucho no Slot B]", 0
+strpool_1854 .byt "[Sin cartucho en Ranura B]", 0
+strpool_1855 .byt "[Kein Modul in Slot B]", 0
+strpool_1856 .byt "[Aucune cartouche en port B]", 0
+strpool_1857 .byt "[Nessuna cartuccia nello Slot B]", 0
+strpool_1858 .byt "A:Play  B:Back  <>:Page  LR:Ends", 0
+strpool_1859 .byt "A:Jogar  B:Voltar  <>:Pag  LR:Ini/Fim", 0
+strpool_1860 .byt "A:Jugar  B:Volver  <>:Pag  LR:Ini/Fin", 0
+strpool_1861 .byt "A:Start  B:Zurueck  <>:Seite  LR:Enden", 0
+strpool_1862 .byt "A:Jouer  B:Retour  <>:Page  LR:Debut/Fin", 0
+strpool_1863 .byt "A:Gioca  B:Indietro  <>:Pag  LR:Inizio/Fine", 0
+strpool_1864 .byt "auto  ", 0
+strpool_1865 .byt "autom.", 0
+strpool_1866 .byt "Auto  ", 0
+strpool_1867 .byt "header", 0
+strpool_1868 .byt "cabe", 141, ".", 0
+strpool_1869 .byt "cabec.", 0
+strpool_1870 .byt "Header", 0
+strpool_1871 .byt "en-tet", 0
+strpool_1872 .byt "intest", 0
+strpool_1873 .byt "raw   ", 0
+strpool_1874 .byt "cru   ", 0
+strpool_1875 .byt "crudo ", 0
+strpool_1876 .byt "Roh   ", 0
+strpool_1877 .byt "brut  ", 0
+strpool_1878 .byt "grezzo", 0
+strpool_1879 .byt "A:Play  Y:More  B:Back  <>:Page  LR:Ends", 0
+strpool_1880 .byt "A:Jogar  Y:Mais  B:Voltar  <>:Pag  LR:Ini/Fim", 0
+strpool_1881 .byt "A:Jugar  Y:Mas  B:Volver  <>:Pag  LR:Ini/Fin", 0
+strpool_1882 .byt "A:Start  Y:Mehr  B:Zurueck  <>:Seite  LR:Enden", 0
+strpool_1883 .byt "A:Jouer  Y:Plus  B:Retour  <>:Page  LR:D", 134, "but/Fin", 0
+strpool_1884 .byt "A:Gioca  Y:Altro  B:Indietro  <>:Pag  LR:Ini/Fine", 0
+strpool_1885 .byt "Creating patched ROM...", 0
+strpool_1886 .byt "Criando ROM com patch...", 0
+strpool_1887 .byt "Creando ROM con parche...", 0
+strpool_1888 .byt "Erstelle gepatchte ROM...", 0
+strpool_1889 .byt "Cr", 134, "ation de la ROM...", 0
+strpool_1890 .byt "Creo la ROM patchata...", 0
+strpool_1891 .byt "Cannot write patched ROM", 0
+strpool_1892 .byt "Falha ao gravar a ROM", 0
+strpool_1893 .byt "No se pudo crear la ROM", 0
+strpool_1894 .byt "Schreiben fehlgeschlagen", 0
+strpool_1895 .byt 146, "chec ", 134, "criture ROM", 0
+strpool_1896 .byt "Impossibile creare ROM", 0
+strpool_1897 .byt "Patched ROM created", 0
+strpool_1898 .byt "ROM com patch criada", 0
+strpool_1899 .byt "ROM con parche creada", 0
+strpool_1900 .byt "Gepatchte ROM erstellt", 0
+strpool_1901 .byt "ROM patch", 134, "e cr", 134, 134, "e", 0
+strpool_1902 .byt "ROM patchata creata", 0
+strpool_1903 .byt "ROM ok, assets incomplete", 0
+strpool_1904 .byt "ROM ok, assets incompletos", 0
+strpool_1905 .byt "ROM ok, Assets unvollstaendig", 0
+strpool_1906 .byt "ROM ok, assets incomplets", 0
+strpool_1907 .byt "ROM ok, dati incompleti", 0
+strpool_1908 .byt "Patched ROM already exists", 0
+strpool_1909 .byt "ROM com patch j", 130, " existe", 0
+strpool_1910 .byt "ROM con parche ya existe", 0
+strpool_1911 .byt "Gepatchte ROM existiert", 0
+strpool_1912 .byt "La ROM patch", 134, "e existe d", 134, "j", 131, 0
+strpool_1913 .byt "ROM patchata gi", 131, " esistente", 0
+strpool_1914 .byt "Header mode", 0
+strpool_1915 .byt "Modo de cabe", 141, "alho", 0
+strpool_1916 .byt "Modo de cabecera", 0
+strpool_1917 .byt "Header-Modus", 0
+strpool_1918 .byt "Mode d'en-t", 135, "te", 0
+strpool_1919 .byt "Modo header", 0
+strpool_1920 .byt "How the IPS offsets are read: Auto, Header (512-byte shift) or Raw.", 0
+strpool_1921 .byt "Como os offsets do IPS sao lidos: Auto, Cabe", 141, "alho (desloca 512 B) ou Cru.", 0
+strpool_1922 .byt "C", 137, "mo se leen los offsets del IPS: Auto, Cabecera (desplaza 512 B) o Crudo.", 0
+strpool_1923 .byt "Wie die IPS-Offsets gelesen werden: Auto, Header (512 B Versatz) oder Roh.", 0
+strpool_1924 .byt "Lecture des offsets IPS : Auto, En-t", 135, "te (d", 134, "cale de 512 o) ou Brut.", 0
+strpool_1925 .byt "Come sono letti gli offset IPS: Auto, Header (sposta 512 B) o Grezzo.", 0
+strpool_1926 .byt "Create patched ROM", 0
+strpool_1927 .byt "Criar ROM com patch", 0
+strpool_1928 .byt "Crear ROM con parche", 0
+strpool_1929 .byt "Gepatchte ROM erstellen", 0
+strpool_1930 .byt "Cr", 134, "er une ROM patch", 134, "e", 0
+strpool_1931 .byt "Crea ROM patchata", 0
+strpool_1932 .byt "Write the patched ROM next to the original, named after the patch file, with the cover, saves, cheats and guides copied across. Takes minutes.", 0
+strpool_1933 .byt "Grava a ROM com o patch aplicado ao lado da original, copiando capa, saves, cheats e guias. Pode levar v", 130, "rios minutos.", 0
+strpool_1934 .byt "Escribe la ROM con el parche aplicado junto a la original, copiando portada, partidas, cheats y gu", 136, "as. Puede tardar varios minutos.", 0
+strpool_1935 .byt "Schreibt die gepatchte ROM neben das Original und kopiert Cover, Spielstaende, Cheats und Anleitungen mit. Kann mehrere Minuten dauern.", 0
+strpool_1936 .byt 146, "crit la ROM patch", 134, "e ", 131, " c", 138, "t", 134, " de l'originale, nomm", 134, "e d'apr", 224, "s le fichier patch, en copiant jaquette, sauvegardes, codes et guides. Prend des minutes.", 0
+strpool_1937 .byt "Scrive la ROM patchata accanto all'originale, col nome del file patch, copiando copertina, salvataggi, cheat e guide. Richiede alcuni minuti.", 0
+strpool_1938 .byt "Auto (detect)", 0
+strpool_1939 .byt "Auto (detectar)", 0
+strpool_1940 .byt "Auto (erkennen)", 0
+strpool_1941 .byt "Auto (d", 134, "tecter)", 0
+strpool_1942 .byt "Auto (rileva)", 0
+strpool_1943 .byt "Headered", 0
+strpool_1944 .byt "Com cabe", 141, "alho", 0
+strpool_1945 .byt "Con cabecera", 0
+strpool_1946 .byt "Mit Header", 0
+strpool_1947 .byt "Avec en-t", 135, "te", 0
+strpool_1948 .byt "Con header", 0
+strpool_1949 .byt "Headerless", 0
+strpool_1950 .byt "Sem cabe", 141, "alho", 0
+strpool_1951 .byt "Sin cabecera", 0
+strpool_1952 .byt "Ohne Header", 0
+strpool_1953 .byt "Sans en-t", 135, "te", 0
+strpool_1954 .byt "Senza header", 0
+strpool_1955 .byt "Developer", 0
+strpool_1956 .byt "Produtora", 0
+strpool_1957 .byt "Desarrollador", 0
+strpool_1958 .byt "Entwickler", 0
+strpool_1959 .byt "D", 134, "veloppeur", 0
+strpool_1960 .byt "Sviluppatore", 0
+strpool_1961 .byt "Publisher", 0
+strpool_1962 .byt "Distribuidora", 0
+strpool_1963 .byt 146, "diteur", 0
+strpool_1964 .byt "Editore", 0
+strpool_1965 .byt "Year", 0
+strpool_1966 .byt "Ano", 0
+strpool_1967 .byt "A", 154, "o", 0
+strpool_1968 .byt "Jahr", 0
+strpool_1969 .byt "Ann", 134, "e", 0
+strpool_1970 .byt "Anno", 0
+strpool_1971 .byt "Players", 0
+strpool_1972 .byt "Jogadores", 0
+strpool_1973 .byt "Jugadores", 0
+strpool_1974 .byt "Spieler", 0
+strpool_1975 .byt "Joueurs", 0
+strpool_1976 .byt "Giocatori", 0
+strpool_1977 .byt "Genre", 0
+strpool_1978 .byt "G", 135, "nero", 0
+strpool_1979 .byt "G", 134, "nero", 0
+strpool_1980 .byt "Genere", 0
+strpool_1981 .byt "A: Play  Y: Description  Sel: Cheats  L: Options  R: Saves", 0
+strpool_1982 .byt "A: Jogar  Y: Descri", 141, 133, "o  Sel: Cheats  L: Op", 141, 139, "es  R: Saves", 0
+strpool_1983 .byt "A: Jugar  Y: Descripci", 137, "n  Sel: Cheats  L: Opc.  R: Guard.", 0
+strpool_1984 .byt "A: Start  Y: Beschreibung  Sel: Cheats  L: Opt.  R: Saves", 0
+strpool_1985 .byt "A: Jouer  Y: Description  Sel: Cheats  L: Options  R: Sauv.", 0
+strpool_1986 .byt "A: Gioca  Y: Descrizione  Sel: Cheats  L: Opzioni  R: Salv", 0
+strpool_1987 .byt "A:Play Y:Desc Sel:Cheats L:Options R:Saves ", 241, 242, ":Game", 0
+strpool_1988 .byt "A:Jogar Y:Desc Sel:Cheats L:Op", 141, 139, "es R:Saves ", 241, 242, ":Jogo", 0
+strpool_1989 .byt "A:Jugar Y:Desc Sel:Cheats L:Opc. R:Guard. ", 241, 242, ":Juego", 0
+strpool_1990 .byt "A:Start Y:Besch Sel:Cheats L:Opt. R:Saves ", 241, 242, ":Spiel", 0
+strpool_1991 .byt "A:Jouer Y:Desc Sel:Cheats L:Options R:Sauv. ", 241, 242, ":Jeu", 0
+strpool_1992 .byt "A:Gioca Y:Desc Sel:Cheats L:Opzioni R:Salv ", 241, 242, ":Gioco", 0
+strpool_1993 .byt "B: Back   Up/Down: Scroll", 0
+strpool_1994 .byt "B: Voltar  Cima/Baixo: Rolar", 0
+strpool_1995 .byt "B: Volver  Arriba/Abajo: Desplazar", 0
+strpool_1996 .byt "B: Zur", 156, "ck  Hoch/Runter: Scrollen", 0
+strpool_1997 .byt "B: Retour  Haut/Bas: D", 134, "filer", 0
+strpool_1998 .byt "B: Indietro   Su/Gi", 225, ": Scorri", 0
+strpool_1999 .byt "A:Play Y:Desc X:Guides Sel:Cheats L:Options R:Saves", 0
+strpool_2000 .byt "A:Jogar Y:Desc X:Guias Sel:Cheats L:Op", 141, 139, "es R:Saves", 0
+strpool_2001 .byt "A:Jugar Y:Desc X:Gu", 136, "as Sel:Cheats L:Opc. R:Guard.", 0
+strpool_2002 .byt "A:Start Y:Besch X:Guides Sel:Cheats L:Opt. R:Saves", 0
+strpool_2003 .byt "A:Jouer Y:Desc X:Guides Sel:Cheats L:Options R:Sauv.", 0
+strpool_2004 .byt "A:Gioca Y:Desc X:Guide Sel:Cheats L:Opzioni R:Salv", 0
+strpool_2005 .byt "A:Play Y:Desc X:Guides Sel:Cheats L:Options R:Saves ", 241, 242, ":Game", 0
+strpool_2006 .byt "A:Jogar Y:Desc X:Guias Sel:Cheats L:Op", 141, 139, "es R:Saves ", 241, 242, ":Jogo", 0
+strpool_2007 .byt "A:Jugar Y:Desc X:Gu", 136, "as Sel:Cheats L:Opc. R:Guard. ", 241, 242, ":Juego", 0
+strpool_2008 .byt "A:Start Y:Info X:Guides Sel:Cheats L:Opt. R:Saves ", 241, 242, ":Spiel", 0
+strpool_2009 .byt "A:Jouer Y:Desc X:Guides Sel:Cheats L:Options R:Sauv. ", 241, 242, ":Jeu", 0
+strpool_2010 .byt "A:Gioca Y:Desc X:Guide Sel:Cheats L:Opzioni R:Salv ", 241, 242, ":Gioco", 0
+strpool_2011 .byt "A: Open   B: Back", 0
+strpool_2012 .byt "A: Abrir  B: Voltar", 0
+strpool_2013 .byt "A: Abrir  B: Volver", 0
+strpool_2014 .byt "A: Lesen  B: Zur", 156, "ck", 0
+strpool_2015 .byt "A: Ouvrir  B: Retour", 0
+strpool_2016 .byt "A: Apri   B: Indietro", 0
+strpool_2017 .byt "Manual", 0
+strpool_2018 .byt "Handbuch", 0
+strpool_2019 .byt "Manuel", 0
+strpool_2020 .byt "Manuale", 0
+strpool_2021 .byt "Guide", 0
+strpool_2022 .byt "Guia", 0
+strpool_2023 .byt "Anleitung", 0
+strpool_2024 .byt "Guida", 0
+strpool_2025 .byt "Map", 0
+strpool_2026 .byt "Mapa", 0
+strpool_2027 .byt "Karte", 0
+strpool_2028 .byt "Carte", 0
+strpool_2029 .byt "Mappa", 0
+strpool_2030 .byt "Insert", 0
+strpool_2031 .byt "Encarte", 0
+strpool_2032 .byt "Folleto", 0
+strpool_2033 .byt "Beilage", 0
+strpool_2034 .byt "Encart", 0
+strpool_2035 .byt "Inserto", 0
+strpool_2036 .byt "Other", 0
+strpool_2037 .byt "Outro", 0
+strpool_2038 .byt "Otro", 0
+strpool_2039 .byt "Sonstiges", 0
+strpool_2040 .byt "Autre", 0
+strpool_2041 .byt "Altro", 0
+strpool_2042 .byt "Description                              Enabled", 0
+strpool_2043 .byt "Nome                                     Ativado", 0
+strpool_2044 .byt "Nombre                                    Activo", 0
+strpool_2045 .byt "Name                                     Aktiv", 0
+strpool_2046 .byt "Description                              Activ", 134, 0
+strpool_2047 .byt "Descrizione                              Attivo", 0
+strpool_2048 .byt " A:On/Off  Y:Edit  Sel:Add  B:Exit", 0
+strpool_2049 .byt " A:On/Off Y:Editar Sel:Novo B:Sair", 0
+strpool_2050 .byt " A:On/Off Y:Editar Sel:Nuevo B:Fin", 0
+strpool_2051 .byt " A:Ein/Aus Y:Bearb. Sel:Neu B:Ende", 0
+strpool_2052 .byt " A:On/Off Y:Editer Sel:Ajout B:Fin", 0
+strpool_2053 .byt " A:On/Off Y:Modif Sel:Nuovo B:Esci", 0

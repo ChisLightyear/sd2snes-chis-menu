@@ -1,0 +1,145 @@
+; 从当前页真实 2bpp 行图构造 Plus 原有弹窗背后的两层文字。
+; $F6 为菜单映射可写银行。背景字表仅在菜单内存活，回到文件列表重新生成。
+#include "memmap.i65"
+.link page $c3
+cf_browser_names:
+  php : phb : phd : rep #$30 : .al : .xl
+  pea $0000 : pld : sep #$20 : .as : lda #$7e : pha : plb
+  stz cf_kind : ldx dirptr_addr : stx cf_job_ptr
+  jsl @lf_prepare
+  jsl @cf_release_file_cells
+  rep #$30 : .al : .xl
+  stz lm_count1 : stz lm_count2 : stz lm_band
+  ldx #9*64
+  lda #$2040
+lm_clear:
+  sta @BG1_TILE_BUF,x : sta @BG2_TILE_BUF,x
+  inx : inx : cpx #30*64 : bcc lm_clear
+lm_band_loop:
+  stz lm_col
+  lda lm_band : asl : asl : asl : sta lm_py
+lm_cell:
+  ; 保存逻辑 8x8 的两位面，使用相邻半字拼接奇列起点。
+  stz lm_ink : stz lm_pal : stz lm_line
+lm_scan:
+  lda lm_py : clc : adc lm_line : asl : tax
+  lda @lm_scan_offsets,x : clc : adc lm_col : tay
+  tyx : lda @$f52000,x : sta lm_word
+  lda lm_band : lsr : bcc lm_aligned
+  lda lm_word : asl : asl : asl : asl : and #$f0f0 : sta lm_word
+  tyx : lda @$f52010,x : lsr : lsr : lsr : lsr : and #$0f0f : ora lm_word : sta lm_word
+lm_aligned:
+  lda lm_line : asl : tax : lda lm_word : sta lm_tile,x : ora lm_ink : sta lm_ink
+  lda lm_word : beq lm_nextline
+  ; 取原生图块编号中的调色板位。底栏和日期使用相同的 12px 像素。
+  lda lm_py : clc : adc lm_line : asl : tax : lda @lm_pal_offsets,x
+  sta lm_word : lda lm_col : lsr : lsr : lsr : clc : adc lm_word : tay
+  tyx : lda @$f52000,x : and #$1c00 : sta lm_pal
+lm_nextline:
+  inc lm_line : lda lm_line : cmp #8 : bcc lm_scan
+  lda lm_ink : beq lm_next
+  lda lm_band : and #1 : beq lm_layer2
+  lda #$5800 : sta lm_keys : lda lm_count1 : bra lm_find
+lm_layer2:
+  lda #$6800 : sta lm_keys : lda lm_count2
+lm_find:
+  sta lm_count : asl : asl : asl : asl : clc : adc lm_keys : sta lm_end
+  ldx lm_keys
+lm_search:
+  cpx lm_end : bcs lm_new
+  ldy #0
+lm_match:
+  lda !$0000,x : cmp !lm_tile,y : bne lm_different
+  inx : inx : iny : iny : cpy #16 : bcc lm_match
+  txa : sec : sbc #16 : sec : sbc lm_keys : lsr : lsr : lsr : lsr : bra lm_id
+lm_different:
+  txa : sec : sbc lm_keys : and #$fff0 : clc : adc lm_keys : adc #16 : tax : bra lm_search
+lm_new:
+  lda lm_count : cmp #249 : bcs lm_next
+  ldy #0
+lm_save:
+  lda !lm_tile,y : sta !$0000,x : inx : inx : iny : iny : cpy #16 : bcc lm_save
+  lda lm_count : asl : asl : asl : asl : asl : asl : tax
+  lda lm_band : lsr : bcs lm_one
+  txa : ora #$4000 : tax : inc lm_count2 : bra lm_expand
+lm_one:
+  inc lm_count1
+lm_expand:
+  ldy #0
+lm_planes:
+  lda !lm_tile,y : and #$f0f0 : lsr : lsr : lsr : lsr
+  jsr lm_nibbles : sta @$f68000,x
+  lda !lm_tile,y : and #$0f0f : jsr lm_nibbles : sta @$f68020,x
+  lda #0 : sta @$f68010,x : sta @$f68030,x
+  inx : inx : iny : iny : cpy #16 : bcc lm_planes
+  lda lm_count
+lm_id:
+  cmp #128 : bcs lm_low
+  clc : adc #640 : bra lm_bind
+lm_low:
+  sec : sbc #121
+lm_bind:
+  pha : lda lm_band : lsr : pla : bcc lm_bg2
+  jsl @lf_bind_bg1 : bra lm_word_ready
+lm_bg2:
+  jsl @lf_bind_bg2
+lm_word_ready:
+  bcs lm_next
+  ora lm_pal : ora #$2000 : pha
+  lda lm_col : lsr : lsr : lsr : sta lm_word
+  lda lm_band : clc : adc #9 : asl : asl : asl : asl : asl : asl
+  clc : adc lm_word : tax : lda lm_band : lsr : pla : bcc lm_store2
+  sta @BG1_TILE_BUF,x : bra lm_next
+lm_store2:
+  sta @BG2_TILE_BUF,x
+lm_next:
+  lda lm_col : clc : adc #16 : sta lm_col
+  lda lm_band : lsr : lda lm_col : bcc lm_even_end
+  cmp #496 : bra lm_width_done
+lm_even_end:
+  cmp #512
+lm_width_done:
+  bcc lm_cell
+  inc lm_band : lda lm_band : cmp #21 : bcc lm_band_loop
+  pld : plb : plp : rtl
+
+lm_nibbles:
+  phx : pha : and #15 : tax : lda @lm_double,x : and #255 : sta lm_word
+  pla : xba : and #15 : tax : lda @lm_double,x : and #255 : xba : ora lm_word : plx : rts
+lm_double: .byt 0,3,12,15,48,51,60,63,192,195,204,207,240,243,252,255
+
+cf_browser_clock:
+  ; 原生弹窗的背景留在窗口栈中，退出后文件列表按当前 RTC 重绘底栏。
+  rtl
+
+lm_scan_offsets:
+.word 6,8,10,12,14,16,18,20,518,520,522,524
+.word 526,528,1166,1168,1170,1172,1174,1176,1178,1180,1678,1680
+.word 1682,1684,1686,1688,2326,2328,2330,2332,2334,2336,2338,2340
+.word 2838,2840,2842,2844,2846,2848,3486,3488,3490,3492,3494,3496
+.word 3498,3500,3998,4000,4002,4004,4006,4008,4646,4648,4650,4652
+.word 4654,4656,4658,4660,5158,5160,5162,5164,5166,5168,5806,5808
+.word 5810,5812,5814,5816,5818,5820,6318,6320,6322,6324,6326,6328
+.word 6966,6968,6970,6972,6974,6976,6978,6980,7478,7480,7482,7484
+.word 7486,7488,8126,8128,8130,8132,8134,8136,8138,8140,8638,8640
+.word 8642,8644,8646,8648,9286,9288,9290,9292,9294,9296,9298,9300
+.word 9798,9800,9802,9804,9806,9808,10446,10448,10450,10452,10454,10456
+.word 10458,10460,10958,10960,10962,10964,10966,10968,11606,11608,11610,11612
+.word 11614,11616,11618,11620,12118,12120,12122,12124,12126,12128,12766,12768
+.word 12770,12772,12774,12776,12778,12780,13278,13280,13282,13284,13286,13288
+
+lm_pal_offsets:
+.word 1034,1034,1034,1034,1034,1034,1034,1034,1098,1098,1098,1098
+.word 1098,1098,2194,2194,2194,2194,2194,2194,2194,2194,2258,2258
+.word 2258,2258,2258,2258,3354,3354,3354,3354,3354,3354,3354,3354
+.word 3418,3418,3418,3418,3418,3418,4514,4514,4514,4514,4514,4514
+.word 4514,4514,4578,4578,4578,4578,4578,4578,5674,5674,5674,5674
+.word 5674,5674,5674,5674,5738,5738,5738,5738,5738,5738,6834,6834
+.word 6834,6834,6834,6834,6834,6834,6898,6898,6898,6898,6898,6898
+.word 7994,7994,7994,7994,7994,7994,7994,7994,8058,8058,8058,8058
+.word 8058,8058,9154,9154,9154,9154,9154,9154,9154,9154,9218,9218
+.word 9218,9218,9218,9218,10314,10314,10314,10314,10314,10314,10314,10314
+.word 10378,10378,10378,10378,10378,10378,11474,11474,11474,11474,11474,11474
+.word 11474,11474,11538,11538,11538,11538,11538,11538,12634,12634,12634,12634
+.word 12634,12634,12634,12634,12698,12698,12698,12698,12698,12698,13794,13794
+.word 13794,13794,13794,13794,13794,13794,13858,13858,13858,13858,13858,13858

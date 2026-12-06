@@ -1,0 +1,282 @@
+; Plus 文件列表专用的 BG3 行缓存。保留页眉、渐变、原选择条及 OBJ。
+#include "memmap.i65"
+.link page $c3
+
+cf_fast_request:
+  php : phb
+  sep #$20 : .as : rep #$10 : .xl
+  lda #0 : pha : plb
+  lda cf_busy : beq cf_req_distance
+  lda cf_kind : cmp #7 : bcs cf_req_wait : cmp #5 : bcc cf_req_wait
+  cmp #5 : bne lf_can_promote
+  lda lf_pref_next : cmp #12 : bcc cf_cancel_prefetch
+lf_can_promote:
+  lda cf_kind : ldx dirptr_addr : cpx cf_job_ptr : bne cf_cancel_prefetch
+  sec : sbc #5 : sta cf_kind : stx cf_last_ptr
+  jmp cf_req_out
+cf_cancel_prefetch:
+  ; 后台只写不可见的页或隐藏行。新手柄请求优先。
+  stz cf_busy
+cf_req_distance:
+  lda cf_distance : beq cf_req_ready
+cf_req_wait:
+  lda #1 : sta filesel_dirty : jmp cf_req_out
+cf_req_ready:
+  ; 类型 0 整页、1 下移、2 上移、3 底栏、4 当前名称横滚。
+  stz cf_kind
+  lda cf_active : beq cf_req_full
+  rep #$20 : .al
+  lda dirptr_addr : sec : sbc cf_last_ptr
+  cmp #4 : beq cf_req_down
+  cmp #$fffc : beq cf_req_up
+  sep #$20 : .as
+  lda cf_saved_valid : beq cf_req_delta
+  ldx dirptr_addr : cpx cf_saved_ptr : bne cf_req_delta
+  lda cf_saved_bank : sta cf_next_bank
+  lda cf_saved_origin : sta cf_goal
+  stz cf_kind : bra cf_reuse
+cf_req_delta:
+  rep #$20 : .al : lda dirptr_addr : sec : sbc cf_display_ptr
+  cmp #8 : beq lf_edge_hit : cmp #$fff8 : beq lf_edge_hit
+  sep #$20 : .as : bra cf_req_full
+lf_edge_hit:
+  sep #$20 : .as : lda #7 : sta cf_kind
+  lda cf_bank : sta cf_next_bank : bra cf_req_send
+cf_req_down:
+  sep #$20 : .as : lda #1 : bra cf_req_kind
+cf_req_up:
+  sep #$20 : .as : lda #2
+cf_req_kind:
+  sta cf_kind
+  lda cf_bank : sta cf_next_bank
+  lda cf_spare_valid : beq cf_req_current
+  ldx dirptr_addr : cpx cf_spare_ptr : bne cf_req_current
+  lda cf_spare_origin : sta cf_goal
+cf_reuse:
+  ldx dirptr_addr : stx cf_job_ptr : stx cf_last_ptr
+  lda cf_kind : bne cf_reuse_row
+  lda #$ff : sta cf_last_second
+cf_reuse_row:
+  lda #2 : sta cf_busy : jmp cf_req_out
+cf_req_current:
+  bra cf_req_send
+cf_req_full:
+  lda cf_bank : eor #1
+cf_req_bank:
+  sta cf_next_bank
+cf_req_send:
+  ldx dirptr_addr : stx cf_job_ptr : stx cf_last_ptr
+cf_req_at:
+  lda cf_active : bne lf_ready_cache : jsl @lf_reset
+lf_ready_cache:
+  jsl @lf_prepare
+  lda @$f52000 : sta cf_goal
+  ldx #0 : stx cf_packet
+  lda #1 : sta cf_busy
+cf_req_out:
+  plb : plp : rtl
+
+cf_prefetch:
+  php : phb : sep #$20 : .as : rep #$10 : .xl
+  lda #0 : pha : plb
+  lda cf_active : beq cf_req_out
+  lda cf_busy : ora cf_distance : bne cf_req_out
+  ldx dirptr_addr : cpx cf_display_ptr : bne cf_req_out
+  rep #$20 : .al
+  lda dirend_addr : cmp #44 : bcc cf_pre_out
+  sec : sbc #44 : sta cf_temp
+  lda dirptr_addr : clc : adc #44 : bcs cf_pre_last
+  cmp cf_temp : bcc cf_pre_first
+cf_pre_last:
+  lda cf_temp
+cf_pre_first:
+  sta cf_temp
+  lda dirptr_addr : sec : sbc #44 : bcs lf_prev_ok : lda #0
+lf_prev_ok:
+  sta lf_prev_target
+  sep #$20 : .as : lda cf_saved_valid : beq lf_choose_page
+  ldx cf_saved_ptr : cpx cf_temp : beq cf_pre_row : cpx lf_prev_target : beq cf_pre_row
+lf_choose_page:
+  rep #$20 : .al : lda cf_temp : cmp dirptr_addr : bne lf_use_page
+  lda lf_prev_target : cmp dirptr_addr : beq cf_pre_row16
+lf_use_page:
+  sta cf_job_ptr
+  sep #$20 : .as : stz cf_saved_valid : rep #$20 : .al
+  sep #$20 : .as
+  lda #5 : sta cf_kind : lda cf_bank : eor #1 : sta cf_next_bank
+  jmp cf_req_at
+cf_pre_row16:
+  sep #$20 : .as
+cf_pre_row:
+  lda cf_spare_valid : bne cf_req_out
+  rep #$20 : .al
+  lda dirptr_addr : clc : adc #44 : cmp dirend_addr : bcs cf_pre_out
+  lda dirptr_addr : clc : adc #4 : sta cf_job_ptr
+  sep #$20 : .as
+  lda #6 : sta cf_kind : lda cf_bank : sta cf_next_bank
+  jmp cf_req_at
+cf_pre_out:
+  plb : plp : rtl
+
+cf_fast_clock:
+  php : phb : sep #$20 : .as : rep #$10 : .xl
+  lda #0 : pha : plb
+  lda cf_active : beq cf_req_out
+  lda cf_busy : ora cf_distance : bne cf_clock_retry
+  lda cf_bank : sta cf_next_bank
+  lda #3 : sta cf_kind
+  bra cf_req_send
+cf_clock_retry:
+  lda #$ff : sta cf_last_second : bra cf_req_out
+
+cf_fast_marquee:
+  php : phb : sep #$20 : .as : rep #$10 : .xl
+  lda #0 : pha : plb
+  lda cf_active : beq cf_req_out
+  lda cf_busy : ora cf_distance : bne cf_req_out
+  lda cf_bank : sta cf_next_bank
+  lda #4 : sta cf_kind : bra cf_req_send
+
+; 只从原版的准点 NMI 入口调用，DB=0。返回 carry 表示本帧由 BG3 接管列表。
+cf_fast_nmi:
+  sep #$20 : .as : rep #$10 : .xl
+  lda cf_busy : bne cf_pump
+  lda cf_active : beq cf_nmi_idle
+  jmp cf_motion
+cf_nmi_idle:
+  clc : rtl
+cf_pump:
+  cmp #2 : beq cf_cached_done
+  rep #$20 : .al
+  lda #3200 : sta cf_budget
+  ldx cf_packet
+cf_next:
+  lda @$f51000,x : beq cf_published
+  clc : adc #112 : cmp cf_budget : bcc cf_transfer : beq cf_transfer
+  sep #$20 : .as : sec : rtl
+cf_transfer:
+  .al : .xl
+  lda @$f51000,x : sta $4375
+  lda cf_budget : sec : sbc @$f51000,x : sbc #112 : sta cf_budget
+  lda @$f51002,x : sta $2116
+  lda @$f51004,x : sta $4372
+  txa : clc : adc #6 : sta cf_packet
+  sep #$20 : .as
+  lda #$80 : sta $2115
+  lda #$01 : sta $4370
+  lda #$18 : sta $4371
+  lda #$f5 : sta $4374
+  lda #$80 : sta $420b
+  rep #$20 : .al
+  ldx cf_packet : bra cf_next
+cf_published:
+  sep #$20 : .as
+cf_cached_done:
+  stz cf_busy
+  lda cf_kind : cmp #5 : beq cf_pre_page_done
+  cmp #6 : beq cf_pre_row_done
+  jsl @lf_publish_fits
+  lda cf_kind : cmp #7 : bne lf_normal_commit
+  lda cf_goal : sta cf_origin : ldx cf_job_ptr : stx cf_display_ptr
+  stz cf_spare_valid : jmp cf_motion
+lf_normal_commit:
+  lda cf_kind : beq cf_swap
+  cmp #3 : bcs cf_motion
+  stz cf_spare_valid
+  ldx cf_job_ptr : stx cf_display_ptr
+  lda #14 : sta cf_distance : bra cf_motion
+cf_pre_page_done:
+  lda lf_pref_next : sta lf_pref_done : cmp #12 : bcs lf_all_rows_ready
+  jmp cf_motion
+lf_all_rows_ready:
+  stz lf_pref_done
+  lda cf_next_bank : sta cf_saved_bank
+  lda cf_goal : sta cf_saved_origin
+  ldx cf_job_ptr : stx cf_saved_ptr
+  lda #1 : sta cf_saved_valid : jmp cf_motion
+cf_pre_row_done:
+  lda cf_goal : sta cf_spare_origin
+  ldx cf_job_ptr : stx cf_spare_ptr
+  lda #1 : sta cf_spare_valid : jmp cf_motion
+cf_swap:
+  lda cf_active
+  ldx cf_display_ptr : cpx #$ffff : bne cf_save_visible_page
+  lda #0
+cf_save_visible_page:
+  sta cf_saved_valid
+  lda cf_bank : sta cf_saved_bank
+  lda cf_origin : sta cf_saved_origin
+  ldx cf_display_ptr : stx cf_saved_ptr
+  ldx cf_job_ptr : stx cf_display_ptr
+  stz cf_spare_valid
+  lda cf_next_bank : sta cf_bank
+  beq cf_page_a
+  lda #$4c : sta $2109 : lda #3 : bra cf_base
+cf_page_a:
+  lda #$7c : sta $2109 : lda #0
+cf_base:
+  sta $210c
+  lda lp_opening : cmp #2 : bne cf_swap_origin : stz lp_opening
+cf_swap_origin:
+  lda cf_goal : sta cf_origin
+  lda #$ff : sta lf_hdma_prev
+  lda #1 : sta cf_active : sta hdma_mode+3
+  lda #$12 : sta $4301
+  lda #1 : sta $4360
+  lda #$2c : sta $4361
+  ldx #!lf_layers : stx $4362
+  lda #$7e : sta $4364
+  lda hdma_math+7 : ora #4 : sta hdma_math+7
+  lda hdma_math+10 : ora #4 : sta hdma_math+10
+  lda hdma_math+13 : ora #4 : sta hdma_math+13
+  lda #$7f : sta $420c
+cf_motion:
+  lda cf_distance : beq cf_scroll_pos
+  cmp #5 : bcc cf_move_final
+  sec : sbc #5 : sta cf_distance
+  lda cf_kind : cmp #2 : beq cf_negative
+  lda cf_origin : clc : adc #5 : cmp #168 : bcc cf_set_origin
+  sbc #168 : bra cf_set_origin
+cf_negative:
+  lda cf_origin : sec : sbc #5 : bcs cf_set_origin
+  clc : adc #168 : bra cf_set_origin
+cf_move_final:
+  stz cf_distance : lda cf_goal
+cf_set_origin:
+  sta cf_origin
+cf_scroll_pos:
+  rep #$20 : .al
+  lda cf_origin : eor lf_hdma_prev : and #255 : beq lf_hdma_kept
+  lda cf_origin : and #255 : sta lf_hdma_prev : asl : tax
+  lda @$f5a000,x : tax : ldy #!lf_hdma_rows : phb
+  lda #47 : mvn $7e,$f5 : plb
+  ldx #!lf_hdma_rows : stx $4302
+lf_hdma_kept:
+  sep #$20 : .as
+  lda #$7e : sta $4304
+  lda @mouse_ptr_on : beq cf_nmi_ok : jsl @mouse_nmi
+cf_nmi_ok:
+  sec : rtl
+
+; 弹窗和游戏资料仍由 Plus 原流程绘制。借用过的字体区在进入时恢复。
+cf_leave:
+  php : phb : sep #$20 : .as : rep #$10 : .xl
+  lda #0 : pha : plb
+  lda cf_active : ora cf_busy : beq cf_left
+  stz $4200 : stz $420c : lda #$80 : sta $2100
+  stz cf_active : stz cf_busy : stz cf_distance
+  stz cf_saved_valid : stz cf_spare_valid
+  lda #5 : sta hdma_mode+3
+  lda hdma_math+7 : and #$fb : sta hdma_math+7
+  lda hdma_math+10 : and #$fb : sta hdma_math+10
+  lda hdma_math+13 : and #$fb : sta hdma_math+13
+  lda #$13 : sta $212c : sta $212d
+  jsl @cf_restore_normal
+  jsl @cf_browser_names
+  lda cur_bright : sta $2100
+  lda #1 : sta filesel_dirty
+cf_left:
+  plb : plp : rtl
+
+cf_layers: .byt 56,$11,$11,1,$14,$14,0
+

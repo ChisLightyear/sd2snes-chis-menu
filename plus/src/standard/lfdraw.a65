@@ -1,0 +1,1676 @@
+; 菜单主循环从旧 READDIR 描述符取名。$4C 仅搬入字库页；
+; 图块包在 65816 自己的 WRAM 里产生，NMI 从同一缓冲区分批 DMA。
+#include "memmap.i65"
+.link page $c3
+#define LP_BUF $2000
+#define LP_CACHE $5800
+
+; 菜单映射 $F0..$FF 可写。$F6 的低半银行存未经展开的实际用字，
+; 上半银行归弹窗背景。冷启动清除字标记，翻页和关闭设置不清。
+lf_cold:
+  php : rep #$30 : .al : .xl : pha : phx : phy : phb
+  ldx #!cf_layers : ldy #!lf_layers : lda #6 : mvn $7e,^cf_layers
+  sep #$20 : .as : lda #0 : sta @lp_assets
+  rep #$20 : .al : ldx #$0fe0 : lda #0
+lf_cold_tag:
+  sta @$f64000,x : txa : sec : sbc #32 : tax : lda #0
+  cpx #$ffe0 : bne lf_cold_tag
+  plb : ply : plx : pla : plp : rtl
+
+lf_reset:
+  php : phb : sep #$20 : .as : lda #$f5 : pha : plb : rep #$30 : .al : .xl
+  jsr lp_asset_load
+  lda #$ffff : sta lf_page
+  ldx #126 : lda #0
+- sta lf_tags,x : dex : dex : bpl -
+  stz lf_copy : bra lf_clear_row_tags
+lf_reset_rows:
+  php : phb : sep #$20 : .as : lda #$f5 : pha : plb : rep #$30 : .al : .xl
+lf_clear_row_tags:
+  ldx #30
+lf_discard_rows:
+  stz lf_row_tags,x : dex : dex : bpl lf_discard_rows
+  plb : plp : rtl
+
+; A=码点，返回 X=缓存中四相字模的起点，A=步宽。完整码点参与命中判定。
+lf_lookup:
+  .al : .xl
+  sta lf_code : xba : eor lf_code : and #63 : asl : sta lf_key : tax
+  lda lf_tags,x : cmp lf_code : beq lf_hit
+  lda lf_code : cmp #32 : bcc lf_paged
+  cmp #127 : bcs lf_paged
+  sec : sbc #32 : asl : sta lf_bits : asl : asl : clc : adc lf_bits
+  asl : clc : adc lf_bits : adc lf_bits : adc lf_bits
+  clc : adc #!lf_ascii : tax
+  lda @$c30000,x : ldy lf_key : sta lf_widths,y
+  inx : inx : ldy #!lf_raw : lda #23 : mvn $f5,^lf_ascii
+  bra lf_expand
+lf_paged:
+  ; 中文设置、选项值与帮助使用的原始 CF12 字模与布局表在启动时一起装入。
+  ; 常用字既服务弹窗，也可直接服务文件名，不会反复占用共享暂存区。
+  lda lf_code : xba : and #255 : asl : tax
+  lda @$f60000,x : sta lf_lo : lda @$f60002,x : sta lf_hi
+lf_ui_search:
+  lda lf_lo : cmp lf_hi : bcs lf_file_glyph
+  clc : adc lf_hi : lsr : sta lf_mid : asl : tax
+  lda @$f60202,x : cmp lf_code : beq lf_ui_glyph
+  bcs lf_lower_half : lda lf_mid : inc : sta lf_lo : bra lf_ui_search
+lf_lower_half:
+  lda lf_mid : sta lf_hi : bra lf_ui_search
+lf_ui_glyph:
+  lda lf_mid : asl : sta lf_bits : asl : asl : clc : adc lf_bits
+  asl : clc : adc lf_bits : adc lf_bits : adc lf_bits : clc : adc #1514 : tax
+  lda @$f60000,x : ldy lf_key : sta lf_widths,y
+  inx : inx : ldy #!lf_raw : lda #23 : mvn $f5,$f6 : bra lf_expand
+lf_file_glyph:
+  lda lf_code : xba : eor lf_code : and #127
+  asl : asl : asl : asl : asl : ora #$4000 : sta lf_rawslot : tax
+  lda @$f60000,x : cmp lf_code : bne lf_raw_miss
+  lda @$f60002,x : ldy lf_key : sta lf_widths,y
+  txa : clc : adc #4 : tax : ldy #!lf_raw : lda #23 : mvn $f5,$f6
+  bra lf_expand
+lf_raw_miss:
+  lda lf_code : xba : and #255 : tay
+  tya : asl : tax
+  lda @lf_page_codes,x : beq lf_missing
+  cpy lf_page : beq lf_in_stage
+  sty lf_page
+  ; 沿用 Plus 的 WRAM 等待和原有完成握手，字库读取期间避免 PSRAM 取指中断。
+  pha : phb : sep #$20 : .as : lda #0 : pha : plb
+  jsl @ui_call_coversync : plb : rep #$20 : .al : pla
+  pha : lda @MCU_PARAM : tax : pla : phx : sta @MCU_PARAM
+  sep #$20 : .as
+  php : sei
+  lda #0 : sta @$004200 : sta @SNES_CMD
+  lda #CMD_LOAD_LANG : sta @MCU_CMD
+  jsl @WRAM_WAIT_MCU
+  lda @$004210 : lda #$81 : sta @$004200
+  plp
+  rep #$20 : .al
+  pla : sta @MCU_PARAM
+lf_in_stage:
+  lda @$d00000 : cmp #$4643 : bne lf_missing
+  lda @$d00002 : cmp lf_page : bne lf_missing
+  lda lf_code : and #255 : asl : tax
+  lda @$d00004,x : beq lf_missing
+  tax : lda @$d00000,x : ldy lf_key : sta lf_widths,y
+  inx : inx : ldy #!lf_raw : lda #23 : mvn $f5,$d0
+  ldx lf_rawslot : lda lf_code : sta @$f60000,x
+  ldy lf_key : lda lf_widths,y : sta @$f60002,x
+  txa : clc : adc #4 : tay : ldx #!lf_raw : lda #23 : mvn $f6,$f5
+  sep #$20 : .as : lda #$f5 : pha : plb : rep #$20 : .al
+lf_expand:
+  jsr lf_slot : tay : stz lf_line
+lf_expand_line:
+  ldx lf_line : lda lf_raw,x : sta !LP_CACHE,y
+  and #255 : asl : tax
+  lda @lf_shift2,x : sta !LP_CACHE+36,y
+  lda @lf_shift4,x : sta !LP_CACHE+72,y
+  lda @lf_shift6,x : sta !LP_CACHE+108,y
+  sep #$20 : .as : lda #0
+  sta !LP_CACHE+2,y : sta !LP_CACHE+38,y : sta !LP_CACHE+74,y : sta !LP_CACHE+110,y
+  rep #$20 : .al
+  ldx lf_line : lda lf_raw+1,x : and #255 : asl : tax
+  lda @lf_shift2,x : ora !LP_CACHE+37,y : sta !LP_CACHE+37,y
+  lda @lf_shift4,x : ora !LP_CACHE+73,y : sta !LP_CACHE+73,y
+  lda @lf_shift6,x : ora !LP_CACHE+109,y : sta !LP_CACHE+109,y
+  iny : iny : iny : inc lf_line : inc lf_line
+  lda lf_line : cmp #24 : bcc lf_expand_line
+  bra lf_bound
+lf_missing:
+  ldx lf_key : lda #12 : sta lf_widths,x
+  jsr lf_slot : clc : adc #LP_CACHE : tay
+  ldx #!lf_box : lda #143 : mvn $f5,^lf_box
+lf_bound:
+  ldx lf_key : lda lf_code : sta lf_tags,x
+lf_hit:
+  jsr lf_slot : tax : ldy lf_key : lda lf_widths,y : rts
+lf_slot:
+  lda lf_key : asl : asl : asl : clc : adc lf_key : asl : asl : asl : rts
+
+; [longptr],Y 是带进位的 24 位寻址。FatFs 输出合法 UTF-8；
+; 补充平面字符完整消费，显示缺字框，01 为 Plus 隐藏扩展名的结束符。
+lf_next:
+  lda lf_encoding : beq lf_utf8
+  jmp lp_next
+lf_utf8:
+  lda [longptr],y : iny : and #255 : cmp #128 : bcc lf_decoded
+  cmp #$e0 : bcc lf_two
+  cmp #$f0 : bcs lf_four
+  and #15 : asl : asl : asl : asl : asl : asl : sta lf_bits
+  lda [longptr],y : iny : and #63 : ora lf_bits : bra lf_trail
+lf_two:
+  and #31
+lf_trail:
+  asl : asl : asl : asl : asl : asl : sta lf_bits
+  lda [longptr],y : iny : and #63 : ora lf_bits : rts
+lf_four:
+  iny : iny : iny : lda #$25a1
+lf_decoded:
+  rts
+
+; 返回进位表示这行还有未显示的字符。
+lf_text:
+  ldy #0
+lf_char:
+  sty lf_char_at
+  jsr lf_next : cmp #2 : bcc lf_text_end
+  ldx lf_skip : beq lf_visible
+  dec lf_skip : bra lf_char
+lf_visible:
+  phy : jsr lf_lookup : sta lf_advance
+  clc : adc lf_x : cmp lf_limit : bcc + : beq +
+  ply : ldy lf_char_at : sec : rts
++ txa : ldy lf_x : pha : tya : and #7 : tax
+  pla : clc : adc @lf_phases,x : tax
+  lda lf_x : lsr : lsr : lsr : asl : asl : asl : asl
+  clc : adc lf_raster : tay
+  sep #$20 : .as
+#include "lf_blit.i65"
+  rep #$20 : .al
+  lda lf_x : clc : adc lf_advance : sta lf_x
+  ply : bra lf_char
+lf_text_end:
+  clc : rts
+lf_phases: .word 0,36,72,108
+
+; 从真实目录表组装一页、一个即将进入屏幕的行槽、跑马灯或底栏。
+lf_prepare:
+  php : phb : rep #$30 : .al : .xl
+  lda @longptr : pha : lda @longptr+2 : pha
+  sep #$20 : .as : lda #$f5 : pha : plb
+  rep #$20 : .al
+  lda @cf_job_ptr : lsr : lsr
+  ; 等价于目录序号 % 12，使用 S-CPU 原有的硬件除法。
+  sta @$004204
+  sep #$20 : .as : lda #12 : sta @$004206
+  rep #$20 : .al
+  lda #2 : sta lf_end : stz lf_index : lda #11 : sta lf_stop
+  stz lf_encoding
+  lda @$004216 : sta lf_top : asl : asl : asl : sec : sbc lf_top : asl
+  sta !LP_BUF
+  lda @cf_kind : and #255 : cmp #7 : beq lf_edge : cmp #5 : beq lf_slice : bcc + : sec : sbc #5
++ sta lf_job
+  bne lf_partial
+  ; 前台整页与后台分行预取可复用同一显存银行，但前台随时可抢占。
+  lda #0 : sta @lf_pref_done : stz lf_job : bra lf_rows
+lf_edge:
+  sta lf_job : lda @cf_job_ptr : cmp @cf_display_ptr : bcc lf_edge_up
+  lda #9 : sta lf_index : bra lf_rows
+lf_edge_up:
+  lda #2 : sta lf_stop : bra lf_rows
+lf_slice:
+  lda @lf_pref_ptr : cmp @cf_job_ptr : bne lf_slice_restart
+  lda @lf_pref_bank : eor @cf_next_bank : and #255 : beq lf_slice_resume
+lf_slice_restart:
+  lda #0 : sta @lf_pref_done
+  lda @cf_job_ptr : sta @lf_pref_ptr
+  sep #$20 : .as : lda @cf_next_bank : sta @lf_pref_bank : rep #$20 : .al
+lf_slice_resume:
+  lda @lf_pref_done : and #255 : sta lf_index : inc : sta @lf_pref_next
+  sta lf_stop : lda #5 : sta lf_job
+  lda lf_index : cmp #11 : bcs lf_footer_only : bra lf_rows
+lf_partial:
+  cmp #3 : beq lf_footer_only
+  cmp #4 : beq lf_selected
+  cmp #1 : bne + : lda #10 : sta lf_index : bra lf_rows
++ cmp #2 : bne lf_rows : lda #1 : sta lf_stop : bra lf_rows
+lf_selected:
+  lda @filesel_sel : and #255 : sta lf_index : inc : sta lf_stop : bra lf_rows
+lf_footer_only:
+  jsr lf_footer : bra lf_finish
+lf_rows:
+  lda lf_index : clc : adc lf_top : cmp #12 : bcc + : sbc #12
++ sta lf_row : jsr lf_record : inc lf_index
+  lda lf_index : cmp lf_stop : bcc lf_rows
+  lda lf_job : bne lf_finish : jsr lf_footer
+lf_finish:
+  ldx lf_end : lda #0 : sta !LP_BUF,x
+  lda #1 : sta lf_sparse : jsr lf_dma_list
+  pla : sta @longptr+2 : pla : sta @longptr
+  plb : plp : rtl
+
+lf_begin:
+  ldx lf_row : sep #$20 : .as : lda #32 : sta lf_left_tiles,x : sta lf_right_tiles,x
+  rep #$20 : .al
+  ; 两排图块的图形区连续，末尾跟原生 BG3 的 64 个图块编号。
+  ldx lf_end : lda #1024 : sta !LP_BUF,x
+  lda @cf_next_bank : and #255 : beq lf_base_a
+  lda lf_row : xba : asl : clc : adc #$3100 : bra lf_base_done
+lf_base_a:
+  lda lf_row : xba : asl : clc : adc #$0100
+lf_base_done:
+  sta !LP_BUF+2,x : inx : inx : inx : inx : stx lf_raster
+  lda lf_copy : bne lf_begin_cached
+  lda #0 : sta !LP_BUF,x
+  txa : clc : adc #LP_BUF : tax : txy : iny
+  lda #1022 : mvn $f5,$f5
+  bra lf_map_setup
+lf_begin_cached:
+  txa : clc : adc #LP_BUF : tay
+  lda lf_cache_slot : xba : asl : asl : clc : adc #$5000 : tax
+  lda #1023 : mvn $f5,$f6
+lf_map_setup:
+  lda lf_row : asl : asl : asl : asl : asl : asl : sta lf_mapbase
+  ldx lf_raster : txa : clc : adc #1024 : tax
+  lda #128 : sta !LP_BUF,x
+  lda @cf_next_bank : and #255 : beq +
+  lda #$4c00 : bra ++
++ lda #$7c00
+++ clc : adc lf_mapbase : sta !LP_BUF+2,x
+  inx : inx : inx : inx : stx lf_map
+  lda lf_palette : cmp #$0401 : bcs lf_slow_map
+  lda lf_row : xba : lsr : clc : adc #$f000
+  ldy lf_palette : beq lf_map_template
+  clc : adc #13*128
+lf_map_template:
+  tax : ldy lf_map : tya : clc : adc #LP_BUF : tay : lda #127 : mvn $f5,$f5
+  lda lf_map : clc : adc #128 : sta lf_end : rts
+lf_slow_map:
+  lda lf_mapbase : clc : adc #$2020 : ora lf_palette
+  ldy #64
+- sta !LP_BUF,x : inc : inx : inx : dey : bne -
+  stx lf_end : rts
+
+lf_record:
+  stz lf_palette
+  lda lf_index : asl : asl : clc : adc @cf_job_ptr
+  cmp @dirend_addr : bcs lf_blank
+  sta lf_entry : lda lf_row : sta lf_cache_slot : asl : tax
+  stz lf_copy
+  lda lf_job : cmp #4 : beq lf_cache_miss
+  lda lf_entry : inc : cmp lf_row_tags,x : bne lf_cache_miss
+  inc lf_copy
+lf_cache_miss:
+  ldx lf_entry : lda @$db0002,x : sta lf_typebank
+  and #255 : beq lf_blank
+  lda @$db0000,x : sta lf_leaf
+  lda @dirent_addr : pha : lda @dirent_bank : pha : lda @dirent_type : pha
+  lda @dirptr_addr : pha : lda @print_y : pha
+  lda lf_leaf : sta @dirent_addr : lda lf_typebank : clc : adc #$c0 : sta @dirent_bank
+  lda lf_typebank : xba : sep #$20 : .as : sta @dirent_type : rep #$20 : .al
+  lda @cf_job_ptr : sta @dirptr_addr
+  lda lf_index : clc : adc #9 : sta @print_y
+  sep #$20 : .as : lda #0 : sta @lf_icon_id : lda #1 : sta @lf_probe
+  jsl @dirent_icon : lda #0 : sta @lf_probe
+  rep #$20 : .al : pla : sta @print_y : pla : sta @dirptr_addr
+  pla : sta @dirent_type : pla : sta @dirent_bank : pla : sta @dirent_addr
+  ldx lf_cache_slot : sep #$20 : .as : lda @lf_icon_id : cmp lf_icon_key,x
+  beq lf_icon_ok : stz lf_copy : sta lf_icon_key,x
+lf_icon_ok:
+  rep #$20 : .al
+  lda lf_typebank : bmi lf_dir : bit #$4000 : bne lf_dir
+  xba : and #255 : cmp #TYPE_SPC : beq lf_aux_palette
+  cmp #TYPE_FILE : beq lf_aux_palette : cmp #TYPE_DATA : beq lf_aux_palette
+  cmp #TYPE_NSF : beq lf_aux_palette : cmp #TYPE_PCM : bne +
+lf_aux_palette:
+  lda #$0800 : sta lf_palette : bra +
+lf_dir:
+  lda #$0400 : sta lf_palette
++ jsr lf_begin
+  lda @lf_icon_id : and #255 : tax : lda @di_pal,x : and #255 : xba : asl : asl : sta lf_bits
+  ldx lf_map : lda !LP_BUF+2,x : and #$e3ff : ora lf_bits : sta !LP_BUF+2,x
+  inc : sta !LP_BUF+4,x
+  lda !LP_BUF+66,x : and #$e3ff : ora lf_bits : sta !LP_BUF+66,x : inc : sta !LP_BUF+68,x
+  lda lf_copy : beq lf_paint
+  stz lf_copy : ldx lf_cache_slot : ldy lf_row
+  sep #$20 : .as
+  lda lf_cache_left,x : sta !lf_left_tiles,y
+  lda lf_cache_right,x : sta !lf_right_tiles,y
+  lda lf_cache_more,x : pha : rep #$20 : .al
+  lda @cf_next_bank : and #1 : asl : asl : asl : asl : ora lf_row : tax
+  sep #$20 : .as : pla : sta lf_fits,x : rep #$20 : .al : rts
+lf_paint:
+  lda lf_typebank : and #255 : clc : adc #$c0 : sta @longptr+2
+  lda lf_leaf : sta @longptr
+  stz lf_skip
+  lda lf_typebank : bit #$c000 : bne lf_dirmark
+  ; 六字节固定大小列；跳过左侧空白，使用 CF12 的实际步宽右对齐。
+  ldy #0
+- lda [longptr],y : and #255 : cmp #32 : bne +
+  iny : cpy #6 : bcc -
++ ldx #0 : stz lf_width
+- cpy #6 : bcs lf_size_ready
+  lda [longptr],y : and #255 : sta lf_size,x
+  cmp #32 : beq + : lda #6 : bra ++
++ lda #4
+++ clc : adc lf_width : sta lf_width
+  iny : inx : bra -
+lf_size_ready:
+  lda #0 : sta lf_size,x : lda #!lf_size : sta @longptr
+  lda #$f5 : sta @longptr+2
+  lda #252 : sec : sbc lf_width : bra lf_mark
+lf_dirmark:
+  lda #!lf_dirlabel : sta @longptr : lda #$c3 : sta @longptr+2
+  lda #222
+lf_mark:
+  sta lf_x : lsr : lsr : lsr : ldx lf_row : sep #$20 : .as : sta lf_right_tiles,x
+  rep #$20 : .al : lda #252 : sta lf_limit : jsr lf_text
+  lda lf_leaf : clc : adc #6 : sta @longptr
+  lda lf_typebank : and #255 : adc #$c0 : sta @longptr+2
+  lda @lf_icon_id : and #255 : beq lf_no_icon
+  asl : asl : asl : asl : asl : asl : tax : clc : adc #32 : sta lf_bits
+  ldy lf_raster
+lf_image:
+  lda @lf_icons,x : sta !LP_BUF+16,y
+  lda @lf_icons+32,x : sta !LP_BUF+528,y
+  inx : inx : iny : iny : cpx lf_bits : bcc lf_image
+lf_name:
+  lda #24 : bra +
+lf_no_icon:
+  lda #8
++ sta lf_x : lda #216 : sta lf_limit
+  lda lf_job : cmp #4 : bne +
+  lda @direntry_xscroll : and #255 : sta lf_skip
++ jsr lf_text : lda #0 : rol : pha
+  lda @cf_next_bank : and #1 : asl : asl : asl : asl : ora lf_row : tax : pla
+  sep #$20 : .as : sta lf_fits,x : rep #$20 : .al
+  lda lf_x : clc : adc #7 : lsr : lsr : lsr : ldx lf_row
+  sep #$20 : .as : sta lf_left_tiles,x : rep #$20 : .al
+  lda lf_job : cmp #4 : beq lf_painted
+  ldx lf_cache_slot : ldy lf_row : sep #$20 : .as
+  lda !lf_left_tiles,y : sta lf_cache_left,x
+  lda !lf_right_tiles,y : sta lf_cache_right,x : rep #$20 : .al
+  lda @cf_next_bank : and #1 : asl : asl : asl : asl : ora lf_row : tay
+  sep #$20 : .as : lda !lf_fits,y : sta lf_cache_more,x : rep #$20 : .al
+  txa : asl : tax : lda lf_entry : inc : sta lf_row_tags,x
+  lda lf_cache_slot : xba : asl : asl : clc : adc #$5000 : tay
+  lda lf_raster : clc : adc #LP_BUF : tax : lda #1023 : mvn $f6,$f5
+  sep #$20 : .as : lda #$f5 : pha : plb : rep #$20 : .al
+lf_painted:
+  rts
+lf_blank:
+  stz lf_copy
+  jsr lf_begin
+  lda @cf_next_bank : and #1 : asl : asl : asl : asl : ora lf_row : tax
+  sep #$20 : .as : stz lf_fits,x : ldx lf_row : lda #1 : sta lf_left_tiles,x
+  rep #$20 : .al : rts
+lf_dirlabel: .byt "<dir>",0
+
+; 只排入含文字或图标的连续区间。中间的空白列在图块表中指向本行空白块，
+; 因此目标 VRAM 遗留的上页笔画不会透出。包内的原图仍供弹窗转换使用。
+lf_dma_list:
+  ldx #2 : stz lf_dcount
+lf_dma_row:
+  lda !LP_BUF,x : beq lf_dma_end
+  stx lf_drow
+  lda !LP_BUF+1032,x : and #$03ff : sec : sbc #32
+  lsr : lsr : lsr : lsr : lsr : lsr : tay
+  lda lf_sparse : beq lf_dma_whole
+  lda !lf_left_tiles,y : and #255 : cmp #32 : bcs lf_dma_whole
+  asl : asl : asl : asl : sta lf_dleft
+  lda !lf_right_tiles,y : and #255 : asl : asl : asl : asl : sta lf_dright
+  cmp lf_dleft : bcc lf_dma_whole : beq lf_dma_whole
+  ; 写两排空白列的 map word，保留调色板属性。
+  lda lf_dleft : lsr : lsr : lsr : sta lf_dcol
+  lda lf_dright : lsr : lsr : lsr : sta lf_dstop
+lf_dma_blank:
+  lda lf_drow : clc : adc lf_dcol : tax
+  ldy lf_drow : lda !LP_BUF+1032,y : sta !LP_BUF+1032,x : sta !LP_BUF+1096,x
+  inc lf_dcol : inc lf_dcol : lda lf_dcol : cmp lf_dstop : bcc lf_dma_blank
+  stz lf_half
+lf_dma_band:
+  lda lf_half : sta lf_from : lda lf_dleft : jsr lf_dma_part
+  lda lf_dright : cmp #512 : beq lf_dma_band_done
+  clc : adc lf_half : sta lf_from
+  lda #512 : sec : sbc lf_dright : jsr lf_dma_part
+lf_dma_band_done:
+  lda lf_half : bne lf_dma_map
+  lda #512 : sta lf_half : bra lf_dma_band
+lf_dma_whole:
+  stz lf_from : lda #1024 : jsr lf_dma_part
+lf_dma_map:
+  ldx lf_drow : ldy lf_dcount
+  lda #128 : sta !$1000,y : lda !LP_BUF+1030,x : sta !$1002,y
+  txa : clc : adc #LP_BUF+1032 : sta !$1004,y
+  tya : clc : adc #6 : sta lf_dcount
+  txa : clc : adc #1160 : tax : bra lf_dma_row
+lf_dma_end:
+  ldx lf_dcount : stz !$1000,x
+  lda lf_sparse : beq lf_dma_sized : lda lf_job : cmp #7 : bne lf_dma_sized
+  lda #0 : ldx #0
+lf_cost_loop:
+  clc : adc !$1000,x : adc #112
+  inx : inx : inx : inx : inx : inx : cpx lf_dcount : bcc lf_cost_loop
+  cmp #3201 : bcc lf_dma_sized
+  ; 一帧装不下两行时仍走非显示页，避免半幅旧图。
+  sep #$20 : .as : lda #0 : sta @cf_kind
+  lda @cf_bank : eor #1 : sta @cf_next_bank
+  rep #$20 : .al : jsl @lf_prepare
+lf_dma_sized:
+  rts
+lf_dma_part:
+  ldy lf_dcount : sta !$1000,y : ldx lf_drow
+  lda lf_from : lsr : clc : adc !LP_BUF+2,x : sta !$1002,y
+  txa : clc : adc #LP_BUF+4 : adc lf_from : sta !$1004,y
+  tya : clc : adc #6 : sta lf_dcount : rts
+
+lf_footer:
+  lda #12 : sta lf_row : stz lf_copy : stz lf_palette : jsr lf_begin
+  ldx #!lf_keys
+  lda @lp_on : and #255 : beq lf_keys_ready
+  ldx #!lf_menu_keys : lda @lp_edit : and #255 : beq lf_keys_ready
+  ldx #!lf_edit_keys
+lf_keys_ready:
+  lda lf_raster : clc : adc #LP_BUF : tay
+  lda #1023 : mvn $f5,^lf_keys
+  ldx lf_map : lda !LP_BUF,x : ora #$0800 : sta !LP_BUF,x
+  lda #!cf_time_text : sta @longptr : lda #$7e : sta @longptr+2
+  lda #204 : sta lf_x : lda #252 : sta lf_limit : stz lf_skip
+  jsr lf_text : rts
+
+lf_publish_fits:
+  .as : .xl
+  lda cf_goal : ldx #0
+- cmp #14 : bcc + : sbc #14 : inx : bra -
++ txa : ldy #0
+lf_fits_copy:
+  pha : ldx cf_next_bank : txa : and #1 : beq lf_fits_a
+  pla : pha : ora #16 : bra lf_fits_at
+lf_fits_a:
+  pla : pha
+lf_fits_at:
+  rep #$20 : .al : and #255 : tax : sep #$20 : .as
+  phb : lda #$f5 : pha : plb : lda lf_fits,x : plb : sta !direntry_fits,y
+  pla : inc : cmp #12 : bcc + : lda #0
++ iny : cpy #11 : bcc lf_fits_copy
+  rtl
+
+lf_box:
+  .byt 0,0,0,0,0,0,0,0,0,255,128,0,128,128,0,128
+  .byt 128,0,128,128,0,128,128,0,128,128,0,128,128,0,128,128
+  .byt 0,255,128,0,0,0,0,0,0,0,0,0,0,63,224,0
+  .byt 32,32,0,32,32,0,32,32,0,32,32,0,32,32,0,32
+  .byt 32,0,32,32,0,63,224,0,0,0,0,0,0,0,0,0
+  .byt 0,15,248,0,8,8,0,8,8,0,8,8,0,8,8,0
+  .byt 8,8,0,8,8,0,8,8,0,15,248,0,0,0,0,0
+  .byt 0,0,0,0,0,3,254,0,2,2,0,2,2,0,2,2
+  .byt 0,2,2,0,2,2,0,2,2,0,2,2,0,3,254,0
+lf_ascii:
+  .byt 4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0
+  .byt 0,0,128,0,128,0,128,0,128,0,128,0,128,0,0,0
+  .byt 0,0,128,0,6,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,160,0,160,0,160,0,160,0,6,0
+  .byt 0,0,0,0,0,0,80,0,80,0,248,0,80,0,80,0
+  .byt 80,0,248,0,80,0,80,0,6,0,0,0,0,0,0,0
+  .byt 32,0,120,0,160,0,160,0,112,0,40,0,40,0,240,0
+  .byt 32,0,6,0,0,0,0,0,0,0,64,0,160,0,72,0
+  .byt 16,0,32,0,64,0,144,0,40,0,16,0,6,0,0,0
+  .byt 0,0,0,0,96,0,144,0,144,0,96,0,72,0,168,0
+  .byt 144,0,144,0,104,0,6,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,128,0,128,0,128,0,128,0
+  .byt 6,0,0,0,32,0,64,0,64,0,128,0,128,0,128,0
+  .byt 128,0,128,0,64,0,64,0,32,0,6,0,0,0,128,0
+  .byt 64,0,64,0,32,0,32,0,32,0,32,0,32,0,64,0
+  .byt 64,0,128,0,6,0,0,0,0,0,0,0,0,0,0,0
+  .byt 32,0,168,0,112,0,32,0,112,0,168,0,32,0,6,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,0
+  .byt 32,0,248,0,32,0,32,0,6,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,64,0,224,0,64,0
+  .byt 128,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,248,0,6,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 64,0,224,0,64,0,6,0,0,0,0,0,8,0,8,0
+  .byt 16,0,16,0,32,0,32,0,64,0,64,0,128,0,128,0
+  .byt 6,0,0,0,0,0,0,0,112,0,136,0,136,0,152,0
+  .byt 168,0,200,0,136,0,136,0,112,0,6,0,0,0,0,0
+  .byt 0,0,32,0,96,0,160,0,32,0,32,0,32,0,32,0
+  .byt 32,0,32,0,6,0,0,0,0,0,0,0,112,0,136,0
+  .byt 136,0,8,0,16,0,32,0,64,0,128,0,248,0,6,0
+  .byt 0,0,0,0,0,0,248,0,8,0,16,0,32,0,112,0
+  .byt 8,0,8,0,136,0,112,0,6,0,0,0,0,0,0,0
+  .byt 48,0,48,0,80,0,80,0,144,0,144,0,248,0,16,0
+  .byt 16,0,6,0,0,0,0,0,0,0,248,0,128,0,128,0
+  .byt 240,0,8,0,8,0,136,0,136,0,112,0,6,0,0,0
+  .byt 0,0,0,0,48,0,64,0,128,0,240,0,136,0,136,0
+  .byt 136,0,136,0,112,0,6,0,0,0,0,0,0,0,248,0
+  .byt 8,0,16,0,16,0,32,0,32,0,64,0,64,0,64,0
+  .byt 6,0,0,0,0,0,0,0,112,0,136,0,136,0,80,0
+  .byt 32,0,80,0,136,0,136,0,112,0,6,0,0,0,0,0
+  .byt 0,0,112,0,136,0,136,0,136,0,136,0,120,0,8,0
+  .byt 16,0,96,0,6,0,0,0,0,0,0,0,0,0,0,0
+  .byt 64,0,224,0,64,0,0,0,64,0,224,0,64,0,6,0
+  .byt 0,0,0,0,0,0,0,0,64,0,224,0,64,0,0,0
+  .byt 64,0,224,0,64,0,128,0,6,0,0,0,0,0,0,0
+  .byt 8,0,16,0,32,0,64,0,128,0,64,0,32,0,16,0
+  .byt 8,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,248,0,0,0,248,0,6,0,0,0
+  .byt 0,0,0,0,128,0,64,0,32,0,16,0,8,0,16,0
+  .byt 32,0,64,0,128,0,6,0,0,0,0,0,0,0,112,0
+  .byt 136,0,136,0,8,0,16,0,32,0,32,0,0,0,32,0
+  .byt 6,0,0,0,0,0,0,0,112,0,136,0,184,0,168,0
+  .byt 168,0,168,0,184,0,128,0,112,0,6,0,0,0,0,0
+  .byt 0,0,32,0,32,0,80,0,80,0,80,0,248,0,136,0
+  .byt 136,0,136,0,6,0,0,0,0,0,0,0,240,0,136,0
+  .byt 136,0,136,0,240,0,136,0,136,0,136,0,240,0,6,0
+  .byt 0,0,0,0,0,0,112,0,136,0,128,0,128,0,128,0
+  .byt 128,0,128,0,136,0,112,0,6,0,0,0,0,0,0,0
+  .byt 224,0,144,0,136,0,136,0,136,0,136,0,136,0,144,0
+  .byt 224,0,6,0,0,0,0,0,0,0,248,0,128,0,128,0
+  .byt 128,0,240,0,128,0,128,0,128,0,248,0,6,0,0,0
+  .byt 0,0,0,0,248,0,128,0,128,0,128,0,240,0,128,0
+  .byt 128,0,128,0,128,0,6,0,0,0,0,0,0,0,112,0
+  .byt 136,0,128,0,128,0,184,0,136,0,136,0,136,0,120,0
+  .byt 6,0,0,0,0,0,0,0,136,0,136,0,136,0,136,0
+  .byt 248,0,136,0,136,0,136,0,136,0,6,0,0,0,0,0
+  .byt 0,0,224,0,64,0,64,0,64,0,64,0,64,0,64,0
+  .byt 64,0,224,0,6,0,0,0,0,0,0,0,8,0,8,0
+  .byt 8,0,8,0,8,0,136,0,136,0,136,0,112,0,6,0
+  .byt 0,0,0,0,0,0,136,0,144,0,160,0,192,0,192,0
+  .byt 160,0,144,0,136,0,136,0,6,0,0,0,0,0,0,0
+  .byt 128,0,128,0,128,0,128,0,128,0,128,0,128,0,128,0
+  .byt 248,0,6,0,0,0,0,0,0,0,136,0,216,0,168,0
+  .byt 136,0,136,0,136,0,136,0,136,0,136,0,6,0,0,0
+  .byt 0,0,0,0,136,0,200,0,168,0,152,0,136,0,136,0
+  .byt 136,0,136,0,136,0,6,0,0,0,0,0,0,0,112,0
+  .byt 136,0,136,0,136,0,136,0,136,0,136,0,136,0,112,0
+  .byt 6,0,0,0,0,0,0,0,240,0,136,0,136,0,136,0
+  .byt 240,0,128,0,128,0,128,0,128,0,6,0,0,0,112,0
+  .byt 136,0,136,0,136,0,136,0,136,0,136,0,136,0,112,0
+  .byt 16,0,12,0,6,0,0,0,0,0,0,0,240,0,136,0
+  .byt 136,0,136,0,240,0,160,0,144,0,136,0,136,0,6,0
+  .byt 0,0,0,0,0,0,112,0,136,0,128,0,128,0,112,0
+  .byt 8,0,8,0,136,0,112,0,6,0,0,0,0,0,0,0
+  .byt 248,0,32,0,32,0,32,0,32,0,32,0,32,0,32,0
+  .byt 32,0,6,0,0,0,0,0,0,0,136,0,136,0,136,0
+  .byt 136,0,136,0,136,0,136,0,136,0,112,0,6,0,0,0
+  .byt 0,0,0,0,136,0,136,0,136,0,136,0,80,0,80,0
+  .byt 80,0,32,0,32,0,6,0,0,0,0,0,0,0,168,0
+  .byt 168,0,168,0,168,0,168,0,168,0,80,0,80,0,80,0
+  .byt 6,0,0,0,0,0,0,0,136,0,136,0,80,0,80,0
+  .byt 32,0,80,0,80,0,136,0,136,0,6,0,0,0,0,0
+  .byt 0,0,136,0,136,0,80,0,80,0,32,0,32,0,32,0
+  .byt 32,0,32,0,6,0,0,0,0,0,0,0,248,0,8,0
+  .byt 16,0,16,0,32,0,64,0,64,0,128,0,248,0,6,0
+  .byt 0,0,224,0,128,0,128,0,128,0,128,0,128,0,128,0
+  .byt 128,0,128,0,128,0,224,0,6,0,0,0,0,0,128,0
+  .byt 128,0,64,0,64,0,32,0,32,0,16,0,16,0,8,0
+  .byt 8,0,6,0,0,0,224,0,32,0,32,0,32,0,32,0
+  .byt 32,0,32,0,32,0,32,0,32,0,224,0,6,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 32,0,80,0,136,0,6,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,248,0
+  .byt 6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,128,0,128,0,64,0,64,0,6,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,112,0,8,0,120,0,136,0
+  .byt 136,0,120,0,6,0,0,0,0,0,0,0,128,0,128,0
+  .byt 128,0,240,0,136,0,136,0,136,0,136,0,240,0,6,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,112,0,136,0
+  .byt 128,0,128,0,136,0,112,0,6,0,0,0,0,0,0,0
+  .byt 8,0,8,0,8,0,120,0,136,0,136,0,136,0,136,0
+  .byt 120,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 112,0,136,0,248,0,128,0,136,0,112,0,6,0,0,0
+  .byt 0,0,0,0,24,0,32,0,32,0,32,0,248,0,32,0
+  .byt 32,0,32,0,32,0,6,0,0,0,0,0,0,0,0,0
+  .byt 120,0,136,0,136,0,136,0,120,0,8,0,136,0,112,0
+  .byt 6,0,0,0,0,0,0,0,128,0,128,0,128,0,176,0
+  .byt 200,0,136,0,136,0,136,0,136,0,6,0,0,0,0,0
+  .byt 64,0,0,0,0,0,0,0,192,0,64,0,64,0,64,0
+  .byt 64,0,224,0,6,0,16,0,0,0,0,0,0,0,48,0
+  .byt 16,0,16,0,16,0,16,0,16,0,16,0,224,0,6,0
+  .byt 0,0,0,0,0,0,128,0,128,0,128,0,144,0,160,0
+  .byt 192,0,160,0,144,0,136,0,6,0,0,0,0,0,0,0
+  .byt 192,0,64,0,64,0,64,0,64,0,64,0,64,0,64,0
+  .byt 96,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 240,0,168,0,168,0,168,0,168,0,168,0,6,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,176,0,200,0,136,0
+  .byt 136,0,136,0,136,0,6,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,112,0,136,0,136,0,136,0,136,0,112,0
+  .byt 6,0,0,0,0,0,0,0,0,0,240,0,136,0,136,0
+  .byt 136,0,240,0,128,0,128,0,128,0,6,0,0,0,0,0
+  .byt 0,0,0,0,120,0,136,0,136,0,136,0,120,0,8,0
+  .byt 8,0,8,0,6,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,176,0,200,0,128,0,128,0,128,0,128,0,6,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,112,0,136,0
+  .byt 112,0,8,0,136,0,112,0,6,0,0,0,0,0,0,0
+  .byt 64,0,64,0,64,0,240,0,64,0,64,0,64,0,72,0
+  .byt 48,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 136,0,136,0,136,0,136,0,152,0,104,0,6,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,136,0,136,0,80,0
+  .byt 80,0,32,0,32,0,6,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,168,0,168,0,168,0,168,0,80,0,80,0
+  .byt 6,0,0,0,0,0,0,0,0,0,0,0,0,0,136,0
+  .byt 80,0,32,0,32,0,80,0,136,0,6,0,0,0,0,0
+  .byt 0,0,0,0,136,0,136,0,136,0,136,0,120,0,8,0
+  .byt 136,0,112,0,6,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,248,0,16,0,32,0,64,0,128,0,248,0,6,0
+  .byt 0,0,24,0,32,0,32,0,32,0,32,0,192,0,32,0
+  .byt 32,0,32,0,32,0,24,0,6,0,0,0,128,0,128,0
+  .byt 128,0,128,0,128,0,128,0,128,0,128,0,128,0,128,0
+  .byt 128,0,6,0,0,0,192,0,32,0,32,0,32,0,32,0
+  .byt 24,0,32,0,32,0,32,0,32,0,192,0,6,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,104,0,176,0
+lf_shift2:
+  .byt 0,0,0,64,0,128,0,192,1,0,1,64,1,128,1,192
+  .byt 2,0,2,64,2,128,2,192,3,0,3,64,3,128,3,192
+  .byt 4,0,4,64,4,128,4,192,5,0,5,64,5,128,5,192
+  .byt 6,0,6,64,6,128,6,192,7,0,7,64,7,128,7,192
+  .byt 8,0,8,64,8,128,8,192,9,0,9,64,9,128,9,192
+  .byt 10,0,10,64,10,128,10,192,11,0,11,64,11,128,11,192
+  .byt 12,0,12,64,12,128,12,192,13,0,13,64,13,128,13,192
+  .byt 14,0,14,64,14,128,14,192,15,0,15,64,15,128,15,192
+  .byt 16,0,16,64,16,128,16,192,17,0,17,64,17,128,17,192
+  .byt 18,0,18,64,18,128,18,192,19,0,19,64,19,128,19,192
+  .byt 20,0,20,64,20,128,20,192,21,0,21,64,21,128,21,192
+  .byt 22,0,22,64,22,128,22,192,23,0,23,64,23,128,23,192
+  .byt 24,0,24,64,24,128,24,192,25,0,25,64,25,128,25,192
+  .byt 26,0,26,64,26,128,26,192,27,0,27,64,27,128,27,192
+  .byt 28,0,28,64,28,128,28,192,29,0,29,64,29,128,29,192
+  .byt 30,0,30,64,30,128,30,192,31,0,31,64,31,128,31,192
+  .byt 32,0,32,64,32,128,32,192,33,0,33,64,33,128,33,192
+  .byt 34,0,34,64,34,128,34,192,35,0,35,64,35,128,35,192
+  .byt 36,0,36,64,36,128,36,192,37,0,37,64,37,128,37,192
+  .byt 38,0,38,64,38,128,38,192,39,0,39,64,39,128,39,192
+  .byt 40,0,40,64,40,128,40,192,41,0,41,64,41,128,41,192
+  .byt 42,0,42,64,42,128,42,192,43,0,43,64,43,128,43,192
+  .byt 44,0,44,64,44,128,44,192,45,0,45,64,45,128,45,192
+  .byt 46,0,46,64,46,128,46,192,47,0,47,64,47,128,47,192
+  .byt 48,0,48,64,48,128,48,192,49,0,49,64,49,128,49,192
+  .byt 50,0,50,64,50,128,50,192,51,0,51,64,51,128,51,192
+  .byt 52,0,52,64,52,128,52,192,53,0,53,64,53,128,53,192
+  .byt 54,0,54,64,54,128,54,192,55,0,55,64,55,128,55,192
+  .byt 56,0,56,64,56,128,56,192,57,0,57,64,57,128,57,192
+  .byt 58,0,58,64,58,128,58,192,59,0,59,64,59,128,59,192
+  .byt 60,0,60,64,60,128,60,192,61,0,61,64,61,128,61,192
+  .byt 62,0,62,64,62,128,62,192,63,0,63,64,63,128,63,192
+lf_shift4:
+  .byt 0,0,0,16,0,32,0,48,0,64,0,80,0,96,0,112
+  .byt 0,128,0,144,0,160,0,176,0,192,0,208,0,224,0,240
+  .byt 1,0,1,16,1,32,1,48,1,64,1,80,1,96,1,112
+  .byt 1,128,1,144,1,160,1,176,1,192,1,208,1,224,1,240
+  .byt 2,0,2,16,2,32,2,48,2,64,2,80,2,96,2,112
+  .byt 2,128,2,144,2,160,2,176,2,192,2,208,2,224,2,240
+  .byt 3,0,3,16,3,32,3,48,3,64,3,80,3,96,3,112
+  .byt 3,128,3,144,3,160,3,176,3,192,3,208,3,224,3,240
+  .byt 4,0,4,16,4,32,4,48,4,64,4,80,4,96,4,112
+  .byt 4,128,4,144,4,160,4,176,4,192,4,208,4,224,4,240
+  .byt 5,0,5,16,5,32,5,48,5,64,5,80,5,96,5,112
+  .byt 5,128,5,144,5,160,5,176,5,192,5,208,5,224,5,240
+  .byt 6,0,6,16,6,32,6,48,6,64,6,80,6,96,6,112
+  .byt 6,128,6,144,6,160,6,176,6,192,6,208,6,224,6,240
+  .byt 7,0,7,16,7,32,7,48,7,64,7,80,7,96,7,112
+  .byt 7,128,7,144,7,160,7,176,7,192,7,208,7,224,7,240
+  .byt 8,0,8,16,8,32,8,48,8,64,8,80,8,96,8,112
+  .byt 8,128,8,144,8,160,8,176,8,192,8,208,8,224,8,240
+  .byt 9,0,9,16,9,32,9,48,9,64,9,80,9,96,9,112
+  .byt 9,128,9,144,9,160,9,176,9,192,9,208,9,224,9,240
+  .byt 10,0,10,16,10,32,10,48,10,64,10,80,10,96,10,112
+  .byt 10,128,10,144,10,160,10,176,10,192,10,208,10,224,10,240
+  .byt 11,0,11,16,11,32,11,48,11,64,11,80,11,96,11,112
+  .byt 11,128,11,144,11,160,11,176,11,192,11,208,11,224,11,240
+  .byt 12,0,12,16,12,32,12,48,12,64,12,80,12,96,12,112
+  .byt 12,128,12,144,12,160,12,176,12,192,12,208,12,224,12,240
+  .byt 13,0,13,16,13,32,13,48,13,64,13,80,13,96,13,112
+  .byt 13,128,13,144,13,160,13,176,13,192,13,208,13,224,13,240
+  .byt 14,0,14,16,14,32,14,48,14,64,14,80,14,96,14,112
+  .byt 14,128,14,144,14,160,14,176,14,192,14,208,14,224,14,240
+  .byt 15,0,15,16,15,32,15,48,15,64,15,80,15,96,15,112
+  .byt 15,128,15,144,15,160,15,176,15,192,15,208,15,224,15,240
+lf_shift6:
+  .byt 0,0,0,4,0,8,0,12,0,16,0,20,0,24,0,28
+  .byt 0,32,0,36,0,40,0,44,0,48,0,52,0,56,0,60
+  .byt 0,64,0,68,0,72,0,76,0,80,0,84,0,88,0,92
+  .byt 0,96,0,100,0,104,0,108,0,112,0,116,0,120,0,124
+  .byt 0,128,0,132,0,136,0,140,0,144,0,148,0,152,0,156
+  .byt 0,160,0,164,0,168,0,172,0,176,0,180,0,184,0,188
+  .byt 0,192,0,196,0,200,0,204,0,208,0,212,0,216,0,220
+  .byt 0,224,0,228,0,232,0,236,0,240,0,244,0,248,0,252
+  .byt 1,0,1,4,1,8,1,12,1,16,1,20,1,24,1,28
+  .byt 1,32,1,36,1,40,1,44,1,48,1,52,1,56,1,60
+  .byt 1,64,1,68,1,72,1,76,1,80,1,84,1,88,1,92
+  .byt 1,96,1,100,1,104,1,108,1,112,1,116,1,120,1,124
+  .byt 1,128,1,132,1,136,1,140,1,144,1,148,1,152,1,156
+  .byt 1,160,1,164,1,168,1,172,1,176,1,180,1,184,1,188
+  .byt 1,192,1,196,1,200,1,204,1,208,1,212,1,216,1,220
+  .byt 1,224,1,228,1,232,1,236,1,240,1,244,1,248,1,252
+  .byt 2,0,2,4,2,8,2,12,2,16,2,20,2,24,2,28
+  .byt 2,32,2,36,2,40,2,44,2,48,2,52,2,56,2,60
+  .byt 2,64,2,68,2,72,2,76,2,80,2,84,2,88,2,92
+  .byt 2,96,2,100,2,104,2,108,2,112,2,116,2,120,2,124
+  .byt 2,128,2,132,2,136,2,140,2,144,2,148,2,152,2,156
+  .byt 2,160,2,164,2,168,2,172,2,176,2,180,2,184,2,188
+  .byt 2,192,2,196,2,200,2,204,2,208,2,212,2,216,2,220
+  .byt 2,224,2,228,2,232,2,236,2,240,2,244,2,248,2,252
+  .byt 3,0,3,4,3,8,3,12,3,16,3,20,3,24,3,28
+  .byt 3,32,3,36,3,40,3,44,3,48,3,52,3,56,3,60
+  .byt 3,64,3,68,3,72,3,76,3,80,3,84,3,88,3,92
+  .byt 3,96,3,100,3,104,3,108,3,112,3,116,3,120,3,124
+  .byt 3,128,3,132,3,136,3,140,3,144,3,148,3,152,3,156
+  .byt 3,160,3,164,3,168,3,172,3,176,3,180,3,184,3,188
+  .byt 3,192,3,196,3,200,3,204,3,208,3,212,3,216,3,220
+  .byt 3,224,3,228,3,232,3,236,3,240,3,244,3,248,3,252
+lf_icons:
+  .byt 0,0,0,0,0,0,1,0,1,0,1,0,1,0,0,1
+  .byt 0,0,0,0,0,0,0,128,0,128,0,128,0,128,0,0
+  .byt 1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,128,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,124,120,135,127,128,0,255,127,255
+  .byt 0,0,0,0,0,0,0,0,0,224,224,16,0,240,224,208
+  .byt 127,128,127,128,127,128,127,128,0,127,0,0,0,0,0,0
+  .byt 224,16,224,16,224,16,224,16,0,224,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,8,0,24,0,63,0,24,0,8,0
+  .byt 0,0,0,0,0,0,0,0,0,0,128,0,128,0,128,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,128,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,31,0,63,16,62,57,63,16
+  .byt 0,0,0,0,0,0,0,0,128,0,64,128,128,64,64,128
+  .byt 31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,63,0,63,16,61,58,63,16
+  .byt 0,0,0,0,0,0,0,0,192,0,192,0,64,128,192,0
+  .byt 63,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,63,0,63,16,62,57,63,16
+  .byt 0,0,0,0,0,0,0,0,192,0,192,0,64,128,192,0
+  .byt 63,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,63,0,63,31,63,31,63,0,61,18
+  .byt 0,0,0,0,0,0,128,0,128,0,128,0,128,0,128,0
+  .byt 59,60,63,16,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,63,0,63,31,63,31,63,0,61,18
+  .byt 0,0,0,0,0,0,128,0,128,0,128,0,128,0,128,0
+  .byt 59,60,63,16,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,12,0,12,0,4,4,4,4,63,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,0
+  .byt 63,16,63,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,128,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,15,0,15,0,8,0,8,0,57,0
+  .byt 0,0,0,0,0,0,192,0,192,0,64,0,64,0,192,0
+  .byt 57,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,2,0,10,0,42,0,63,0,42,0
+  .byt 0,0,0,0,0,0,0,0,0,0,128,0,192,0,128,0
+  .byt 10,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,31,0,55,8,63,0,63,24,62,25
+  .byt 0,0,0,0,0,0,0,0,128,0,64,128,192,0,192,0
+  .byt 63,0,31,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,62,0,63,28,63,31,63,17,63,31
+  .byt 0,0,0,0,0,0,0,0,0,0,128,0,128,0,128,0
+  .byt 63,17,63,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,128,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,31,0,63,16,62,57,63,16
+  .byt 0,0,0,0,0,0,0,0,128,0,64,128,128,64,64,128
+  .byt 31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,63,0,32,0,32,0,32,0,32,0
+  .byt 0,0,0,0,0,0,128,0,128,0,128,0,128,0,128,0
+  .byt 32,0,63,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,128,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,63,0,32,0,33,0,51,0,62,0
+  .byt 0,0,0,0,0,0,128,0,128,0,128,0,128,0,128,0
+  .byt 44,0,63,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 128,0,128,0,0,0,0,0,0,0,0,0,0,0,0,0
+lf_keys:
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0
+  .byt 0,0,0,0,0,0,0,0,128,0,128,0,68,0,78,0
+  .byt 0,0,0,0,17,0,9,0,2,0,0,0,59,0,8,0
+  .byt 0,0,64,0,80,0,251,0,64,0,72,0,252,0,163,0
+  .byt 0,0,159,0,137,0,234,0,132,0,155,0,228,0,159,0
+  .byt 0,0,128,0,0,0,0,0,3,0,2,0,194,0,2,0
+  .byt 0,0,0,0,0,0,0,0,192,0,32,0,36,0,46,0
+  .byt 0,0,0,0,1,0,17,0,9,0,1,0,1,0,58,0
+  .byt 0,0,0,0,251,0,2,0,242,0,18,0,82,0,82,0
+  .byt 0,0,0,0,255,0,0,0,0,0,124,0,68,0,68,0
+  .byt 0,0,0,0,128,0,128,0,130,0,130,0,129,0,129,0
+  .byt 0,0,0,0,0,0,0,0,32,0,32,0,68,0,78,0
+  .byt 0,0,8,0,4,0,63,0,4,0,31,0,18,0,9,0
+  .byt 0,0,128,0,64,0,248,0,64,0,240,0,16,0,32,0
+  .byt 0,0,66,0,36,0,255,0,145,0,255,0,145,0,255,0
+  .byt 0,0,0,0,0,0,0,0,2,0,2,0,1,0,1,0
+  .byt 0,0,0,0,0,0,0,0,32,0,32,0,68,0,78,0
+  .byt 0,0,0,0,8,0,11,0,8,0,40,0,40,0,47,0
+  .byt 0,0,128,0,65,0,249,0,75,0,73,0,73,0,249,0
+  .byt 0,0,8,0,4,0,63,0,132,0,63,0,4,0,31,0
+  .byt 0,0,8,0,4,0,191,0,132,0,159,0,146,0,137,0
+  .byt 0,0,128,0,64,0,248,0,64,0,240,0,16,0,32,0
+  .byt 0,0,66,0,36,0,255,0,145,0,255,0,145,0,255,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 1,0,3,0,2,0,2,0,2,0,0,0,0,0,0,0
+  .byt 68,0,224,0,36,0,46,0,36,0,0,0,0,0,0,0
+  .byt 8,0,9,0,10,0,20,0,35,0,0,0,0,0,0,0
+  .byt 164,0,36,0,28,0,2,0,253,0,0,0,0,0,0,0
+  .byt 132,0,191,0,132,0,132,0,4,0,0,0,0,0,0,0
+  .byt 3,0,194,0,2,0,2,0,3,0,0,0,0,0,0,0
+  .byt 196,0,32,0,36,0,46,0,196,0,0,0,0,0,0,0
+  .byt 10,0,8,0,9,0,20,0,35,0,0,0,0,0,0,0
+  .byt 34,0,82,0,138,0,2,0,251,0,0,0,0,0,0,0
+  .byt 68,0,124,0,0,0,0,0,255,0,0,0,0,0,0,0
+  .byt 128,0,129,0,129,0,130,0,130,0,0,0,0,0,0,0
+  .byt 132,0,64,0,68,0,46,0,36,0,0,0,0,0,0,0
+  .byt 0,0,63,0,3,0,13,0,49,0,0,0,0,0,0,0
+  .byt 64,0,248,0,67,0,32,0,24,0,0,0,0,0,0,0
+  .byt 144,0,16,0,255,0,16,0,16,0,0,0,0,0,0,0
+  .byt 0,0,128,0,192,0,0,0,0,0,0,0,0,0,0,0
+  .byt 132,0,128,0,132,0,142,0,132,0,0,0,0,0,0,0
+  .byt 40,0,40,0,8,0,9,0,14,0,0,0,0,0,0,0
+  .byt 65,0,67,0,161,0,17,0,11,0,0,0,0,0,0,0
+  .byt 132,0,39,0,36,0,60,0,195,0,0,0,0,0,0,0
+  .byt 0,0,191,0,3,0,13,0,177,0,0,0,0,0,0,0
+  .byt 64,0,248,0,67,0,32,0,24,0,0,0,0,0,0,0
+  .byt 144,0,16,0,255,0,16,0,16,0,0,0,0,0,0,0
+  .byt 0,0,128,0,192,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+lf_menu_keys:
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0
+  .byt 0,0,0,0,0,0,0,0,128,0,128,0,68,0,78,0
+  .byt 0,0,0,0,62,0,8,0,9,0,19,0,29,0,53,0
+  .byt 0,0,64,0,120,0,147,0,254,0,38,0,252,0,36,0
+  .byt 0,0,32,0,16,0,255,0,0,0,0,0,255,0,16,0
+  .byt 0,0,0,0,0,0,128,0,131,0,2,0,2,0,2,0
+  .byt 0,0,0,0,0,0,0,0,192,0,32,0,36,0,46,0
+  .byt 0,0,0,0,1,0,17,0,9,0,1,0,1,0,58,0
+  .byt 0,0,0,0,251,0,2,0,242,0,18,0,82,0,82,0
+  .byt 0,0,0,0,255,0,0,0,0,0,124,0,68,0,68,0
+  .byt 0,0,0,0,128,0,128,0,128,0,128,0,128,0,128,0
+  .byt 0,0,32,0,16,0,16,0,16,0,31,0,16,0,16,0
+  .byt 0,0,0,0,63,0,1,0,1,0,1,0,1,0,1,0
+  .byt 0,0,0,0,248,0,0,0,0,0,0,0,193,0,51,0
+  .byt 0,0,0,0,4,0,2,0,0,0,0,0,14,0,130,0
+  .byt 0,0,16,0,84,0,126,0,144,0,18,0,255,0,40,0
+  .byt 0,0,39,0,34,0,250,0,33,0,38,0,57,0,231,0
+  .byt 0,0,224,0,64,0,128,0,0,0,192,0,48,0,192,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 1,0,3,0,2,0,2,0,2,0,0,0,0,0,0,0
+  .byt 68,0,224,0,36,0,46,0,36,0,0,0,0,0,0,0
+  .byt 21,0,21,0,29,0,21,0,2,0,0,0,0,0,0,0
+  .byt 252,0,36,0,36,0,52,0,43,0,0,0,0,0,0,0
+  .byt 16,0,159,0,144,0,240,0,15,0,0,0,0,0,0,0
+  .byt 3,0,2,0,2,0,2,0,131,0,0,0,0,0,0,0
+  .byt 196,0,32,0,36,0,46,0,196,0,0,0,0,0,0,0
+  .byt 10,0,8,0,9,0,20,0,35,0,0,0,0,0,0,0
+  .byt 34,0,82,0,138,0,2,0,251,0,0,0,0,0,0,0
+  .byt 68,0,124,0,0,0,0,0,255,0,0,0,0,0,0,0
+  .byt 128,0,128,0,128,0,128,0,131,0,0,0,0,0,0,0
+  .byt 16,0,16,0,16,0,16,0,255,0,0,0,0,0,0,0
+  .byt 1,0,1,0,1,0,1,0,129,0,0,0,0,0,0,0
+  .byt 1,0,0,0,1,0,3,0,1,0,0,0,0,0,0,0
+  .byt 2,0,2,0,2,0,133,0,8,0,0,0,0,0,0,0
+  .byt 41,0,73,0,135,0,0,0,255,0,0,0,0,0,0,0
+  .byt 33,0,47,0,33,0,161,0,65,0,0,0,0,0,0,0
+  .byt 0,0,240,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+lf_edit_keys:
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0
+  .byt 0,0,0,0,0,0,0,0,128,0,128,0,68,0,78,0
+  .byt 0,0,0,0,11,0,10,0,18,0,19,0,48,0,19,0
+  .byt 0,0,0,0,248,0,11,0,8,0,248,0,64,0,249,0
+  .byt 0,0,64,0,32,0,255,0,64,0,95,0,129,0,2,0
+  .byt 0,0,0,0,0,0,128,0,3,0,2,0,2,0,2,0
+  .byt 0,0,0,0,0,0,0,0,192,0,32,0,36,0,46,0
+  .byt 0,0,0,0,63,0,18,0,30,0,18,0,18,0,30,0
+  .byt 0,0,0,0,0,0,250,0,9,0,136,0,138,0,81,0
+  .byt 0,0,8,0,4,0,36,0,21,0,4,0,63,0,32,0
+  .byt 0,0,0,0,0,0,128,0,0,0,0,0,128,0,128,0
+  .byt 0,0,32,0,16,0,16,0,16,0,31,0,16,0,16,0
+  .byt 0,0,0,0,63,0,1,0,1,0,1,0,1,0,1,0
+  .byt 0,0,0,0,248,0,0,0,0,0,0,0,193,0,51,0
+  .byt 0,0,4,0,2,0,2,0,0,0,12,0,4,0,132,0
+  .byt 0,0,2,0,255,0,146,0,186,0,146,0,254,0,130,0
+  .byt 0,0,68,0,34,0,251,0,34,0,253,0,169,0,98,0
+  .byt 0,0,0,0,0,0,224,0,64,0,64,0,128,0,64,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 1,0,3,0,2,0,2,0,2,0,0,0,0,0,0,0
+  .byt 68,0,224,0,36,0,46,0,36,0,0,0,0,0,0,0
+  .byt 16,0,16,0,17,0,22,0,16,0,0,0,0,0,0,0
+  .byt 67,0,225,0,81,0,73,0,65,0,0,0,0,0,0,0
+  .byt 4,0,127,0,4,0,4,0,12,0,0,0,0,0,0,0
+  .byt 3,0,130,0,2,0,2,0,3,0,0,0,0,0,0,0
+  .byt 196,0,32,0,36,0,46,0,196,0,0,0,0,0,0,0
+  .byt 18,0,18,0,30,0,50,0,3,0,0,0,0,0,0,0
+  .byt 80,0,32,0,96,0,145,0,10,0,0,0,0,0,0,0
+  .byt 63,0,32,0,191,0,32,0,33,0,0,0,0,0,0,0
+  .byt 128,0,128,0,128,0,128,0,131,0,0,0,0,0,0,0
+  .byt 16,0,16,0,16,0,16,0,255,0,0,0,0,0,0,0
+  .byt 1,0,1,0,1,0,1,0,129,0,0,0,0,0,0,0
+  .byt 1,0,0,0,1,0,3,0,1,0,0,0,0,0,0,0
+  .byt 5,0,6,0,4,0,129,0,2,0,0,0,0,0,0,0
+  .byt 186,0,170,0,186,0,2,0,6,0,0,0,0,0,0,0
+  .byt 191,0,4,0,39,0,36,0,255,0,0,0,0,0,0,0
+  .byt 224,0,0,0,128,0,0,0,224,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+lf_page_codes:
+  .byt 107,97,107,98,107,99,107,100,107,101,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 108,103,108,104,108,105,108,106,108,107,108,108,108,109,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 108,119,108,120,108,121,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,110,97,110,98
+  .byt 110,99,110,100,110,101,110,102,110,103,110,104,110,105,110,106
+  .byt 110,107,110,108,110,109,110,110,110,111,110,112,110,113,110,114
+  .byt 110,115,110,116,110,117,110,118,110,119,110,120,110,121,110,122
+  .byt 111,97,111,98,111,99,111,100,111,101,111,102,111,103,111,104
+  .byt 111,105,111,106,111,107,111,108,111,109,111,110,111,111,111,112
+  .byt 111,113,111,114,111,115,111,116,111,117,111,118,111,119,111,120
+  .byt 111,121,111,122,112,97,112,98,112,99,112,100,112,101,112,102
+  .byt 112,103,112,104,112,105,112,106,112,107,112,108,112,109,112,110
+  .byt 112,111,112,112,112,113,112,114,112,115,112,116,112,117,112,118
+  .byt 112,119,112,120,112,121,112,122,113,97,113,98,113,99,113,100
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+  .byt 0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,118
+
+lp_asset_load:
+  .al : .xl : lda @lp_assets : and #255 : bne lp_asset_done
+  lda #$7975 : sta @MCU_PARAM
+  sep #$20 : .as : php : sei : lda #0 : sta @$004200 : sta @SNES_CMD
+  lda #CMD_LOAD_LANG : sta @MCU_CMD : jsl @WRAM_WAIT_MCU
+  rep #$30 : .al : .xl : ldx #0 : ldy #$a000 : lda #23807 : mvn $f5,$d0
+  ldx #23808 : ldy #0 : lda #14513 : mvn $f6,$d0
+  sep #$20 : .as : lda #$f5 : pha : plb
+  sep #$20 : .as : lda @$004210 : lda #$81 : sta @$004200 : plp
+  lda #1 : sta @lp_assets : rep #$20 : .al
+lp_asset_done:
+  rts
+
+; show_menu 原表决定文字、设置值、禁用状态和操作。这里仅负责大字视图。
+lp_capture_text:
+  php : rep #$30 : .al : .xl : pha : phx : phy
+  sep #$20 : .as : lda ls_on : bne lp_capture_end
+  lda lp_generic : beq lp_regular_print
+  lda #1 : sta lp_dirty
+lp_regular_print:
+  lda lp_role : bne lp_has_role
+  lda lp_edit : beq lp_capture_end
+  lda print_y : cmp lp_edit_y : bne lp_capture_end
+  lda #1 : sta lp_dirty
+  lda #2
+lp_has_role:
+  cmp #1 : bne lp_value_slot
+  rep #$20 : .al : lda lp_caprow : and #7 : xba : tax
+  sep #$20 : .as : lda #0 : sta @$f58080,x
+  lda print_pal : sta @$f58800,x : bra lp_copy
+lp_value_slot:
+  rep #$20 : .al : lda lp_caprow : and #7 : xba : ora #$80 : tax
+lp_copy:
+  rep #$20 : .al : lda print_src : sta print_ptr
+  sep #$20 : .as : lda print_bank : sta print_ptr+2 : ldy #0
+lp_copy_loop:
+  lda [print_ptr],y : sta @$f58000,x : beq lp_capture_end
+  iny : inx : cpy #126 : bcc lp_copy_loop
+  lda #0 : sta @$f58000,x
+lp_capture_end:
+  rep #$30 : .al : .xl : ply : plx : pla : plp : rtl
+
+; 把 Plus 语言包的双字节字形编号还原为 Unicode，用当前显示语言的原表。
+lp_next:
+  .al : .xl
+  lda [longptr],y : iny : and #255
+  cmp #128 : bcc lp_dec_out
+  cmp #$fa : bcs lp_encoded
+  asl : tax : lda @$f5d200,x : rts
+lp_encoded:
+  sec : sbc #$fa : xba : lsr : sta lf_bits
+  lda [longptr],y : and #255 : cmp #128 : bcc lp_bad_char
+  iny : and #127 : ora lf_bits : cmp #640 : bcs lp_bad_char
+  asl : tax : lda @cur_lang : and #255 : cmp #8 : beq lp_japanese
+  lda @$f5c800,x : rts
+lp_japanese:
+  lda @$f5cd00,x : rts
+lp_bad_char:
+  lda #$25a1
+lp_dec_out:
+  rts
+
+lp_tick:
+  php : rep #$30 : .al : .xl : pha : phx : phy : phb : phd
+  pea $0000 : pld
+  sep #$20 : .as : lda #$f5 : pha : plb
+  lda @lp_on : beq lp_tick_out
+  lda @cf_busy : bne lp_tick_out
+  stz lp_used
+  lda @listsel_sel : cmp @lp_previous : beq lp_check_dirty
+  lda #0 : sta @lp_help_scroll : sta @lp_help_scroll+1 : sta @lp_help_full
+  bra lp_draw
+lp_check_dirty:
+  lda @lp_dirty : bne lp_draw
+  lda @menu_top : cmp @lp_prev_top : beq lp_tick_out
+lp_draw:
+  stz lp_single
+  lda @lp_generic : bne lp_full_draw
+  lda @lp_edit : beq lp_check_full
+  lda @cf_active : beq lp_full_draw
+  lda #1 : sta lp_single : bra lp_partial_draw
+lp_check_full:
+  lda @lp_dirty : bne lp_full_draw
+  lda @menu_top : cmp @lp_prev_top : bne lp_full_draw
+lp_partial_draw:
+  lda #4 : sta @cf_kind : lda @cf_bank : sta @cf_next_bank
+  bra lp_save_focus
+lp_full_draw:
+  lda #0 : sta @cf_kind
+  lda @cf_bank : eor #1 : sta @cf_next_bank
+lp_save_focus:
+  lda #0 : sta @lp_dirty : sta @cf_goal
+  lda @listsel_sel : sta @lp_previous
+  lda @menu_top : sta @lp_prev_top
+  rep #$20 : .al
+  lda @longptr : pha : lda @longptr+2 : pha
+  lda @print_src : pha : lda @print_bank : pha
+  lda #2 : sta lf_end : stz lf_row : stz lp_used
+  lda @lp_generic : and #255 : beq lp_table_menu : jmp lg_draw
+lp_table_menu:
+  lda #1 : sta lf_encoding
+  lda lp_single : and #255 : beq lp_many
+  lda @lp_caprow : and #255 : inc : sta lf_row : jmp lp_options
+lp_many:
+  lda @cf_kind : and #255 : beq lp_full_rows
+  lda #8 : sta lf_row : jmp lp_description
+lp_full_rows:
+  ldy #1 : jsr lp_resolve
+  lda #$0800 : sta lf_palette : jsr lf_begin
+  lda #14 : sta lf_x : lda #242 : sta lf_limit : stz lf_skip : jsr lf_text
+  jsr lp_frame : jsr lp_topline
+  inc lf_row
+lp_options:
+  stz lf_palette
+  lda lf_row : dec : xba : tax
+  sep #$20 : .as : lda @$f58800,x : rep #$20 : .al : and #7 : xba : asl : asl : sta lf_palette
+  jsr lf_begin : jsr lp_frame
+  lda @menu_vis : and #255 : cmp lf_row : bcc lp_option_done
+  lda lf_row : dec : xba : clc : adc #$8080 : sta @longptr
+  lda #$f5 : sta @longptr+2
+  ldy #0 : stz lp_value_width
+lp_measure:
+  jsr lp_next : cmp #2 : bcc lp_measured
+  phy : jsr lf_lookup : clc : adc lp_value_width : sta lp_value_width : ply
+  bra lp_measure
+lp_measured:
+  lda lp_value_width : cmp #103 : bcc lp_width_ok
+  lda #102 : sta lp_value_width
+lp_width_ok:
+  lda #244 : sec : sbc lp_value_width : sta lp_value_x
+  sta lf_x : lda #244 : sta lf_limit : stz lf_skip : jsr lf_text
+  lda lp_value_width : beq lp_label_only
+  lda lp_value_x : lsr : lsr : lsr : asl : clc : adc lf_map : tax
+  lda #$0400 : ora lf_palette : sta lp_val_pal
+lp_value_color:
+  lda !LP_BUF,x : and #$e3ff : ora lp_val_pal : sta !LP_BUF,x
+  lda !LP_BUF+64,x : and #$e3ff : ora lp_val_pal : sta !LP_BUF+64,x
+  inx : inx : txa : sec : sbc lf_map : cmp #62 : bcc lp_value_color
+  lda lp_value_x : sec : sbc #6 : bra lp_label_limit
+lp_label_only:
+  lda #244
+lp_label_limit:
+  sta lf_limit : lda lf_row : dec : xba : clc : adc #$8000 : sta @longptr
+  lda #14 : sta lf_x : jsr lf_text
+lp_option_done:
+  lda lp_single : and #255 : beq lp_more_rows
+  stz lf_encoding : jmp lp_pack_done
+lp_more_rows:
+  inc lf_row : lda lf_row : cmp #8 : bcc lp_options
+  ; 选择项描述地址在原表的 header + sel*23 + 11，包含实时语言派发。
+lp_description:
+  lda @listsel_sel : and #255 : sta lp_used : asl : asl : asl
+  sta lp_value_x : asl : clc : adc lp_value_x : sec : sbc lp_used : clc : adc #15 : tay
+  jsr lp_resolve
+  lda @lp_help_full : and #255 : beq +
+  jsr lp_help_fields
++
+  lda @lp_help_scroll : sta lp_help_skip
+lp_skip_help:
+  lda lp_desc_addr : beq lp_help_start
+  lda lp_help_skip : beq lp_help_start
+  dec lp_help_skip
+  jsr lp_skip_help_line : bcc lp_help_end_skip
+  tya : clc : adc @longptr : sta @longptr : bra lp_skip_help
+lp_help_end_skip:
+  stz lp_desc_addr
+lp_help_start:
+  stz lp_used
+lp_help:
+  stz lf_palette : jsr lf_begin : jsr lp_frame
+  lda lf_row : cmp #8 : bne lp_help_text : jsr lp_topline
+lp_help_text:
+  lda lp_desc_addr : beq lp_help_done
+  lda #14 : sta lf_x : lda #244 : sta lf_limit : stz lf_skip
+  jsr lf_text : bcc lp_help_end
+  ; 裁切返回完整字符的起始字节，下一行继续消费该字符。
+  tya : clc : adc @longptr : sta @longptr : bra lp_help_done
+lp_help_end:
+  stz lp_desc_addr
+lp_help_done:
+  inc lf_row : lda lf_row : cmp #11 : bcc lp_help
+  lda lp_desc_addr : beq +
+  lda #1
++ sep #$20 : .as : sta @lp_help_more : rep #$20 : .al
+  stz lf_encoding : lda @cf_kind : and #255 : bne lp_pack_done
+  jsr lf_footer
+lp_pack_done:
+  ldx lf_end : lda #0 : sta !LP_BUF,x
+  stz lf_sparse : jsr lf_dma_list
+  pla : sta @print_bank : pla : sta @print_src
+  pla : sta @longptr+2 : pla : sta @longptr
+  lda #0 : sta @cf_packet
+  sep #$20 : .as
+  ; 换页包已就绪，选择条交给真正切换显示页的那次 NMI。
+  lda @lp_opening : beq lp_upload_begin : lda #2 : sta @lp_opening
+lp_upload_begin:
+  lda #1 : sta @cf_busy
+lp_tick_out:
+  pld : plb : rep #$30 : .al : .xl : ply : plx : pla : plp : rtl
+
+lp_resolve:
+  lda [desc_menu_ptr],y : sta @print_src : sta lp_desc_addr : beq lp_no_text
+  iny : iny : sep #$20 : .as : lda [desc_menu_ptr],y : sta @print_bank
+  jsl @lp_resolve_native
+  rep #$20 : .al : lda @print_src : sta @longptr
+  lda @print_bank : and #255 : sta @longptr+2
+lp_no_text:
+  rts
+
+; 查看完整文字时，把选中项的名称和值放到说明开头，沿用同一换行及滚动。
+lp_help_fields:
+  lda @longptr : pha : lda @longptr+2 : pha
+  lda @listsel_sel : sec : sbc @menu_top : and #255 : xba : ora #$8000 : sta @longptr
+  lda #$f5 : sta @longptr+2
+  ldx #$e800
+  jsr lp_help_copy
+  lda @longptr : ora #$0080 : sta @longptr
+  tay : lda !0,y : and #255 : beq lp_help_field_desc
+  sep #$20 : .as : lda #32 : sta !0,x : inx : rep #$20 : .al
+  jsr lp_help_copy
+lp_help_field_desc:
+  pla : sta @longptr+2 : pla : sta @longptr
+  lda lp_desc_addr : beq lp_help_field_end
+  sep #$20 : .as : lda #32 : sta !0,x : inx : rep #$20 : .al
+  jsr lp_help_copy
+lp_help_field_end:
+  sep #$20 : .as : stz !0,x : rep #$20 : .al
+  lda #$e800 : sta @longptr : sta lp_desc_addr
+  lda #$f5 : sta @longptr+2 : rts
+lp_help_copy:
+  ldy #0
+  sep #$20 : .as
+- lda [longptr],y : beq +
+  cpx #$ebfe : bcs +
+  sta !0,x : inx : iny : bra -
++ rep #$20 : .al : rts
+
+; 以正文实际字宽跳过一行，双字节字形由 lf_next 完整消费。
+lp_skip_help_line:
+  ldy #0 : stz lp_help_width
+lp_skip_help_char:
+  sty lf_char_at
+  jsr lf_next : cmp #2 : bcc lp_skip_help_done
+  phy : jsr lf_lookup : ply
+  clc : adc lp_help_width : cmp #231 : bcs lp_skip_help_over
+  sta lp_help_width : bra lp_skip_help_char
+lp_skip_help_over:
+  ldy lf_char_at : sec : rts
+lp_skip_help_done:
+  clc : rts
+
+lp_frame:
+  ldx lf_raster : ldy #8
+lp_side_line:
+  lda #$0020 : ora !LP_BUF,x : sta !LP_BUF,x
+  lda #$0004 : ora !LP_BUF+496,x : sta !LP_BUF+496,x
+  lda #$0020 : ora !LP_BUF+512,x : sta !LP_BUF+512,x
+  lda #$0004 : ora !LP_BUF+1008,x : sta !LP_BUF+1008,x
+  inx : inx : dey : bne lp_side_line
+  lda lf_row : cmp #10 : bne lp_frame_out
+  lda lf_raster : clc : adc #522 : bra lp_rule
+lp_topline:
+  lda lf_raster
+lp_rule:
+  tax : lda #$003f : sta !LP_BUF,x : ldy #30
+lp_rule_loop:
+  txa : clc : adc #16 : tax : lda #$00ff : sta !LP_BUF,x
+  dey : bne lp_rule_loop
+  lda #$00fc : sta !LP_BUF+16,x
+lp_frame_out:
+  rts
+
+lp_set_bar:
+  .as : .xl
+  lda @lp_generic : beq lp_option_bar
+  lda @bar_yl : cmp #$ff : beq lp_hide_bar
+  lda @lg_screen_sel : cmp #11 : bcs lp_hide_bar
+  lda @lg_bar_left : sta $2126 : lda @lg_bar_right : sta $2127 : rtl
+lp_hide_bar:
+  lda #$ff : sta $2126 : stz $2127 : rtl
+lp_option_bar:
+  lda @lp_edit : beq lp_whole_bar
+  lda #184 : bra lp_bar_left
+lp_whole_bar:
+  lda #6
+lp_bar_left:
+  sta $2126 : lda #249 : sta $2127 : rtl
+
+; 在恢复官方处理器的原画面后才进入子菜单、功能页或返回父菜单。
+lp_close:
+  php : phb : sep #$20 : .as : rep #$10 : .xl : lda #0 : pha : plb
+  stz lp_on : stz lp_role : stz lp_edit : stz lp_generic : stz ls_on
+  stz lp_opening
+  stz lp_help_scroll : stz lp_help_scroll+1 : stz lp_help_more : stz lp_help_full : stz lg_manual
+  stz $4200 : stz $420c : lda #$80 : sta $2100
+  stz cf_active : stz cf_busy : stz cf_distance : stz cf_saved_valid : stz cf_spare_valid
+  lda #5 : sta hdma_mode+3 : lda #$13 : sta $212c : sta $212d
+  lda hdma_math+7 : and #$fb : sta hdma_math+7
+  lda hdma_math+10 : and #$fb : sta hdma_math+10
+  lda hdma_math+13 : and #$fb : sta hdma_math+13
+  jsl @cf_restore_normal
+  lda cur_bright : sta $2100 : plb : plp : rtl
+
+; 采用原窗口保存和输入逻辑。没有 show_menu 表的窗口从两层原图块缓冲
+; 还原字号无关的字符，按 38 个半角字换行，跟随当前活动行。
+lg_tick:
+  php : rep #$30 : .al : .xl : pha : phx : phy : phb : phd
+  pea $0000 : pld : sep #$20 : .as : lda #$7e : pha : plb
+  lda lp_on : beq lg_maybe
+  lda lp_generic : beq lg_out
+  lda bar_yl : cmp lp_prev_bar : beq lg_poll
+  sta lp_prev_bar : stz lg_manual : lda #1 : sta lp_dirty : bra lg_poll
+lg_maybe:
+  lda screen_dma_disable : bne lg_out
+  ldx window_stack_head : cpx #$ffff : beq lg_out
+  lda window_w : cmp #4 : bcc lg_out
+  lda window_h : cmp #3 : bcc lg_out
+  lda #1 : sta lp_generic : sta lp_on : sta lp_dirty
+lg_poll:
+  jsl @lp_tick
+lg_out:
+  pld : plb : rep #$30 : .al : .xl : ply : plx : pla : plp : rtl
+
+lg_pop:
+  php : rep #$20 : .al : pha : lda @lp_generic : and #255 : beq lg_pop_out
+  phx : phy : jsl @lp_close : ply : plx
+lg_pop_out:
+  pla : plp : rtl
+
+; Select + 方向键读取溢出的文字，普通方向键继续交给原有列表或对话框。
+lg_keys:
+  php : rep #$20 : .al : pha
+  lda @pad1mem : bit #$2000 : beq lg_keys_out
+  lda @ls_on : and #255 : bne lg_keys_out
+  lda @lp_on : and #255 : beq lg_keys_out
+  lda @lp_edit : and #255 : bne lg_keys_out
+  lda @lp_generic : and #255 : beq lg_help_keys
+  lda @pad_up : and #255 : beq lg_key_down
+  lda @lg_scroll : beq lg_clear_arrows
+  dec : bra lg_change
+lg_key_down:
+  lda @pad_down : and #255 : beq lg_keys_out
+  lda @lg_scroll : cmp @lg_maximum : bcs lg_clear_arrows
+  inc
+lg_change:
+  sta @lg_scroll
+  sep #$20 : .as : lda #1 : sta @lg_manual : bra lg_key_used
+lg_help_keys:
+  .al
+  lda @pad_up : and #255 : beq lg_help_down
+  lda @lp_help_scroll : bne lg_help_up
+  lda @lp_help_full : and #255 : beq lg_keys_out
+  sep #$20 : .as : lda #0 : sta @lp_help_full : bra lg_key_used
+lg_help_up:
+  .al
+  dec : bra lg_help_position
+lg_help_down:
+  .al
+  lda @pad_down : and #255 : beq lg_keys_out
+  lda @lp_help_full : and #255 : bne lg_help_next
+  sep #$20 : .as : lda #1 : sta @lp_help_full : bra lg_key_used
+lg_help_next:
+  .al
+  lda @lp_help_more : and #255 : beq lg_clear_arrows
+  lda @lp_help_scroll : inc
+lg_help_position:
+  .al
+  sta @lp_help_scroll : sep #$20 : .as
+lg_key_used:
+  lda #1 : sta @lp_dirty
+lg_clear_arrows:
+  sep #$20 : .as
+  lda #0 : sta @pad_up : sta @pad_down
+lg_keys_out:
+  rep #$20 : .al : pla : plp : rtl
+
+; 返回 00、一个单字节、或高字节为 CJK 前导的双字节。
+lg_cell:
+  lda lg_col : and #$fffe : clc : adc lg_src : tax
+  lda lg_col : lsr : bcs lg_bg1
+  lda @BG2_TILE_BUF,x : and #$03ff : cmp #512 : bcc lg_font
+  cmp #640 : bcc lg_space : cmp #768 : bcs lg_b2_hi
+  sec : sbc #640 : bra lg_b2_slot
+lg_b2_hi:
+  cmp #896 : bcc lg_space : sec : sbc #768
+lg_b2_slot:
+  tax : lda @CJK2_S2G,x : bra lg_glyph
+lg_bg1:
+  lda @BG1_TILE_BUF,x : and #$03ff : cmp #512 : bcc lg_font
+  sec : sbc #512 : lsr : tax : lda @CJK_TILE_SLOT,x : and #255 : beq lg_space
+  dec : asl : tax : lda @CJK_S2G,x
+lg_glyph:
+  beq lg_space
+  dec : cmp #640 : bcs lg_space
+  cmp #7 : bcc lg_pair : cmp #128 : bcc lg_space
+lg_pair:
+  pha : and #127 : ora #128 : sta lg_trail : pla
+  lsr : lsr : lsr : lsr : lsr : lsr : lsr : clc : adc #$fa : xba : ora lg_trail
+  rts
+lg_font:
+  lsr : cmp #32 : bcc lg_space : rts
+lg_space:
+  lda #32 : rts
+
+lg_scan:
+  ; 构造、换行、去掉两侧原本用于居中的空格。每行 64 字节，含软换行。
+  lda @window_x : and #255 : inc : sta lg_left
+  clc : adc @window_w : and #255 : sec : sbc #2 : cmp #64 : bcc lg_right_ok : lda #64
+lg_right_ok:
+  sta lg_right : lda @window_y : and #255 : sta lg_y
+  clc : adc @window_h : and #255 : dec : cmp #32 : bcc lg_bottom_ok : lda #32
+lg_bottom_ok:
+  sta lg_bottom : stz lg_line : stz lg_focus
+lg_native_row:
+  lda lg_left : sta lg_col
+  lda lg_y : asl : asl : asl : asl : asl : asl : sta lg_src
+  lda lg_y : dec : sep #$20 : .as : cmp @bar_yl : rep #$20 : .al : bne lg_no_focus
+  lda lg_line : sta lg_focus : lda #1 : sta lg_target : bra lg_init_row
+lg_no_focus:
+  stz lg_target
+lg_init_row:
+  stz lg_count : stz lg_trim
+lg_char_loop:
+  lda lg_col : cmp lg_right : bcs lg_row_end
+  jsr lg_cell : sta lg_char
+  cmp #32 : bne lg_push
+  lda lg_count : beq lg_advance
+lg_push:
+  lda lg_count : bne lg_have_indent : lda lg_target : beq lg_have_indent
+  lda lg_col : sta lg_indent
+lg_have_indent:
+  lda lg_char : and #$ff00 : beq lg_narrow
+  lda lg_count : cmp #37 : bcs lg_new_line : bra lg_append
+lg_narrow:
+  lda lg_count : cmp #38 : bcc lg_append
+lg_new_line:
+  jsr lg_terminate : inc lg_line : stz lg_count : stz lg_trim
+lg_append:
+  lda lg_line : asl : asl : asl : asl : asl : asl : clc : adc lg_count : tax
+  lda lg_char : cmp #256 : bcc lg_last_byte
+  xba : sta !$e000,x : inx : inc lg_count : inc lg_col : lda lg_char
+lg_last_byte:
+  sep #$20 : .as : sta !$e000,x : rep #$20 : .al
+  inc lg_count : lda lg_char : cmp #32 : beq lg_advance
+  lda lg_count : sta lg_trim
+lg_advance:
+  inc lg_col : bra lg_char_loop
+lg_row_end:
+  lda lg_trim : bne lg_finish_native_row
+  lda lg_line : cmp #1 : bne lg_finish_native_row
+  lda @window_taddr : bne lg_next_native_row
+lg_finish_native_row:
+  jsr lg_terminate : inc lg_line
+lg_next_native_row:
+  inc lg_y
+  lda lg_y : cmp lg_bottom : bcc lg_native_row
+  lda lg_focus : cmp #11 : bcc lg_start_zero
+  sec : sbc #10 : sta lg_start : rts
+lg_start_zero:
+  stz lg_start : rts
+lg_terminate:
+  lda lg_line : asl : asl : asl : asl : asl : asl : clc : adc lg_trim : tax
+  sep #$20 : .as : stz !$e000,x : rep #$20 : .al : rts
+
+lg_draw:
+  lda @ls_on : and #255 : beq lg_scan_generic
+  jsr ls_wrap : bra lg_ready
+lg_scan_generic:
+  jsr lg_scan
+  lda lg_line : sec : sbc #11 : bcs +
+  lda #0
++ sta @lg_maximum
+  lda @lg_manual : and #255 : beq lg_follow_focus
+  lda @lg_scroll : bra lg_limit_top
+lg_follow_focus:
+  lda lg_start
+lg_limit_top:
+  cmp @lg_maximum : bcc +
+  lda @lg_maximum
++ sta lg_start : sta @lg_scroll
+lg_ready:
+  stz lf_row : lda #1 : sta lf_encoding
+lg_line_loop:
+  stz lf_palette : lda lf_row : bne lg_normal
+  lda #$0800 : sta lf_palette
+lg_normal:
+  jsr lf_begin : jsr lp_frame
+  lda lf_row : bne lg_body : jsr lp_topline
+  lda @window_taddr : beq lg_use_border_title : sta @print_src
+  sep #$20 : .as : lda @window_tbank : sta @print_bank : jsl @lp_resolve_native
+  rep #$20 : .al : lda @print_src : sta @longptr
+  lda @print_bank : and #255 : sta @longptr+2 : bra lg_paint
+lg_use_border_title:
+  lda #0 : bra lg_pick
+lg_body:
+  clc : adc lg_start
+lg_pick:
+  cmp lg_line : bcs lg_line_done
+  asl : asl : asl : asl : asl : asl : clc : adc #$e000 : sta @longptr
+  lda #$f5 : sta @longptr+2
+lg_paint:
+  lda #14 : sta lf_x : lda #244 : sta lf_limit
+  stz lf_skip : jsr lf_text
+lg_line_done:
+  inc lf_row : lda lf_row : cmp #11 : bcc lg_line_loop
+  lda @ls_on : and #255 : beq lg_position_bar
+  sep #$20 : .as : lda #0 : sta @lg_bar_left : sta @lg_bar_right
+  rep #$20 : .al : bra lg_finish
+lg_position_bar:
+  lda @bar_xl : and #255 : sec : sbc lg_indent : bcs lg_indent_ok : lda #0
+lg_indent_ok:
+  asl : sta lf_bits : asl : adc lf_bits : clc : adc #14 : cmp #243 : bcc lg_left_ok : lda #242
+lg_left_ok:
+  sta lg_left : sep #$20 : .as : sta @lg_bar_left : rep #$20 : .al
+  lda @bar_wl : and #255 : asl : sta lf_bits : asl : clc : adc lf_bits
+  clc : adc lg_left : cmp #249 : bcc lg_end_ok : lda #249
+lg_end_ok:
+  sep #$20 : .as : sta @lg_bar_right : rep #$20 : .al
+  lda lg_focus : sec : sbc lg_start
+  sep #$20 : .as : bcs + : lda #$ff
++ sta @lg_screen_sel
+  rep #$20 : .al
+lg_finish:
+  stz lf_encoding : jsr lf_footer : jmp lp_pack_done
+
+; 保留 Plus 格式化后的 14 条信息。大字页按实际字宽换行，并以显示行为单位滚动。
+#define LS_SOURCE $ec00
+#define LS_ROWS 14
+#define LS_WIDTH 230
+
+ls_open:
+  php : rep #$30 : .al : .xl : pha : phx
+  lda #0 : sta @ls_scroll : sta @ls_maximum
+  ldx #(LS_ROWS-1)*64
+  sep #$20 : .as
+- sta @$f50000+LS_SOURCE,x
+  rep #$20 : .al : txa : sec : sbc #64 : tax
+  sep #$20 : .as : lda #0 : bcs -
+  lda #1 : sta @ls_on : sta @lp_on : sta @lp_generic : sta @lp_dirty
+  rep #$30 : .al : .xl : plx : pla : plp : rtl
+
+ls_store:
+  ; A 为原版行号，print_src/print_bank 与 print_count 仍供原版绘制。
+  php : rep #$30 : .al : .xl : pha : phx : phy : phb : phd
+  pea $0000 : pld
+  and #255 : asl : asl : asl : asl : asl : asl : tax
+  sep #$20 : .as : lda #$7e : pha : plb
+  rep #$20 : .al
+  lda @print_src : sta print_ptr
+  lda @print_count : and #255 : tay
+  sep #$20 : .as : lda @print_bank : sta print_ptr+2
+  sty !ls_after
+  ldy #0
+  ; 只有文字发生变化时才重新排版。
+ls_copy_byte:
+  lda [print_ptr],y : cmp @$f50000+LS_SOURCE,x : beq +
+  sta @$f50000+LS_SOURCE,x : lda #1 : sta @lp_dirty
++
+  inx : iny : cpy !ls_after : bcc ls_copy_byte
+  lda @$f50000+LS_SOURCE,x : beq ls_store_out
+  lda #0 : sta @$f50000+LS_SOURCE,x
+  lda #1 : sta @lp_dirty
+ls_store_out:
+  pld : plb : rep #$30 : .al : .xl : ply : plx : pla : plp : rtl
+
+ls_keys:
+  php : rep #$20 : .al : pha
+  lda @pad_up : and #255 : beq ls_key_down
+  lda @ls_scroll : beq ls_key_out
+  dec : bra ls_position
+ls_key_down:
+  lda @pad_down : and #255 : beq ls_key_out
+  lda @ls_scroll : cmp @ls_maximum : bcs ls_key_out
+  inc
+ls_position:
+  sta @ls_scroll : sep #$20 : .as : lda #1 : sta @lp_dirty
+ls_key_out:
+  rep #$20 : .al : pla : plp : rtl
+
+ls_wrap:
+  lda #1 : sta lg_line : sta lf_encoding
+  stz ls_input
+ls_source_row:
+  lda ls_input : asl : asl : asl : asl : asl : asl : clc : adc #LS_SOURCE : sta @longptr
+  lda #$f5 : sta @longptr+2
+  ldy #0
+ls_new_row:
+  lda lg_line : asl : asl : asl : asl : asl : asl : sta ls_dst
+  stz lg_count : stz ls_width : stz ls_break_len
+ls_token:
+  sty ls_before
+  jsr lp_next : cmp #2 : bcc ls_end_input
+  cmp #32 : beq ls_space
+  phy : jsr lf_lookup : ply
+  clc : adc ls_width : cmp #LS_WIDTH+1 : bcs ls_overflow
+  sta ls_width
+  sty ls_after : ldy ls_before
+ls_copy_token:
+  lda ls_dst : clc : adc lg_count : tax
+  sep #$20 : .as : lda [longptr],y : sta !$e000,x
+  rep #$20 : .al : inc lg_count : iny : cpy ls_after : bcc ls_copy_token
+  bra ls_token
+ls_space:
+  ; 去掉用于窄字对齐的填充空格，保留字段之间的分隔。
+  lda [longptr],y : and #255 : cmp #32 : bne ls_after_spaces
+  iny : bra ls_space
+ls_after_spaces:
+  cmp #2 : bcc ls_end_input
+  lda lg_count : beq ls_token
+  sta ls_break_len : sty ls_break_src
+  phy : lda #32 : jsr lf_lookup : ply
+  clc : adc ls_width : cmp #LS_WIDTH+1 : bcs ls_break_row
+  sta ls_width
+  lda ls_dst : clc : adc lg_count : tax
+  sep #$20 : .as : lda #32 : sta !$e000,x
+  rep #$20 : .al : inc lg_count : bra ls_token
+ls_overflow:
+  lda ls_break_len : bne ls_break_word
+  ldy ls_before : bra ls_break_row
+ls_break_word:
+  sta lg_count : ldy ls_break_src
+ls_break_row:
+  jsr ls_end_row : jmp ls_new_row
+ls_end_input:
+  lda lg_count : beq ls_next_input
+  jsr ls_end_row
+ls_next_input:
+  inc ls_input : lda ls_input : cmp #LS_ROWS : bcs ls_clamp
+  jmp ls_source_row
+ls_clamp:
+  lda lg_line : sec : sbc #11 : bcs +
+  lda #0
++ sta @ls_maximum : cmp @ls_scroll : bcs +
+  sta @ls_scroll
++ lda @ls_scroll : sta lg_start : rts
+ls_end_row:
+  lda ls_dst : clc : adc lg_count : tax
+  sep #$20 : .as : stz !$e000,x
+  rep #$20 : .al : inc lg_line : rts

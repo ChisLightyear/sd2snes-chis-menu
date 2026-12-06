@@ -1,0 +1,497 @@
+.link page $c0
+
+version         .byt "                            v0.1",0
+zero            .word  0
+oamhide         .word  $f0f0   ; OAM fill: Y=$f0 (off-screen) hides every sprite
+oamlarge        .word  $aaaa   ; OAM hi-table fill: size=1 (16x16) + X bit8=0 for 4 sprites
+oamsmall        .word  $0000   ; OAM hi-table fill: size=0 (8x8) + X bit8=0 (small cover)
+bg2tile         .byt $20
+hdma_pal_src
+  .byt 56
+  .byt $00, $00
+  .byt 12
+  .byt $00, $00
+  .byt 12
+  .byt $00, $04
+  .byt 12
+  .byt $20, $08
+  .byt 12
+  .byt $40, $10
+  .byt 12
+  .byt $40, $14
+  .byt 12
+  .byt $60, $18
+  .byt 12
+  .byt $80, $20
+  .byt 12
+  .byt $80, $24
+  .byt 12
+  .byt $a0, $2c
+  .byt 12
+  .byt $c0, $30
+  .byt 12
+  .byt $e0, $34
+  .byt 12
+  .byt $e0, $3c
+  .byt 12
+  .byt $00, $41
+  .byt 12
+  .byt $20, $49
+  .byt $00
+  ; pad to the 55-byte region size: main.a65 DMAs a fixed #55 into the
+  ; hdma_pal WRAM buffer, and HDMA stops at the $00 above, so these are
+  ; never fetched -- they only keep the region (and theme_slot_max[4]) at 55.
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00
+
+; The game info screen and the in-game menu have a gradient of their own (slot 20 of a .thm):
+; a theme without it uses its menu gradient here too (theme_apply copies it). Same format and
+; size as hdma_pal_src.
+hdma_pal_gi_src
+  .byt 56
+  .byt $00, $00
+  .byt 12
+  .byt $00, $00
+  .byt 12
+  .byt $00, $04
+  .byt 12
+  .byt $20, $08
+  .byt 12
+  .byt $40, $10
+  .byt 12
+  .byt $40, $14
+  .byt 12
+  .byt $60, $18
+  .byt 12
+  .byt $80, $20
+  .byt 12
+  .byt $80, $24
+  .byt 12
+  .byt $a0, $2c
+  .byt 12
+  .byt $c0, $30
+  .byt 12
+  .byt $e0, $34
+  .byt 12
+  .byt $e0, $3c
+  .byt 12
+  .byt $00, $41
+  .byt 12
+  .byt $20, $49
+  .byt $00
+  ; pad to the 55-byte region size: main.a65 DMAs a fixed #55 into the
+  ; hdma_pal WRAM buffer, and HDMA stops at the $00 above, so these are
+  ; never fetched -- they only keep the region (and theme_slot_max[4]) at 55.
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00
+
+hdma_cg_addr_src
+  .byt $f0
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $f0
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00, $00, $00, $00, $00, $00, $00, $00
+  .byt $00
+hdma_mode_src   .byt 56, $03, $01, $05, $00
+hdma_bg1scroll_src
+  .byt 56
+  .byt $00, $00, $ff, $03
+  .byt 127
+  .byt $fc, $00, $0d, $00
+  .byt 24
+  .byt $fc, $00, $0d, $00
+  .byt 1
+  .byt $fc, $00, $0f, $00
+  .byt $00
+hdma_bg2scroll_src
+  .byt 56
+  .byt $ff, $03
+  .byt 127
+  .byt $0d, $00
+  .byt 24
+  .byt $0d, $00
+  .byt 1
+  .byt $0f, $00
+  .byt 0
+
+; colors (sd2snes+ default):
+; upper border: + #5400ff -> 10,0,31
+; selection bar:+ #5400ff -> 10,0,31
+; lower border: 1/2 #5400ff
+; NB: the two COLDATA bytes below that differ from the classic look (offsets 5 and
+; 11) are overwritten every time by set_bar_color (ui.a65) out of
+; hdma_bar_color_src, so this block's real contribution is offsets 6..18. Kept in
+; sync with the theme anyway so a .thm round-trip through here is faithful.
+hdma_math_src
+  .byt 1 ; these are filled in...
+  .byt $00, $2a
+  .byt 1 ; ...to move the color bar
+  .byt $00, $40
+  .byt 1
+  .byt $23, $9f   ; $2131: BG1+BG2+backdrop color math (OBJ bit cleared so the
+  .byt 7          ;        cover sprites stay OPAQUE over the selection bar)
+  .byt $23, $00
+  .byt 1
+  .byt $63, $00
+  .byt 1
+  .byt $00, $e0
+  .byt 0
+
+hdma_bar_color_src
+  .byt $2a, $40, $9f, $00 ; normal color
+  .byt $36, $40, $8a, $00 ; highlight color (active editing)
+
+oam_data_l
+  .byt 88, 56, 0, $08
+  .byt 96, 56, 1, $08
+  .byt 104, 56, 2, $08
+  .byt 112, 56, 3, $08
+  .byt 120, 56, 4, $08
+  .byt 128, 56, 5, $08
+  .byt 136, 56, 6, $08
+  .byt 88, 64, 7, $08
+  .byt 96, 64, 8, $08
+  .byt 104, 64, 9, $08
+  .byt 112, 64, 10, $08
+  .byt 88, 72, 14, $08
+  .byt 96, 72, 15, $08
+  .byt 157, 56, 21, $0a
+  .byt 172, 56, 22, $0c
+  .byt 180, 56, 23, $0c
+  .byt 172, 64, 24, $0c
+  .byt 172, 72, 26, $0c
+  .byt 172, 80, 28, $0c
+  .byt 172, 88, 30, $0c
+  .byt 172, 96, 32, $0c
+  .byt 194, 56, 34, $0e
+  .byt 194, 64, 35, $0e
+  .byt 194, 72, 36, $0e
+oam_data_h
+  .byt 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+space64
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $20, $20, $20, $20, $20, $20, $20, $20
+  .byt $00
+
+text_dirmark    .byt " <dir>", 0
+window_nw       .byt 20
+window_ne       .byt 21
+window_sw       .byt 22
+window_se       .byt 23
+window_nh       .byt 24
+window_sh       .byt 25
+window_wv       .byt 26
+window_ev       .byt 27
+window_tl       .byt 28
+window_tr       .byt 29
+time_win_x      .byt 20
+time_win_y      .byt 17
+time_win_w      .byt 25
+time_win_h      .byt 3
+main_win_x      .byt 18
+main_win_y      .byt 11
+main_win_w      .byt 27
+main_win_h      .byt 13
+sysinfo_win_x   .byt 10
+sysinfo_win_y   .byt 9
+sysinfo_win_w   .byt 43
+sysinfo_win_h   .byt 17
+last_win_x      .byt 2
+last_win_y      .byt 12
+last_win_w      .byt 60
+
+text_ellipse                      .byt 127, 128, 0
+text_empty                        .byt 0                 ; empty string -> draw_window draws no title
+text_lang_en                      .byt "English", 0
+text_lang_ptbr                    .byt "Portugu", 135, "s", 0
+text_lang_es                      .byt "Espa", 154, "ol", 0
+text_lang_de                      .byt "Deutsch", 0
+text_lang_fr                      .byt "Fran", 141, "ais", 0
+text_lang_it                      .byt "Italiano", 0
+text_lang_ru                      .byt 80, 121, 99, 99, 207, 205, 206, 0
+text_lang_nl                      .byt "Nederlands", 0
+text_lang_ja                      .byt 250, 131, 250, 132, 250, 134, 0
+text_lang_zh                      .byt 250, 133, 250, 129, 250, 128, 250, 130, 0
+; ---- In-game TAB menu HELP screen (SELECT at the tab-bar level). These are the ENGLISH
+;      base; the per-language dicts (utils/lang_*.py) carry the translations. build_const.py
+;      DROPS every text_igm_* label from the menu link (the menu never renders them); the
+;      SEPARATE generator utils/gen_igmenu_lang.py re-reads THESE labels + the same dicts to
+;      emit igmenu_lang.i65 (font-encoded tables) linked into igmenu.bin ($C8).
+;      Keep the label set in lockstep with HELP_LABELS in gen_igmenu_lang.py and the
+;      IGM_HP_* indices in snes/ighelp.i65 (same count + order).
+;      The shortcut lines carry the ACTION only: the button combo next to each one is
+;      rendered at run time from the word the firmware published for THIS game
+;      (ig_combo_draw), so a per-game savestate combo or a custom menu combo shows as it
+;      really is. Action labels are capped at 24 columns (value column starts at 32).
+; ---- D-pad direction names used INSIDE a rendered combo (ig_combo_draw). The other button
+;      names (A B X Y L R Start Select) are printed on the pad and stay neutral ASCII in
+;      snes/ighelp.i65. Capped at 8 columns. Lockstep with KEYS_LABELS in
+;      gen_igmenu_lang.py, ORDER Up/Down/Left/Right (= pad word bits $0800/$0400/$0200/$0100).
+; ---- In-game TAB menu STATES tab (Phase 3). ENGLISH base; per-language dicts carry
+;      the translations. build_const.py pools them into $C1 (menu never renders them),
+;      gen_igmenu_lang.py re-reads THESE + the dicts to emit igm_states_tbl in
+;      igmenu_lang.i65 ($C2). Lockstep with STATES_LABELS in gen_igmenu_lang.py and the
+;      IGM_ST_* indices in igmenu.a65 (same count + order). Column layout in igmenu.a65
+;      caps the slot word (text_igm_st_slot) at 8 cols -- guarded in gen_igmenu_lang.py.
+; ---- In-game TAB menu tab-bar labels (i18n). ENGLISH base; per-language dicts carry the
+;      translations. gen_igmenu_lang.py re-reads THESE + the dicts to emit igm_tab_tbl in
+;      igmenu_lang.i65 ($C2), read by igmenu.a65's tab bar. Lockstep with TAB_LABELS in
+;      gen_igmenu_lang.py (same count + order; tab order is 0=Cheats 1=Savestates 2=Saves
+;      3=Guides 4=Help). Capped at 10 encoded cols (IGM_TAB_FIELD in igmenu.a65) -- guarded
+;      in gen_igmenu_lang.py (TAB_LABEL_MAX).
+; ---- In-game TAB menu SAVES tab (Phase 4, status-only). ENGLISH base; per-language dicts
+;      carry the translations. gen_igmenu_lang.py re-reads THESE + the dicts to emit
+;      igm_saves_tbl in igmenu_lang.i65 ($C2), read by igmenu.a65's SAVES tab. Lockstep
+;      with SAVES_LABELS + the IGM_SV_* indices in igmenu.a65 (same count + order). Field
+;      labels (file/size/write/autosave) capped at 14 encoded cols in gen_igmenu_lang.py so
+;      label + value never collide; status tokens capped at 24; centered lines <= overlay.
+; CICLO 2 SRAM multi-slot selector (SAVES tab when EnableSramSlots on). slot word <=8 cols.
+; ---- In-game TAB menu MANUAL tab (Phase 5, image viewer). ENGLISH base; per-language dicts
+;      carry the translations. gen_igmenu_lang.py re-reads THESE + the dicts to emit
+;      igm_manual_tbl in igmenu_lang.i65 ($C2), read by igmenu.a65's MANUAL tab. Lockstep
+;      with MANUAL_LABELS + the IGM_MN_* indices in igmenu.a65 (same count + order).
+; CICLO 2 multi-guide extras: fallback title word ("GUIDE N") + guide-list header.
+; document-type labels for an official GameDB doc — chosen by the `.man` header slug (title[0]=1..5).
+; Lockstep with IGM_MN_SLUG_* in igmenu.a65 and MANUAL_TYPE_SLUG_ID in the gamedb.
+; ---- In-game TAB menu TRAINER tab (RAM search). ENGLISH base; per-language dicts carry
+;      the translations. gen_igmenu_lang.py re-reads THESE + the dicts to emit
+;      igm_trainer_tbl in igmenu_lang.i65 (bank $C8), read by snes/trainer.i65.
+;      Lockstep with TRAINER_LABELS + the IGM_TR_* indices in trainer.i65 (same count
+;      + order). The tab body is a 36-column window (frame x=13 w=38), so field labels
+;      are capped at 16 encoded cols and their values at 14 (they never collide);
+;      actions at 22 and centered messages at 36 -- all guarded in gen_igmenu_lang.py.
+
+
+
+
+
+
+
+
+; the saves screen (snes/saves.a65); its rows are built from these and the firmware's dates
+
+
+
+; cheat editor (snes/cheatedit.a65): the translated labels it needs; everything else it
+; prints is either reused (text_save, text_add, text_filesel_context_delete_file,
+; text_cheat_none_title, text_pcm_nosup) or language-neutral data in bank $C1.
+; the editor's and the keyboard's button hints (bottom border, keys in green by hint_keys)
+
+; delete-confirmation dialog (see confirm_delete in filesel.a65)
+
+
+; game-load error popup (game_handshake_error -> show_error_msg). line 1 = this
+; template (chosen by MCU_ERR_CODE), line 2 = the raw basename/chip from the MCU
+; ($FF1001). Keep <= 26 cols (text_err_ budget in build_const.py WIDTH_LIMITS).
+; card-overlay popup (snes/ovlwarn.a65), line 1 when ovl1.* is on the card but refused (corrupt or
+; from another firmware build); line 2 = the file name. Lives in bank $C3's pool (FM_PREFIXES).
+; System Information row 4 when the firmware runs without ovl1 (SI2_F_NOOVL,
+; sysinfo_render.a65); also bank $C3's pool. <= 40 cols (text_ovl_sysinfo in WIDTH_LIMITS).
+; experimental-core warning (snes/expwarn.a65): two lines of the Yes/No box, <= 40 cols each
+text_system         .byt "CPU/PPU1/PPU2: a/b/c        VMode: x0Hz",0
+
+; System Information screen templates.  The MCU publishes BINARY values in
+; SYSINFO_BLK and snes/sysinfo_render.a65 composes each line from these, so the
+; firmware carries no localized text at all.  The raw bytes $02..$16 are the
+; PLACEHOLDERS listed in si_fmt_tbl (in a translation they are written {2}..{22});
+; byte 34 is a literal quote and 127,128 the animated ellipsis.  Placeholders start
+; at $02 because hiprint treats BOTH $00 and $01 as end-of-string.
+; build_const.py checks that every translation carries the SAME multiset of
+; placeholders as the English base, so a dropped or duplicated one fails the build.
+; Budget: 40 columns after substitution (WIDTH_LIMITS caps the template at 40 too).
+
+; --- RAM connection test screen (snes/memtest.a65) ---------------------------
+; Two families with different width budgets (build_const.py WIDTH_LIMITS):
+;   text_mtl_*  WHOLE lines, 40 columns.
+;   text_mt_*   FRAGMENTS appended after a "U501: " chip prefix, so 32 columns.
+; The chip names (U501/U502/U511) are board silkscreen and stay untranslated; they
+; live in memtest.a65, not here.  A fragment is followed by the line NUMBER, so it
+; must end where that number belongs -- "check data line D" + "3".
+; text_mtl_cellfail ends the same way, but with a six-digit hex ADDRESS after it.
+; The prompt is two lines (keys, then what A costs) so each translation has room --
+; and note build_const.py measures the TRANSLATIONS only, never the English
+; below, so an over-long line here is clipped on screen with no build error.
+
+; --- PCM player screen (snes/pcmplay.a65) ------------------------------------
+; Whole lines, 40 columns (build_const.py WIDTH_LIMITS "text_pcm_").  The window
+; borrows the SPC player's geometry so the two look like the same feature.
+; the players' second key row with a mouse in: [MRH] = the right button held, [MLH] = the left
+; one held (build_const.py mouse_keys turns them into the Y and Z keys that mouselegend.a65
+; draws as mouse glyphs); no seek keys, the bar takes a click
+; --- NSF player screen (snes/nsfplay.a65): same window and rows as the PCM player, which
+; lends it the prompt/pause/error/firmware lines above.  40 columns ("text_nsf_").
+; Geometry: the PCM player borrows spcstart_win_* verbatim.  Deliberate on both counts --
+; the two players should look like the same feature, and four more bytes of window geometry
+; is not what the last hundred-odd bytes of $C0 should be spent on.
+
+; Atari 2600 picture width values. text_a26_w160 is language-neutral (like
+; text_50Hz/text_60Hz above) and stays out of the lang dicts.
+text_a26_w160   .byt "160 (1:1)", 0
+; first-boot tour gate (onboarding/onboarding_gate.a65)
+text_50Hz       .byt "50Hz", 0
+text_60Hz       .byt "60Hz", 0
+
+
+text_minus1     .byt "-1", 0
+text_minus2     .byt "-2", 0
+text_minus3     .byt "-3", 0
+text_minus4     .byt "-4", 0
+text_minus5     .byt "-5", 0
+text_minus6     .byt "-6", 0
+text_minus7     .byt "-7", 0
+
+text_1          .byt "1", 0
+text_2          .byt "2", 0
+text_3          .byt "3", 0
+text_4          .byt "4", 0
+text_5          .byt "5", 0
+text_6          .byt "6", 0
+text_7          .byt "7", 0
+text_8          .byt "8", 0
+text_9          .byt "9", 0
+text_10         .byt "10", 0
+text_11         .byt "11", 0
+text_12         .byt "12", 0
+text_13         .byt "13", 0
+text_14         .byt "14", 0
+
+text_3_5db      .byt "+3.5dBFS", 0
+text_6db        .byt "+6dBFS", 0
+text_9_5db      .byt "+9.5dBFS", 0
+text_12db       .byt "+12dBFS", 0
+
+text_sgb_clock1 .byt "SGB1: 4.295 MHz", 0
+text_sgb_clock2 .byt "SGB2: 4.194 MHz", 0
+
+; Game Boy Color values (GbcMode 1/2 and GbcSync 0/1; GbcMode 0 reuses text_auto).
+; Localized, so they cost the $C2 pool instead of the $C0 page.
+
+
+; The window of both players (spcview.a65, pcmplay.a65): seven rows inside it.
+spcstart_win_x  .byt 10
+spcstart_win_y  .byt 13
+spcstart_win_w  .byt 44
+spcstart_win_h  .byt 11
+
+loading_win_x   .byt 2
+loading_win_y   .byt 28
+loading_win_w   .byt 34
+loading_win_h   .byt 1
+
+; Placeholder for a cheat whose YAML carries no name.  The firmware sends the name
+; EMPTY now, so both cheat UIs substitute this: the menu list draws text_cheat_noname
+; directly, and the in-game list (a separate $C2 link that cannot reach this pool)
+; gets text_igm_cheat_noname staged into OVL_NONAME_BUF by whichever host opened it.
+; ---- In-game GAME OPTIONS screen (Y at the tab bar, igopt.i65). Lockstep with GOPT_LABELS +
+;      the IGM_GO_* indices. The options' names and values are the menu's own (read in game).
+; ---- In-game cheat EDITOR (CHEATS tab: Y = edit, Select = add). ENGLISH base; per-language
+;      dicts carry the translations; gen_igmenu_lang.py emits igm_cheatedit_tbl (bank $C8).
+;      Lockstep with CHEATEDIT_LABELS + the IGM_CE_* indices in snes/cheatedit_defs.i65.
+;      Centered lines <= 52 encoded cols (the frame interior); the Name label <= 7.
+; ON/OFF token of each row of the in-game cheat list (at most 4 cells, OVL_FLAG_W). Two
+; copies for the same reason as the placeholder above: the $C0 overlay stages
+; text_cheat_flag_* from this pool, the $C8 igmenu stages text_igm_cheat_* from its table.
+
+; Sufami Turbo Slot B selection (wording picked by snes/stdlg.a65)
+; Header-mode markers on the patch rows. PADDED TO 6 CHARACTERS in every
+; language: patchsel_draw_one repaints only this field, so a shorter
+; replacement would leave the tail of the previous marker on screen.
+; kv values for the "Header mode" entry (distinct from the padded row markers above)
+
+; pre-boot game info screen (snes/gameinfo.a65)
+; No "B: Back" on the four main footers: L (the game's options) took its room, and B goes
+; back on every screen of the menu.
+; Footer variants shown when the game HAS a readable guide, i.e. when X opens the viewer
+; (gi_man_avail in gameinfo.a65 is the single gate both these and the handler answer to).
+; "Guides" tracks the in-game GUIDES tab label per language, not the document-type slug.
+; Plus the key legend the guide PICKER puts on the same row while it owns the body.
+; Document-type labels for the GUIDES picker on the game-info screen (X). Same five slugs
+; as the in-game shell's text_igm_mn_slug_*, but build_const.py DROPS every text_igm_*
+; label from the m3nu link (they are emitted into igmenu.bin's own bank instead), so the
+; menu needs its own copies. Chosen by the .man header slug (guide record title[0] = 1..5);
+; lockstep with MANUAL_TYPE_SLUG_ID in the gamedb.
+cheat_win_x     .byt 6
+cheat_win_y     .byt 11
+cheat_win_w     .byt 52
+cheat_win_h     .byt 16
+
+; Hint line drawn over the bottom border row.
+; Tile $19 (decimal 25) = window_sh (south horizontal bar), drawn in
+; palette 3 so it reads as one continuous frame with the corner tiles.
+; The text in the middle stays in palette 0 (white). cheat_tab_hint_bars
+; is sized for the longer (left) side; the draw routine prints just 7
+; of these for the right side.
+cheat_tab_hint_bars .byt 25,25,25,25,25,25,25,25,0
+
+text_spcid      .byt "SNES-SPC700"
+text_easter_egg  .byt "Traduzido por Luan Freitas (@ludufre)", 0
+text_easter_egg2 .byt "Testado por @lima112 e @thalescamara", 0
+egg_win_x       .byt 12
+egg_win_y       .byt 14
+egg_win_w       .byt 40
+egg_win_h       .byt 4
+rootdir         .byt "/", 0
+gfxptr_info     .byt "_GFXPTR_"
+                .word font
+                .word logo_pal
+                .word hdma_math_src
+                .word hdma_bar_color_src
+                .word hdma_pal_src
+                .word oam_data_l
+                .word oam_data_h
+                .word palette
+                .word logo_tiles
+; slot 0 (font) lives in bank $C1 while every other themed region is in $C0. A
+; .word only carries the low 16 bits, so the MCU can't know the font's bank from
+; gfxptr[0] alone. Emit the font's bank byte here (assembler-resolved, robust to
+; future relocations) so theme.c can address the font for the outline-off remap.
+                .byt ^font
+; the game info gradient, past what any older firmware reads. "GI" tells it from whatever
+; follows the table in an image that does not have it (the tour).
+                .byt "GI"
+                .word hdma_pal_gi_src
+
+; ---- the browser's file manager (fileman.a65, bank $C3) ----
+; build_const.py moves every text_fm_* / mtext_fm_* label into const_lang_fm.a65 (bank $C3,
+; its own tables, read by fm_str): none of them may be reached from outside $C3.
+
+; ---- the game options screen (gameopt.a65, bank $C3, same rules as text_fm_*) ----
+
+; ---- the "Stop music on game info" row of the browser settings (gimenu.a65, bank $C3, same
+; rules as text_fm_*) ----
+; the parental lock (lock.a65): strings in bank $C3's pool, like the file manager's
+
+; ==== language-neutral labels (same in all langs): no table ====
+text_si_sgb .byt "sgb", 17, "_boot.bin/sgb", 17, "_snes.bin: ", 18, 0

@@ -1,40 +1,15 @@
-# 起司 SFC 菜单 / Chis SFC Menu
+# Chis SFC Menu / 起司 SFC 菜单
 
-基于 sd2snes 原版菜单的中文适配与起司娘主题，提供固定语言菜单 ROM。
+Chinese localization and Chis themes for [Original](original/) and [Plus](plus/).
 
-Chinese localization and the Chis theme for the original sd2snes menu, available as fixed-language menu ROMs.
+原版和 Plus 的菜单、字库与使用说明分目录存放。展开对应版本即可查看截图。
 
-| 样式 / Style | 中文 / Chinese | English |
-| --- | --- | --- |
-| 原版小字 / Original 8px | Original-8px-ZH.bin | Original-8px-EN.bin |
-| 原版大字 / Original 12px | Original-12px-ZH.bin | Original-12px-EN.bin |
-| 起司娘大字 / Chis 12px | Chis-12px-ZH.bin | Chis-12px-EN.bin |
+<details>
+<summary><strong>Original · sd2snes v1.11.2 / 原版菜单</strong></summary>
 
-每份 ROM 均为 3MiB，字体已经内置。英文版同样支持字库覆盖的中文文件名。
-大字版使用同一套 CF12 字形：英文6×12、汉字12×12。
+Six fixed-language ROMs cover the classic 8px, classic 12px and Chis 12px menus in English and Chinese. Each 3 MiB ROM includes its font. [Menu ROMs](original/roms/) · [v0.1.1 download](https://github.com/ChisLightyear/sd2snes-chis-menu/releases/tag/v0.1.1) · [Installation, sources and credits](original/README.md)
 
-Each ROM is 3MiB and includes its fonts. English versions also display Chinese filenames covered by the font.
-The large-font versions use CF12 glyphs: 6×12 for English and 12×12 for Chinese.
-
-## 下载和使用 / Download and usage
-
-请从 [Releases](https://github.com/moribaka/sd2snes-chis-menu/releases) 下载
-sfc-menu-fixed-v0.1.1.zip。运行包只有六份菜单 ROM，没有外置字体、MCU 程序、FPGA 位流或游戏 ROM。
-
-Download sfc-menu-fixed-v0.1.1.zip from [Releases](https://github.com/moribaka/sd2snes-chis-menu/releases).
-It contains only the six menu ROMs. No external fonts, MCU firmware, FPGA bitstreams, or game ROMs are included.
-
-先备份原菜单，再选择一个版本，按所用固件要求改成 m3nu.bin 或 menu.bin，
-放回原来的菜单目录替换。其他固件、配置和存档文件不变。
-
-Back up your existing menu, choose one version, and rename it to m3nu.bin or menu.bin as required by your firmware.
-Replace the menu in its existing directory, leaving firmware, settings, and save files unchanged.
-
-语言固定在 ROM 中，重启后不变，没有运行时语言选择，也不依赖固件保存语言。
-需要固件支持原版 sd2snes 菜单协议、原版菜单地址布局及完整加载 3MiB 菜单镜像。
-
-The language is fixed in each ROM and stays the same after restarting; there is no in-menu language selector.
-Your firmware must support the original sd2snes menu protocol and memory layout, and load the full 3MiB menu image.
+原版小字、原版大字与起司娘大字各有中、英文两版。每份 ROM 为 3 MiB，内置字库，英文版也可显示字库覆盖的中文文件名。
 
 <a name="截图预览"></a>
 
@@ -49,69 +24,21 @@ Your firmware must support the original sd2snes menu protocol and memory layout,
 | 起司娘大字 · 中文<br>Chis 12px · Chinese | <a href="images/screenshots/Chis-12px-ZH-main.png"><img src="images/screenshots/Chis-12px-ZH-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Chis-12px-ZH-settings.png"><img src="images/screenshots/Chis-12px-ZH-settings.png" alt="设置菜单 / Settings" width="320"></a> |
 | 起司娘大字 · 英文<br>Chis 12px · English | <a href="images/screenshots/Chis-12px-EN-main.png"><img src="images/screenshots/Chis-12px-EN-main.png" alt="主界面 / File browser" width="320"></a> | <a href="images/screenshots/Chis-12px-EN-settings.png"><img src="images/screenshots/Chis-12px-EN-settings.png" alt="设置菜单 / Settings" width="320"></a> |
 
-## 源码 / Source code
+</details>
 
-菜单汇编源码位于 src，字库输入位于 fonts。
+<details>
+<summary><strong>Plus · sd2snes+ 2.19 / Plus 菜单</strong></summary>
 
-Menu assembly sources are in src, and font inputs are in fonts.
+The standard and Chis editions use the same CF12 font and language resources. On the PSRAM VF407 running MoriLoader, copy [menus/](plus/menus/) and [lang/](plus/lang/) into the TF card’s `SD2SENS-CHIS/` directory. Both editions were tested on release 6 for first-boot clock setup, saving with A and returning to the file browser after a restart.
 
-| 目录/文件 / Path | 内容 / Contents |
+普通版 `Plus-2.19.bin` 和起司娘版 `Chis-Cream-Plus.bin` 共用大字字库。在使用 MoriLoader 的 PSRAM VF407 上，将两份菜单放入 `SD2SENS-CHIS/menus/`，配套资源放入同级的 `lang/`。两版均已在第 6 版 MCU 固件上验证首屏校时和按 A 保存，重启后直接进入文件列表。
+
+| File browser / 文件列表 | Clock setup / 首屏校时 |
 | --- | --- |
-| roms | 六版 ROM / Six compiled menu ROMs |
-| src/Original-* / src/Chis-* | 六版独立汇编项目 / Six standalone assembly projects |
-| src/common | 共用菜单源码 / Shared menu sources |
-| src/original_8px | 原版小字源码 / Original 8px sources |
-| src/original_12px | 原版大字源码 / Original 12px sources |
-| src/chis_12px | 起司娘大字源码 / Chis 12px sources |
-| fonts | 字体输入及边框字形 / Font inputs and border glyphs |
-| build.py | 菜单构建入口 / Menu build script |
+| <a href="plus/images/browser.png"><img src="plus/images/browser.png" alt="Plus file browser / Plus 文件列表" width="320"></a> | <a href="plus/images/clock.png"><img src="plus/images/clock.png" alt="Plus clock setup / Plus 校时界面" width="320"></a> |
 
-Release 提供菜单ROM下载，源码可通过 GitHub 的 Source code 下载取得。
-需要 Python 3.12 或更新版本，以及安装好的
-[snescom / sneslink 1.8.1.1](https://bisqwit.iki.fi/src/arch/snescom-1.8.1.1.tar.gz)。
+[Plus 2.19 upstream](https://github.com/ludufre/sd2snes/tree/6867510aba14693543577a87fa161595e1422b42) · [Menu sources / 菜单源码](plus/src/)
 
-Menu ROMs are available in Releases; use GitHub's Source code download for the sources.
-Building requires Python 3.12 or later and snescom / sneslink 1.8.1.1, linked above.
+</details>
 
-~~~text
-python build.py
-python build.py --variant original_12px --language en
-~~~
-
-Windows 下通过 WSL 调用工具；可用 --wsl-distro 指定发行版，
-用 --snescom 和 --sneslink 指定工具路径。输出位于 build 目录。
-
-On Windows, tools run through WSL. Use --wsl-distro to select a distribution, and
---snescom / --sneslink to specify tool paths. Output files are written to build.
-
-源码修改说明：本次菜单适配与固定语言构建修改于2026-11-12。
-src 中直接提供改版后的汇编源码，主要涉及中文绘字、主题排版及固定语言初始化。
-
-Modification date: 2026-11-12. The assembly sources in src include Chinese text rendering,
-theme layout changes, and fixed-language initialization.
-
-## 鸣谢 / Acknowledgments
-
-- [sd2snes 原工程](https://github.com/mrehkopf/sd2snes)及原作者、维护者和所有贡献者，提供菜单与功能基础。
-  Thanks to the original sd2snes project, its authors, maintainers, and contributors for the menu and its underlying functionality.
-- 特别感谢 **tiki**（西班牙菜单中文小字、大字作者）提供思路。
-  Special thanks to tiki, author of the small- and large-font Chinese versions of the Spanish menu, for sharing ideas.
-- [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)及其上游字体作者，提供8px中文字体。
-  Thanks to Fusion Pixel Font and its upstream font authors for the 8px Chinese font.
-- 12px字形来自项目使用的 M+ HZK 12px 字库，保留原有 Copyright (c) 2020, op 署名。
-  The 12px glyphs use the project's M+ HZK 12px font data, retaining its original copyright notice.
-
-原版菜单参考 SD2SNES MENU v1.11.2，
-对应提交为 [cf7e21d](https://github.com/mrehkopf/sd2snes/commit/cf7e21d7a5978fcd74981d71c3cfbf6e982a4dd1)。
-
-Based on SD2SNES MENU v1.11.2 at the linked commit.
-
-## 许可和署名 / License and attribution
-
-菜单派生代码遵循原工程 GPLv2，完整文本见 LICENSE。
-字体及其他第三方素材保留各自原有权利声明，见 LICENSES 和随附来源说明；
-不以菜单代码许可改变字体许可。
-
-The menu's derivative code follows the original project's GPLv2 license; see LICENSE.
-Fonts and other third-party materials retain their own notices in LICENSES.
-The menu code's license does not change the font licenses.
+[License / 许可](LICENSE) · [Font notices / 字体署名](LICENSES/)

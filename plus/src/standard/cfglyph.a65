@@ -1,0 +1,73 @@
+#include "memmap.i65"
+.link page $c3
+cf_glyph_dma:
+  .al : .xl
+  cmp #$0080
+  bcs cus_lang
+  cmp #7 : bcc cf_builtin
+  sec : sbc #7 : asl : asl : asl : asl : asl : asl
+  clc : adc #$2000 : jmp lf_sheet_dma
+cf_builtin:
+  .al : .xl
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl                        ; glyph * 64
+  clc
+  adc #!cjk_sheet            ; a resident glyph: the sheet linked into the menu
+  sta $4372
+  sep #$20 : .as
+  lda #^cjk_sheet
+  bra cus_go
+cus_lang:
+  .al : .xl
+  cmp #$0280
+  bcs cus_game
+  sec
+  sbc #$0080
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  clc
+  adc @CJK_LANG_SHEET        ; the active language's sheet, copied to WRAM $7F
+  sta $4372
+  sep #$20 : .as
+  lda #$7f
+  bra cus_go
+cus_game:
+  .al : .xl
+  sec
+  sbc #$0280                 ; glyphs 640+: a game's own text, drawn by the firmware
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  clc
+  pha : lda @CJK_MODE : and #255 : bne lf_game_sheet
+  pla
+lf_sheet_dma:
+  clc : adc #$8000 : sta $4372
+  sep #$20 : .as : lda @cf_sheet_bank : cmp #$cb : beq lf_sheet_bank
+  lda $4373 : ora #$40 : sta $4373
+lf_sheet_bank:
+  lda #$f6 : jmp cus_go
+lf_game_sheet:
+  .al : pla : clc : adc #!GI_CJK_SHEET
+  sta $4372
+  sep #$20 : .as
+  lda @CJK_MODE : bne cf_game_sheet
+  lda @cf_sheet_bank : bra cus_go
+cf_game_sheet:
+  lda #^GI_CJK_SHEET
+cus_go:
+  .as : .xl
+  sta $4374
+  rep #$20 : .al
+  rtl

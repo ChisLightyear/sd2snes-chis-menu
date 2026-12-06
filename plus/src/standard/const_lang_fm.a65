@@ -1,0 +1,885 @@
+.link page $c3
+
+; ==== file manager strings (build_const.py: text_fm_* / mtext_fm_*) ====
+fmtab_nlang .byt 10
+fmpool_bank .byt ^fmpool_lo, ^fmpool_lo, ^fmpool_lo, ^fmpool_lo, ^fmpool_lo, ^fmpool_lo, ^fmpool_lo, ^fmpool_lo, $7f, $7f
+fmtab_lo
+mtext_sfn_restore .word !fmpool_0 : .word !fmpool_1 : .word !fmpool_2 : .word !fmpool_3 : .word !fmpool_4 : .word !fmpool_5 : .word !fmpool_6 : .word !fmpool_7 : .word $2372 : .word $2262
+mdesc_sfn_restore .word !fmpool_8 : .word !fmpool_9 : .word !fmpool_10 : .word !fmpool_11 : .word !fmpool_12 : .word !fmpool_13 : .word !fmpool_14 : .word !fmpool_15 : .word $2e23 : .word $2972
+text_ovl_build .word !fmpool_16 : .word !fmpool_17 : .word !fmpool_18 : .word !fmpool_19 : .word !fmpool_20 : .word !fmpool_21 : .word !fmpool_22 : .word !fmpool_23 : .word $3bf9 : .word $32ba
+text_ovl_sysinfo .word !fmpool_24 : .word !fmpool_25 : .word !fmpool_26 : .word !fmpool_27 : .word !fmpool_28 : .word !fmpool_29 : .word !fmpool_30 : .word !fmpool_31 : .word $3c13 : .word $32cc
+mtext_fm_copy .word !fmpool_32 : .word !fmpool_33 : .word !fmpool_33 : .word !fmpool_34 : .word !fmpool_35 : .word !fmpool_36 : .word !fmpool_37 : .word !fmpool_38 : .word $47b3 : .word $3c70
+mtext_fm_cut .word !fmpool_39 : .word !fmpool_40 : .word !fmpool_41 : .word !fmpool_42 : .word !fmpool_43 : .word !fmpool_44 : .word !fmpool_45 : .word !fmpool_46 : .word $47ba : .word $3c75
+mtext_fm_paste .word !fmpool_47 : .word !fmpool_48 : .word !fmpool_49 : .word !fmpool_50 : .word !fmpool_51 : .word !fmpool_52 : .word !fmpool_53 : .word !fmpool_54 : .word $47c3 : .word $3c7a
+mtext_fm_clear .word !fmpool_55 : .word !fmpool_56 : .word !fmpool_57 : .word !fmpool_58 : .word !fmpool_59 : .word !fmpool_60 : .word !fmpool_61 : .word !fmpool_62 : .word $47d2 : .word $3c85
+mtext_fm_rename .word !fmpool_63 : .word !fmpool_64 : .word !fmpool_65 : .word !fmpool_66 : .word !fmpool_67 : .word !fmpool_68 : .word !fmpool_69 : .word !fmpool_70 : .word $47eb : .word $3c90
+mtext_fm_view .word !fmpool_71 : .word !fmpool_72 : .word !fmpool_73 : .word !fmpool_74 : .word !fmpool_75 : .word !fmpool_76 : .word !fmpool_77 : .word !fmpool_78 : .word $47f6 : .word $3c97
+mtext_fm_mkdir .word !fmpool_79 : .word !fmpool_80 : .word !fmpool_81 : .word !fmpool_82 : .word !fmpool_83 : .word !fmpool_84 : .word !fmpool_85 : .word !fmpool_86 : .word $47fb : .word $3c9c
+mtext_fm_select .word !fmpool_87 : .word !fmpool_88 : .word !fmpool_89 : .word !fmpool_90 : .word !fmpool_91 : .word !fmpool_92 : .word !fmpool_93 : .word !fmpool_94 : .word $480a : .word $3ca7
+mtext_fm_selall .word !fmpool_95 : .word !fmpool_96 : .word !fmpool_96 : .word !fmpool_97 : .word !fmpool_98 : .word !fmpool_99 : .word !fmpool_100 : .word !fmpool_101 : .word $4813 : .word $3cac
+mtext_fm_selnone .word !fmpool_102 : .word !fmpool_103 : .word !fmpool_103 : .word !fmpool_104 : .word !fmpool_105 : .word !fmpool_106 : .word !fmpool_107 : .word !fmpool_108 : .word $481e : .word $3cb1
+mtext_fm_selexit .word !fmpool_109 : .word !fmpool_110 : .word !fmpool_111 : .word !fmpool_112 : .word !fmpool_113 : .word !fmpool_114 : .word !fmpool_115 : .word !fmpool_116 : .word $4829 : .word $3cba
+mtext_fm_rmdir .word !fmpool_117 : .word !fmpool_118 : .word !fmpool_119 : .word !fmpool_120 : .word !fmpool_121 : .word !fmpool_122 : .word !fmpool_123 : .word !fmpool_124 : .word $4834 : .word $3cc3
+mtext_fm_sdel .word !fmpool_125 : .word !fmpool_126 : .word !fmpool_127 : .word !fmpool_128 : .word !fmpool_129 : .word !fmpool_130 : .word !fmpool_131 : .word !fmpool_132 : .word $391a : .word $3091
+mtext_fm_replace .word !fmpool_133 : .word !fmpool_134 : .word !fmpool_135 : .word !fmpool_136 : .word !fmpool_137 : .word !fmpool_138 : .word !fmpool_139 : .word !fmpool_140 : .word $4843 : .word $3cce
+mtext_fm_merge .word !fmpool_141 : .word !fmpool_142 : .word !fmpool_143 : .word !fmpool_144 : .word !fmpool_145 : .word !fmpool_146 : .word !fmpool_147 : .word !fmpool_148 : .word $484e : .word $3cd3
+mtext_fm_skip .word !fmpool_149 : .word !fmpool_150 : .word !fmpool_151 : .word !fmpool_152 : .word !fmpool_153 : .word !fmpool_154 : .word !fmpool_155 : .word !fmpool_156 : .word $4857 : .word $3cd8
+mtext_fm_keep .word !fmpool_157 : .word !fmpool_158 : .word !fmpool_159 : .word !fmpool_160 : .word !fmpool_161 : .word !fmpool_162 : .word !fmpool_163 : .word !fmpool_164 : .word $4860 : .word $3cdd
+mtext_fm_replace_all .word !fmpool_165 : .word !fmpool_166 : .word !fmpool_167 : .word !fmpool_168 : .word !fmpool_169 : .word !fmpool_170 : .word !fmpool_171 : .word !fmpool_172 : .word $4869 : .word $3ce6
+mtext_fm_merge_all .word !fmpool_173 : .word !fmpool_174 : .word !fmpool_175 : .word !fmpool_176 : .word !fmpool_177 : .word !fmpool_178 : .word !fmpool_179 : .word !fmpool_180 : .word $487a : .word $3cef
+mtext_fm_skip_all .word !fmpool_181 : .word !fmpool_182 : .word !fmpool_183 : .word !fmpool_184 : .word !fmpool_185 : .word !fmpool_186 : .word !fmpool_187 : .word !fmpool_188 : .word $4889 : .word $3cf8
+mtext_fm_keep_all .word !fmpool_189 : .word !fmpool_190 : .word !fmpool_191 : .word !fmpool_192 : .word !fmpool_193 : .word !fmpool_194 : .word !fmpool_195 : .word !fmpool_196 : .word $4898 : .word $3d01
+text_fm_title .word !fmpool_197 : .word !fmpool_198 : .word !fmpool_199 : .word !fmpool_200 : .word !fmpool_201 : .word !fmpool_202 : .word !fmpool_203 : .word !fmpool_204 : .word $48a7 : .word $3d0e
+text_thm_title .word !fmpool_205 : .word !fmpool_206 : .word !fmpool_206 : .word !fmpool_207 : .word !fmpool_208 : .word !fmpool_206 : .word !fmpool_209 : .word !fmpool_207 : .word $426a : .word $37db
+text_thm_font .word !fmpool_210 : .word !fmpool_211 : .word !fmpool_212 : .word !fmpool_213 : .word !fmpool_214 : .word !fmpool_215 : .word !fmpool_216 : .word !fmpool_217 : .word $48b0 : .word $3d13
+text_thm_sound .word !fmpool_218 : .word !fmpool_219 : .word !fmpool_220 : .word !fmpool_221 : .word !fmpool_222 : .word !fmpool_223 : .word !fmpool_224 : .word !fmpool_225 : .word $48bf : .word $3d1c
+text_thm_apply .word !fmpool_226 : .word !fmpool_227 : .word !fmpool_227 : .word !fmpool_228 : .word !fmpool_229 : .word !fmpool_230 : .word !fmpool_231 : .word !fmpool_232 : .word $48ce : .word $3d25
+text_fm_sel_keys .word !fmpool_233 : .word !fmpool_234 : .word !fmpool_235 : .word !fmpool_236 : .word !fmpool_237 : .word !fmpool_238 : .word !fmpool_239 : .word !fmpool_240 : .word $48df : .word $3d30
+text_fm_conflict .word !fmpool_241 : .word !fmpool_242 : .word !fmpool_243 : .word !fmpool_244 : .word !fmpool_245 : .word !fmpool_246 : .word !fmpool_247 : .word !fmpool_248 : .word $48f7 : .word $3d48
+text_fm_copying .word !fmpool_249 : .word !fmpool_250 : .word !fmpool_250 : .word !fmpool_251 : .word !fmpool_252 : .word !fmpool_253 : .word !fmpool_254 : .word !fmpool_38 : .word $4906 : .word $3d4f
+text_fm_moving .word !fmpool_255 : .word !fmpool_256 : .word !fmpool_257 : .word !fmpool_258 : .word !fmpool_259 : .word !fmpool_260 : .word !fmpool_261 : .word !fmpool_262 : .word $490f : .word $3d58
+text_fm_counting .word !fmpool_263 : .word !fmpool_264 : .word !fmpool_265 : .word !fmpool_266 : .word !fmpool_267 : .word !fmpool_268 : .word !fmpool_269 : .word !fmpool_270 : .word $4916 : .word $3d61
+text_fm_cancel .word !fmpool_271 : .word !fmpool_272 : .word !fmpool_272 : .word !fmpool_273 : .word !fmpool_274 : .word !fmpool_275 : .word !fmpool_276 : .word !fmpool_277 : .word $492d : .word $3d6e
+text_fm_view_keys .word !fmpool_278 : .word !fmpool_279 : .word !fmpool_280 : .word !fmpool_281 : .word !fmpool_282 : .word !fmpool_283 : .word !fmpool_284 : .word !fmpool_285 : .word $493a : .word $3d75
+text_fm_done .word !fmpool_286 : .word !fmpool_287 : .word !fmpool_288 : .word !fmpool_289 : .word !fmpool_290 : .word !fmpool_291 : .word !fmpool_292 : .word !fmpool_293 : .word $4951 : .word $3d8a
+text_fm_res_done .word !fmpool_294 : .word !fmpool_295 : .word !fmpool_296 : .word !fmpool_297 : .word !fmpool_298 : .word !fmpool_299 : .word !fmpool_300 : .word !fmpool_301 : .word $4951 : .word $3d8a
+text_fm_res_skip .word !fmpool_302 : .word !fmpool_303 : .word !fmpool_304 : .word !fmpool_305 : .word !fmpool_306 : .word !fmpool_307 : .word !fmpool_308 : .word !fmpool_309 : .word $4857 : .word $3cd8
+text_fm_res_fail .word !fmpool_310 : .word !fmpool_311 : .word !fmpool_312 : .word !fmpool_313 : .word !fmpool_314 : .word !fmpool_315 : .word !fmpool_316 : .word !fmpool_317 : .word $4956 : .word $3d8f
+text_fm_err_nospace .word !fmpool_318 : .word !fmpool_319 : .word !fmpool_320 : .word !fmpool_321 : .word !fmpool_322 : .word !fmpool_323 : .word !fmpool_324 : .word !fmpool_325 : .word $495b : .word $3d94
+text_fm_err_into .word !fmpool_326 : .word !fmpool_327 : .word !fmpool_328 : .word !fmpool_329 : .word !fmpool_330 : .word !fmpool_331 : .word !fmpool_332 : .word !fmpool_333 : .word $4978 : .word $3da5
+text_fm_err_path .word !fmpool_334 : .word !fmpool_335 : .word !fmpool_336 : .word !fmpool_337 : .word !fmpool_338 : .word !fmpool_339 : .word !fmpool_340 : .word !fmpool_341 : .word $499f : .word $3dbe
+text_fm_err_io .word !fmpool_342 : .word !fmpool_343 : .word !fmpool_344 : .word !fmpool_345 : .word !fmpool_346 : .word !fmpool_347 : .word !fmpool_348 : .word !fmpool_349 : .word $49b0 : .word $3dc9
+text_fm_err_exists .word !fmpool_350 : .word !fmpool_351 : .word !fmpool_352 : .word !fmpool_353 : .word !fmpool_354 : .word !fmpool_355 : .word !fmpool_356 : .word !fmpool_357 : .word $49cf : .word $3dd6
+text_fm_err_cancel .word !fmpool_358 : .word !fmpool_359 : .word !fmpool_359 : .word !fmpool_360 : .word !fmpool_361 : .word !fmpool_362 : .word !fmpool_363 : .word !fmpool_364 : .word $49ec : .word $3de5
+text_fm_err_badname .word !fmpool_365 : .word !fmpool_366 : .word !fmpool_367 : .word !fmpool_368 : .word !fmpool_369 : .word !fmpool_370 : .word !fmpool_371 : .word !fmpool_372 : .word $49ff : .word $3dec
+text_fm_err_noclip .word !fmpool_373 : .word !fmpool_374 : .word !fmpool_375 : .word !fmpool_376 : .word !fmpool_377 : .word !fmpool_378 : .word !fmpool_379 : .word !fmpool_380 : .word $4a14 : .word $3df9
+text_fm_err_notfound .word !fmpool_381 : .word !fmpool_382 : .word !fmpool_383 : .word !fmpool_384 : .word !fmpool_385 : .word !fmpool_386 : .word !fmpool_387 : .word !fmpool_388 : .word $4a2f : .word $3e0a
+text_fm_err_full .word !fmpool_389 : .word !fmpool_390 : .word !fmpool_391 : .word !fmpool_392 : .word !fmpool_393 : .word !fmpool_394 : .word !fmpool_395 : .word !fmpool_396 : .word $4a3e : .word $3e11
+text_fm_err_nomod .word !fmpool_397 : .word !fmpool_398 : .word !fmpool_399 : .word !fmpool_400 : .word !fmpool_401 : .word !fmpool_402 : .word !fmpool_403 : .word !fmpool_404 : .word $4a5d : .word $3e28
+text_fm_err_nomodrm .word !fmpool_405 : .word !fmpool_406 : .word !fmpool_407 : .word !fmpool_408 : .word !fmpool_409 : .word !fmpool_410 : .word !fmpool_411 : .word !fmpool_412 : .word $4a83 : .word $3e46
+text_fm_err_nofw .word !fmpool_413 : .word !fmpool_414 : .word !fmpool_415 : .word !fmpool_416 : .word !fmpool_417 : .word !fmpool_418 : .word !fmpool_419 : .word !fmpool_420 : .word $4aa7 : .word $3e62
+text_fm_rm_ask .word !fmpool_421 : .word !fmpool_422 : .word !fmpool_423 : .word !fmpool_424 : .word !fmpool_425 : .word !fmpool_426 : .word !fmpool_427 : .word !fmpool_428 : .word $4ac8 : .word $3e73
+text_fm_n_files .word !fmpool_429 : .word !fmpool_430 : .word !fmpool_431 : .word !fmpool_432 : .word !fmpool_433 : .word !fmpool_434 : .word !fmpool_435 : .word !fmpool_436 : .word $4aed : .word $3e8e
+text_fm_n_dirs .word !fmpool_437 : .word !fmpool_438 : .word !fmpool_439 : .word !fmpool_440 : .word !fmpool_441 : .word !fmpool_442 : .word !fmpool_443 : .word !fmpool_444 : .word $4afb : .word $3e96
+text_fm_err_sys .word !fmpool_445 : .word !fmpool_446 : .word !fmpool_447 : .word !fmpool_448 : .word !fmpool_449 : .word !fmpool_450 : .word !fmpool_451 : .word !fmpool_452 : .word $4b09 : .word $3ea0
+text_fm_n_dir .word !fmpool_453 : .word !fmpool_454 : .word !fmpool_455 : .word !fmpool_440 : .word !fmpool_456 : .word !fmpool_457 : .word !fmpool_458 : .word !fmpool_459 : .word $4afb : .word $3e96
+text_fm_n_file .word !fmpool_434 : .word !fmpool_460 : .word !fmpool_461 : .word !fmpool_462 : .word !fmpool_463 : .word !fmpool_434 : .word !fmpool_464 : .word !fmpool_465 : .word $4aed : .word $3e8e
+text_fm_deleting .word !fmpool_466 : .word !fmpool_467 : .word !fmpool_468 : .word !fmpool_469 : .word !fmpool_470 : .word !fmpool_471 : .word !fmpool_472 : .word !fmpool_132 : .word $4b2a : .word $3eb3
+text_fm_rm_note .word !fmpool_473 : .word !fmpool_474 : .word !fmpool_475 : .word !fmpool_476 : .word !fmpool_477 : .word !fmpool_478 : .word !fmpool_479 : .word !fmpool_480 : .word $4b31 : .word $3ebc
+text_fm_sdel_ask .word !fmpool_481 : .word !fmpool_482 : .word !fmpool_483 : .word !fmpool_484 : .word !fmpool_485 : .word !fmpool_486 : .word !fmpool_487 : .word !fmpool_488 : .word $4b54 : .word $3edb
+text_fm_err_rdonly .word !fmpool_489 : .word !fmpool_490 : .word !fmpool_491 : .word !fmpool_492 : .word !fmpool_493 : .word !fmpool_494 : .word !fmpool_495 : .word !fmpool_496 : .word $4b71 : .word $3eea
+text_fm_ren_ask .word !fmpool_497 : .word !fmpool_498 : .word !fmpool_499 : .word !fmpool_500 : .word !fmpool_501 : .word !fmpool_502 : .word !fmpool_503 : .word !fmpool_504 : .word $4b90 : .word $3efb
+text_fm_ren_note .word !fmpool_505 : .word !fmpool_506 : .word !fmpool_507 : .word !fmpool_508 : .word !fmpool_509 : .word !fmpool_510 : .word !fmpool_511 : .word !fmpool_512 : .word $4bb3 : .word $3f12
+mdesc_fm_copy .word !fmpool_513 : .word !fmpool_514 : .word !fmpool_515 : .word !fmpool_516 : .word !fmpool_517 : .word !fmpool_518 : .word !fmpool_519 : .word !fmpool_520 : .word $4bd8 : .word $3f2b
+mdesc_fm_cut .word !fmpool_521 : .word !fmpool_522 : .word !fmpool_523 : .word !fmpool_524 : .word !fmpool_525 : .word !fmpool_526 : .word !fmpool_527 : .word !fmpool_528 : .word $4c1b : .word $3f58
+mdesc_fm_paste .word !fmpool_529 : .word !fmpool_530 : .word !fmpool_531 : .word !fmpool_532 : .word !fmpool_533 : .word !fmpool_534 : .word !fmpool_535 : .word !fmpool_536 : .word $4c54 : .word $3f81
+mdesc_fm_clear .word !fmpool_537 : .word !fmpool_538 : .word !fmpool_539 : .word !fmpool_540 : .word !fmpool_541 : .word !fmpool_542 : .word !fmpool_543 : .word !fmpool_544 : .word $4c8f : .word $3c85
+mdesc_fm_rename .word !fmpool_545 : .word !fmpool_546 : .word !fmpool_547 : .word !fmpool_548 : .word !fmpool_549 : .word !fmpool_550 : .word !fmpool_551 : .word !fmpool_552 : .word $4caa : .word $3fa6
+mdesc_fm_view .word !fmpool_553 : .word !fmpool_554 : .word !fmpool_555 : .word !fmpool_556 : .word !fmpool_557 : .word !fmpool_558 : .word !fmpool_559 : .word !fmpool_560 : .word $4cf1 : .word $3fd7
+mdesc_fm_mkdir .word !fmpool_561 : .word !fmpool_562 : .word !fmpool_563 : .word !fmpool_564 : .word !fmpool_565 : .word !fmpool_566 : .word !fmpool_567 : .word !fmpool_568 : .word $4d10 : .word $3fe6
+mdesc_fm_select .word !fmpool_569 : .word !fmpool_570 : .word !fmpool_571 : .word !fmpool_572 : .word !fmpool_573 : .word !fmpool_574 : .word !fmpool_575 : .word !fmpool_576 : .word $4d2f : .word $3ffb
+mdesc_fm_scopy .word !fmpool_577 : .word !fmpool_578 : .word !fmpool_579 : .word !fmpool_580 : .word !fmpool_581 : .word !fmpool_582 : .word !fmpool_583 : .word !fmpool_584 : .word $4d6e : .word $4024
+mdesc_fm_scut .word !fmpool_585 : .word !fmpool_586 : .word !fmpool_587 : .word !fmpool_588 : .word !fmpool_589 : .word !fmpool_590 : .word !fmpool_591 : .word !fmpool_592 : .word $4db3 : .word $4051
+mdesc_fm_selall .word !fmpool_593 : .word !fmpool_594 : .word !fmpool_595 : .word !fmpool_596 : .word !fmpool_597 : .word !fmpool_598 : .word !fmpool_599 : .word !fmpool_600 : .word $4df2 : .word $4080
+mdesc_fm_selnone .word !fmpool_601 : .word !fmpool_602 : .word !fmpool_603 : .word !fmpool_604 : .word !fmpool_605 : .word !fmpool_606 : .word !fmpool_607 : .word !fmpool_608 : .word $4e1b : .word $4099
+mdesc_fm_selexit .word !fmpool_609 : .word !fmpool_610 : .word !fmpool_611 : .word !fmpool_612 : .word !fmpool_613 : .word !fmpool_614 : .word !fmpool_615 : .word !fmpool_616 : .word $4e30 : .word $40a6
+mdesc_fm_rmdir .word !fmpool_617 : .word !fmpool_618 : .word !fmpool_619 : .word !fmpool_620 : .word !fmpool_621 : .word !fmpool_622 : .word !fmpool_623 : .word !fmpool_624 : .word $4e47 : .word $40b3
+mdesc_fm_sdel .word !fmpool_625 : .word !fmpool_626 : .word !fmpool_627 : .word !fmpool_628 : .word !fmpool_629 : .word !fmpool_630 : .word !fmpool_631 : .word !fmpool_632 : .word $4ea9 : .word $40fb
+mtext_gopt_row .word !fmpool_633 : .word !fmpool_634 : .word !fmpool_635 : .word !fmpool_636 : .word !fmpool_637 : .word !fmpool_638 : .word !fmpool_639 : .word !fmpool_640 : .word $4f04 : .word $413e
+mdesc_gopt_row .word !fmpool_641 : .word !fmpool_642 : .word !fmpool_643 : .word !fmpool_644 : .word !fmpool_645 : .word !fmpool_646 : .word !fmpool_647 : .word !fmpool_648 : .word $4f0f : .word $4147
+text_gopt_default .word !fmpool_649 : .word !fmpool_650 : .word !fmpool_651 : .word !fmpool_652 : .word !fmpool_653 : .word !fmpool_654 : .word !fmpool_655 : .word !fmpool_656 : .word $42a5 : .word $416e
+mtext_gims_stop .word !fmpool_657 : .word !fmpool_658 : .word !fmpool_659 : .word !fmpool_660 : .word !fmpool_661 : .word !fmpool_662 : .word !fmpool_663 : .word !fmpool_664 : .word $4f44 : .word $4173
+mdesc_gims_stop .word !fmpool_665 : .word !fmpool_666 : .word !fmpool_667 : .word !fmpool_668 : .word !fmpool_669 : .word !fmpool_670 : .word !fmpool_671 : .word !fmpool_672 : .word $4f5a : .word $4188
+mtext_lock_row .word !fmpool_673 : .word !fmpool_674 : .word !fmpool_675 : .word !fmpool_676 : .word !fmpool_677 : .word !fmpool_678 : .word !fmpool_679 : .word !fmpool_680 : .word $4faf : .word $41c2
+mdesc_lock_row .word !fmpool_681 : .word !fmpool_682 : .word !fmpool_683 : .word !fmpool_684 : .word !fmpool_685 : .word !fmpool_686 : .word !fmpool_687 : .word !fmpool_688 : .word $4fc2 : .word $41c9
+text_lock_title .word !fmpool_673 : .word !fmpool_674 : .word !fmpool_675 : .word !fmpool_676 : .word !fmpool_677 : .word !fmpool_678 : .word !fmpool_679 : .word !fmpool_680 : .word $4faf : .word $41c2
+text_lock_enter .word !fmpool_689 : .word !fmpool_690 : .word !fmpool_691 : .word !fmpool_692 : .word !fmpool_693 : .word !fmpool_694 : .word !fmpool_695 : .word !fmpool_696 : .word $504e : .word $4237
+text_lock_new .word !fmpool_697 : .word !fmpool_698 : .word !fmpool_699 : .word !fmpool_700 : .word !fmpool_701 : .word !fmpool_702 : .word !fmpool_703 : .word !fmpool_704 : .word $505b : .word $4240
+text_lock_again .word !fmpool_705 : .word !fmpool_706 : .word !fmpool_707 : .word !fmpool_708 : .word !fmpool_709 : .word !fmpool_710 : .word !fmpool_711 : .word !fmpool_712 : .word $5071 : .word $424c
+text_lock_wrong .word !fmpool_713 : .word !fmpool_714 : .word !fmpool_715 : .word !fmpool_716 : .word !fmpool_717 : .word !fmpool_718 : .word !fmpool_719 : .word !fmpool_720 : .word $5086 : .word $425d
+text_lock_hint .word !fmpool_721 : .word !fmpool_722 : .word !fmpool_723 : .word !fmpool_724 : .word !fmpool_725 : .word !fmpool_726 : .word !fmpool_727 : .word !fmpool_728 : .word $5099 : .word $4266
+text_lock_wait .word !fmpool_729 : .word !fmpool_730 : .word !fmpool_731 : .word !fmpool_732 : .word !fmpool_733 : .word !fmpool_734 : .word !fmpool_735 : .word !fmpool_736 : .word $50b0 : .word $4274
+text_lock_nomatch .word !fmpool_737 : .word !fmpool_738 : .word !fmpool_739 : .word !fmpool_740 : .word !fmpool_741 : .word !fmpool_742 : .word !fmpool_743 : .word !fmpool_744 : .word $50c4 : .word $4284
+text_lock_on .word !fmpool_745 : .word !fmpool_746 : .word !fmpool_747 : .word !fmpool_748 : .word !fmpool_749 : .word !fmpool_750 : .word !fmpool_751 : .word !fmpool_752 : .word $50d9 : .word $4293
+text_lock_off .word !fmpool_753 : .word !fmpool_754 : .word !fmpool_755 : .word !fmpool_756 : .word !fmpool_757 : .word !fmpool_758 : .word !fmpool_759 : .word !fmpool_760 : .word $50f0 : .word $429c
+mtext_lock_change .word !fmpool_761 : .word !fmpool_762 : .word !fmpool_763 : .word !fmpool_764 : .word !fmpool_765 : .word !fmpool_766 : .word !fmpool_767 : .word !fmpool_768 : .word $5107 : .word $42a5
+mtext_lock_remove .word !fmpool_769 : .word !fmpool_770 : .word !fmpool_771 : .word !fmpool_772 : .word !fmpool_773 : .word !fmpool_774 : .word !fmpool_775 : .word !fmpool_776 : .word $5116 : .word $42ae
+fmtab_hi
+fmpool_lo
+fmpool_0 .byt "Restore default font", 0
+fmpool_1 .byt "Restaurar fonte padr", 133, "o", 0
+fmpool_2 .byt "Restaurar fuente", 0
+fmpool_3 .byt "Schrift zuruecksetzen", 0
+fmpool_4 .byt "Restaurer la police", 0
+fmpool_5 .byt "Ripristina carattere", 0
+fmpool_6 .byt 66, 101, 112, 210, 121, 212, 220, " ", 216, 112, 205, 213, 212, 0
+fmpool_7 .byt "Lettertype herstellen", 0
+fmpool_8 .byt "Go back to the built-in menu font", 0
+fmpool_9 .byt "Voltar ", 131, " fonte do pr", 137, "prio menu", 0
+fmpool_10 .byt "Volver a la fuente del men", 140, 0
+fmpool_11 .byt "Zur eingebauten Menue-Schrift zurueck", 0
+fmpool_12 .byt "Revenir ", 131, " la police du menu", 0
+fmpool_13 .byt "Torna al carattere del menu", 0
+fmpool_14 .byt 66, 101, 112, 210, 121, 212, 220, " ", 200, 99, 212, 112, 111, 101, 210, 210, 219, 206, " ", 216, 112, 205, 213, 212, " ", 209, 101, 210, 222, ".", 0
+fmpool_15 .byt "Terug naar het standaard lettertype", 0
+fmpool_16 .byt "Update with the firmware:", 0
+fmpool_17 .byt "Atualize com a firmware:", 0
+fmpool_18 .byt "Actualiza con el firmware:", 0
+fmpool_19 .byt "Mit der Firmware updaten:", 0
+fmpool_20 .byt "Copier avec le firmware :", 0
+fmpool_21 .byt "Aggiorna con il firmware:", 0
+fmpool_22 .byt 79, 199, 210, 111, 200, 205, 212, 220, " ", 99, " ", 211, 112, 111, 216, 205, 200, 207, 111, 206, ":", 0
+fmpool_23 .byt "Bijwerken met de firmware:", 0
+fmpool_24 .byt "ovl1 missing or from another build", 0
+fmpool_25 .byt "ovl1 ausente ou incompat", 136, "vel", 0
+fmpool_26 .byt "ovl1 ausente o incompatible", 0
+fmpool_27 .byt "ovl1 fehlt oder passt nicht", 0
+fmpool_28 .byt "ovl1 absent ou incompatible", 0
+fmpool_29 .byt "ovl1 assente o incompatibile", 0
+fmpool_30 .byt "ovl1 ", 111, 212, 99, 121, 212, 99, 212, 200, 121, 101, 212, " ", 205, 208, 205, " ", 210, 101, 99, 111, 200, 209, 101, 99, 212, 205, 209, 0
+fmpool_31 .byt "ovl1 ontbreekt of past niet", 0
+fmpool_32 .byt "Copy", 0
+fmpool_33 .byt "Copiar", 0
+fmpool_34 .byt "Kopieren", 0
+fmpool_35 .byt "Copier", 0
+fmpool_36 .byt "Copia", 0
+fmpool_37 .byt 75, 111, 211, 205, 112, 111, 200, 97, 212, 220, 0
+fmpool_38 .byt "Kopi", 228, "ren", 0
+fmpool_39 .byt "Cut", 0
+fmpool_40 .byt "Recortar", 0
+fmpool_41 .byt "Cortar", 0
+fmpool_42 .byt "Ausschneiden", 0
+fmpool_43 .byt "Couper", 0
+fmpool_44 .byt "Taglia", 0
+fmpool_45 .byt 66, 219, 112, 101, 204, 97, 212, 220, 0
+fmpool_46 .byt "Knippen", 0
+fmpool_47 .byt "Paste here", 0
+fmpool_48 .byt "Colar aqui", 0
+fmpool_49 .byt "Pegar aqu", 136, 0
+fmpool_50 .byt "Hier einf", 156, "gen", 0
+fmpool_51 .byt "Coller ici", 0
+fmpool_52 .byt "Incolla qui", 0
+fmpool_53 .byt 66, 99, 212, 97, 200, 205, 212, 220, " ", 99, 222, 202, 97, 0
+fmpool_54 .byt "Hier plakken", 0
+fmpool_55 .byt "Clear clipboard", 0
+fmpool_56 .byt "Limpar ", 130, "rea de transfer", 135, "ncia", 0
+fmpool_57 .byt "Vaciar portapapeles", 0
+fmpool_58 .byt "Zwischenablage leeren", 0
+fmpool_59 .byt "Vider le presse-papiers", 0
+fmpool_60 .byt "Svuota appunti", 0
+fmpool_61 .byt 79, 215, 205, 99, 212, 205, 212, 220, " ", 199, 121, 213, 101, 112, 0
+fmpool_62 .byt "Klembord leegmaken", 0
+fmpool_63 .byt "Rename", 0
+fmpool_64 .byt "Renomear", 0
+fmpool_65 .byt "Renombrar", 0
+fmpool_66 .byt "Umbenennen", 0
+fmpool_67 .byt "Renommer", 0
+fmpool_68 .byt "Rinomina", 0
+fmpool_69 .byt 187, 101, 112, 101, 205, 209, 101, 210, 111, 200, 97, 212, 220, 0
+fmpool_70 .byt "Hernoemen", 0
+fmpool_71 .byt "View", 0
+fmpool_72 .byt "Visualizar", 0
+fmpool_73 .byt "Ver", 0
+fmpool_74 .byt "Anzeigen", 0
+fmpool_75 .byt "Afficher", 0
+fmpool_76 .byt "Visualizza", 0
+fmpool_77 .byt 187, 112, 111, 99, 209, 111, 212, 112, 0
+fmpool_78 .byt "Bekijken", 0
+fmpool_79 .byt "New folder", 0
+fmpool_80 .byt "Nova pasta", 0
+fmpool_81 .byt "Nueva carpeta", 0
+fmpool_82 .byt "Neuer Ordner", 0
+fmpool_83 .byt "Nouveau dossier", 0
+fmpool_84 .byt "Nuova cartella", 0
+fmpool_85 .byt 72, 111, 200, 97, 223, " ", 211, 97, 211, 207, 97, 0
+fmpool_86 .byt "Nieuwe map", 0
+fmpool_87 .byt "Select several", 0
+fmpool_88 .byt "Selecionar v", 130, "rios", 0
+fmpool_89 .byt "Seleccionar varios", 0
+fmpool_90 .byt "Mehrere ausw", 236, "hlen", 0
+fmpool_91 .byt "S", 134, "lection multiple", 0
+fmpool_92 .byt "Selezione multipla", 0
+fmpool_93 .byt 66, 219, 199, 112, 97, 212, 220, " ", 210, 101, 99, 207, 111, 208, 220, 207, 111, 0
+fmpool_94 .byt "Meerdere selecteren", 0
+fmpool_95 .byt "Select all", 0
+fmpool_96 .byt "Marcar todos", 0
+fmpool_97 .byt "Alle markieren", 0
+fmpool_98 .byt "Tout s", 134, "lectionner", 0
+fmpool_99 .byt "Seleziona tutto", 0
+fmpool_100 .byt 66, 219, 199, 112, 97, 212, 220, " ", 200, 99, 101, 0
+fmpool_101 .byt "Alles selecteren", 0
+fmpool_102 .byt "Select none", 0
+fmpool_103 .byt "Desmarcar todos", 0
+fmpool_104 .byt "Keine markieren", 0
+fmpool_105 .byt "Ne rien s", 134, "lectionner", 0
+fmpool_106 .byt "Deseleziona tutto", 0
+fmpool_107 .byt 67, 210, 223, 212, 220, " ", 200, 219, 199, 111, 112, 0
+fmpool_108 .byt "Niets selecteren", 0
+fmpool_109 .byt "Done selecting", 0
+fmpool_110 .byt "Concluir sele", 141, 133, "o", 0
+fmpool_111 .byt "Terminar selecci", 137, "n", 0
+fmpool_112 .byt "Auswahl beenden", 0
+fmpool_113 .byt "Terminer la s", 134, "lection", 0
+fmpool_114 .byt "Fine selezione", 0
+fmpool_115 .byt 183, 97, 200, 101, 112, 216, 205, 212, 220, " ", 200, 219, 199, 111, 112, 0
+fmpool_116 .byt "Selectie klaar", 0
+fmpool_117 .byt "Delete folder", 0
+fmpool_118 .byt "Deletar pasta", 0
+fmpool_119 .byt "Eliminar carpeta", 0
+fmpool_120 .byt "Ordner l", 237, "schen", 0
+fmpool_121 .byt "Supprimer le dossier", 0
+fmpool_122 .byt "Elimina cartella", 0
+fmpool_123 .byt 177, 202, 97, 208, 205, 212, 220, " ", 211, 97, 211, 207, 121, 0
+fmpool_124 .byt "Map verwijderen", 0
+fmpool_125 .byt "Delete", 0
+fmpool_126 .byt "Deletar", 0
+fmpool_127 .byt "Eliminar", 0
+fmpool_128 .byt "L", 237, "schen", 0
+fmpool_129 .byt "Supprimer", 0
+fmpool_130 .byt "Elimina", 0
+fmpool_131 .byt 177, 202, 97, 208, 205, 212, 220, 0
+fmpool_132 .byt "Verwijderen", 0
+fmpool_133 .byt "Replace", 0
+fmpool_134 .byt "Substituir", 0
+fmpool_135 .byt "Reemplazar", 0
+fmpool_136 .byt "Ersetzen", 0
+fmpool_137 .byt "Remplacer", 0
+fmpool_138 .byt "Sostituisci", 0
+fmpool_139 .byt 183, 97, 209, 101, 210, 205, 212, 220, 0
+fmpool_140 .byt "Vervangen", 0
+fmpool_141 .byt "Merge", 0
+fmpool_142 .byt "Mesclar", 0
+fmpool_143 .byt "Combinar", 0
+fmpool_144 .byt "Zusammenf", 156, "hren", 0
+fmpool_145 .byt "Fusionner", 0
+fmpool_146 .byt "Unisci", 0
+fmpool_147 .byt 79, 199, 218, 101, 202, 205, 210, 205, 212, 220, 0
+fmpool_148 .byt "Samenvoegen", 0
+fmpool_149 .byt "Skip", 0
+fmpool_150 .byt "Pular", 0
+fmpool_151 .byt "Omitir", 0
+fmpool_152 .byt 157, "berspringen", 0
+fmpool_153 .byt "Ignorer", 0
+fmpool_154 .byt "Salta", 0
+fmpool_155 .byt 187, 112, 111, 211, 121, 99, 212, 205, 212, 220, 0
+fmpool_156 .byt "Overslaan", 0
+fmpool_157 .byt "Keep both", 0
+fmpool_158 .byt "Manter os dois", 0
+fmpool_159 .byt "Conservar ambos", 0
+fmpool_160 .byt "Beide behalten", 0
+fmpool_161 .byt "Garder les deux", 0
+fmpool_162 .byt "Mantieni entrambi", 0
+fmpool_163 .byt 79, 99, 212, 97, 200, 205, 212, 220, " ", 111, 199, 97, 0
+fmpool_164 .byt "Beide houden", 0
+fmpool_165 .byt "Replace all", 0
+fmpool_166 .byt "Substituir todos", 0
+fmpool_167 .byt "Reemplazar todos", 0
+fmpool_168 .byt "Alle ersetzen", 0
+fmpool_169 .byt "Tout remplacer", 0
+fmpool_170 .byt "Sostituisci tutti", 0
+fmpool_171 .byt 183, 97, 209, 101, 210, 205, 212, 220, " ", 200, 99, 101, 0
+fmpool_172 .byt "Alles vervangen", 0
+fmpool_173 .byt "Merge all", 0
+fmpool_174 .byt "Mesclar todos", 0
+fmpool_175 .byt "Combinar todos", 0
+fmpool_176 .byt "Alle zusammenf", 156, "hren", 0
+fmpool_177 .byt "Tout fusionner", 0
+fmpool_178 .byt "Unisci tutti", 0
+fmpool_179 .byt 79, 199, 218, 101, 202, 205, 210, 205, 212, 220, " ", 200, 99, 101, 0
+fmpool_180 .byt "Alles samenvoegen", 0
+fmpool_181 .byt "Skip all", 0
+fmpool_182 .byt "Pular todos", 0
+fmpool_183 .byt "Omitir todos", 0
+fmpool_184 .byt "Alle ", 156, "berspringen", 0
+fmpool_185 .byt "Tout ignorer", 0
+fmpool_186 .byt "Salta tutti", 0
+fmpool_187 .byt 187, 112, 111, 211, 121, 99, 212, 205, 212, 220, " ", 200, 99, 101, 0
+fmpool_188 .byt "Alles overslaan", 0
+fmpool_189 .byt "Keep both, all", 0
+fmpool_190 .byt "Manter os dois, todos", 0
+fmpool_191 .byt "Conservar ambos, todos", 0
+fmpool_192 .byt "Beide behalten, alle", 0
+fmpool_193 .byt "Garder les deux, tous", 0
+fmpool_194 .byt "Mantieni entrambi, tutti", 0
+fmpool_195 .byt 79, 99, 212, 97, 200, 205, 212, 220, " ", 111, 199, 97, ", ", 200, 99, 101, 0
+fmpool_196 .byt "Beide houden, alle", 0
+fmpool_197 .byt "Files", 0
+fmpool_198 .byt "Arquivos", 0
+fmpool_199 .byt "Archivos", 0
+fmpool_200 .byt "Dateien", 0
+fmpool_201 .byt "Fichiers", 0
+fmpool_202 .byt "File", 0
+fmpool_203 .byt 188, 97, 206, 208, 219, 0
+fmpool_204 .byt "Bestanden", 0
+fmpool_205 .byt "Theme", 0
+fmpool_206 .byt "Tema", 0
+fmpool_207 .byt "Thema", 0
+fmpool_208 .byt "Th", 224, "me", 0
+fmpool_209 .byt 84, 101, 209, 97, 0
+fmpool_210 .byt "Apply font", 0
+fmpool_211 .byt "Aplicar fonte", 0
+fmpool_212 .byt "Aplicar fuente", 0
+fmpool_213 .byt "Schrift anwenden", 0
+fmpool_214 .byt "Appliquer la police", 0
+fmpool_215 .byt "Applica font", 0
+fmpool_216 .byt 187, 112, 205, 209, 101, 210, 205, 212, 220, " ", 216, 112, 205, 213, 212, 0
+fmpool_217 .byt "Lettertype gebruiken", 0
+fmpool_218 .byt "Apply sounds", 0
+fmpool_219 .byt "Aplicar sons", 0
+fmpool_220 .byt "Aplicar sonidos", 0
+fmpool_221 .byt "Sounds anwenden", 0
+fmpool_222 .byt "Appliquer les sons", 0
+fmpool_223 .byt "Applica suoni", 0
+fmpool_224 .byt 187, 112, 205, 209, 101, 210, 205, 212, 220, " ", 204, 200, 121, 207, 205, 0
+fmpool_225 .byt "Geluiden gebruiken", 0
+fmpool_226 .byt "Use this theme", 0
+fmpool_227 .byt "Usar este tema", 0
+fmpool_228 .byt "Dieses Thema nutzen", 0
+fmpool_229 .byt "Utiliser ce th", 224, "me", 0
+fmpool_230 .byt "Usa questo tema", 0
+fmpool_231 .byt 184, 99, 211, 111, 208, 220, 204, 111, 200, 97, 212, 220, " ", 212, 101, 209, 121, 0
+fmpool_232 .byt "Dit thema gebruiken", 0
+fmpool_233 .byt "marked  A:Mark Y:Actions B:Done", 0
+fmpool_234 .byt "marcados  A:Marcar Y:A", 141, 139, "es B:Fim", 0
+fmpool_235 .byt "marcados  A:Marcar Y:Acciones B:Fin", 0
+fmpool_236 .byt "markiert  A:W", 236, "hlen Y:Aktion B:Ende", 0
+fmpool_237 .byt "marqu", 134, "s  A:Marquer Y:Actions B:Fin", 0
+fmpool_238 .byt "segnati  A:Segna Y:Azioni B:Fine", 0
+fmpool_239 .byt 121, 215, 212, 101, 210, 111, "  A:", 77, 101, 212, 207, 97, " Y:", 77, 101, 210, 222, " B:", 79, 212, 209, 101, 210, 97, 0
+fmpool_240 .byt "gemarkeerd  A:Kies Y:Acties B:Klaar", 0
+fmpool_241 .byt "Already exists", 0
+fmpool_242 .byt "J", 130, " existe", 0
+fmpool_243 .byt "Ya existe", 0
+fmpool_244 .byt "Existiert bereits", 0
+fmpool_245 .byt "Existe d", 134, "j", 131, 0
+fmpool_246 .byt "Esiste gi", 131, 0
+fmpool_247 .byt 177, 203, 101, " ", 99, 121, 217, 101, 99, 212, 200, 121, 101, 212, 0
+fmpool_248 .byt "Bestaat al", 0
+fmpool_249 .byt "Copying", 0
+fmpool_250 .byt "Copiando", 0
+fmpool_251 .byt "Kopiere", 0
+fmpool_252 .byt "Copie", 0
+fmpool_253 .byt "Copia in corso", 0
+fmpool_254 .byt 75, 111, 211, 205, 112, 111, 200, 97, 210, 205, 101, 0
+fmpool_255 .byt "Moving", 0
+fmpool_256 .byt "Movendo", 0
+fmpool_257 .byt "Moviendo", 0
+fmpool_258 .byt "Verschiebe", 0
+fmpool_259 .byt "D", 134, "placement", 0
+fmpool_260 .byt "Spostamento", 0
+fmpool_261 .byt 187, 101, 112, 101, 209, 101, 217, 101, 210, 205, 101, 0
+fmpool_262 .byt "Verplaatsen", 0
+fmpool_263 .byt "Counting files...", 0
+fmpool_264 .byt "Contando arquivos...", 0
+fmpool_265 .byt "Contando archivos...", 0
+fmpool_266 .byt "Dateien werden gez", 236, "hlt...", 0
+fmpool_267 .byt "Comptage des fichiers...", 0
+fmpool_268 .byt "Conteggio dei file...", 0
+fmpool_269 .byt 187, 111, 202, 99, 215, 101, 212, " ", 213, 97, 206, 208, 111, 200, "...", 0
+fmpool_270 .byt "Bestanden tellen...", 0
+fmpool_271 .byt "B:Cancel", 0
+fmpool_272 .byt "B:Cancelar", 0
+fmpool_273 .byt "B:Abbrechen", 0
+fmpool_274 .byt "B:Annuler", 0
+fmpool_275 .byt "B:Annulla", 0
+fmpool_276 .byt "B:", 79, 212, 209, 101, 210, 97, 0
+fmpool_277 .byt "B:Annuleren", 0
+fmpool_278 .byt "Up/Down L/R:Page B:Back", 0
+fmpool_279 .byt "Cima/Baixo L/R:P", 130, "gina B:Voltar", 0
+fmpool_280 .byt "Arriba/Abajo L/R:P", 130, "gina B:Atr", 130, "s", 0
+fmpool_281 .byt "Hoch/Runter L/R:Seite B:Zur", 156, "ck", 0
+fmpool_282 .byt "Haut/Bas L/R:Page B:Retour", 0
+fmpool_283 .byt "Su/Gi", 225, " L/R:Pagina B:Indietro", 0
+fmpool_284 .byt 66, 200, 101, 112, 120, "/", 66, 210, 205, 204, " L/R:", 67, 212, 112, ". B:", 72, 97, 204, 97, 202, 0
+fmpool_285 .byt "Op/Neer L/R:Pagina B:Terug", 0
+fmpool_286 .byt "Done", 0
+fmpool_287 .byt "Conclu", 136, "do", 0
+fmpool_288 .byt "Hecho", 0
+fmpool_289 .byt "Fertig", 0
+fmpool_290 .byt "Termin", 134, 0
+fmpool_291 .byt "Fatto", 0
+fmpool_292 .byt 179, 111, 212, 111, 200, 111, 0
+fmpool_293 .byt "Klaar", 0
+fmpool_294 .byt "done", 0
+fmpool_295 .byt "feitos", 0
+fmpool_296 .byt "hechos", 0
+fmpool_297 .byt "erledigt", 0
+fmpool_298 .byt "faits", 0
+fmpool_299 .byt "fatti", 0
+fmpool_300 .byt 99, 202, 101, 208, 97, 210, 111, 0
+fmpool_301 .byt "gedaan", 0
+fmpool_302 .byt "skipped", 0
+fmpool_303 .byt "pulados", 0
+fmpool_304 .byt "omitidos", 0
+fmpool_305 .byt 156, "bersprungen", 0
+fmpool_306 .byt "ignor", 134, "s", 0
+fmpool_307 .byt "saltati", 0
+fmpool_308 .byt 211, 112, 111, 211, 121, 217, 101, 210, 111, 0
+fmpool_309 .byt "overgeslagen", 0
+fmpool_310 .byt "failed", 0
+fmpool_311 .byt "com erro", 0
+fmpool_312 .byt "con error", 0
+fmpool_313 .byt "fehlgeschlagen", 0
+fmpool_314 .byt "en erreur", 0
+fmpool_315 .byt "con errore", 0
+fmpool_316 .byt 99, " ", 111, 216, 205, 199, 207, 111, 206, 0
+fmpool_317 .byt "mislukt", 0
+fmpool_318 .byt "Not enough free space on the card", 0
+fmpool_319 .byt "Espa", 141, "o livre insuficiente no cart", 133, "o", 0
+fmpool_320 .byt "Espacio libre insuficiente en la tarjeta", 0
+fmpool_321 .byt "Nicht genug freier Platz auf der Karte", 0
+fmpool_322 .byt "Pas assez d'espace libre sur la carte", 0
+fmpool_323 .byt "Spazio libero insufficiente sulla scheda", 0
+fmpool_324 .byt 72, 101, 202, 111, 99, 212, 97, 212, 111, 215, 210, 111, " ", 209, 101, 99, 212, 97, " ", 210, 97, " ", 207, 97, 112, 212, 101, " ", 211, 97, 209, 223, 212, 205, 0
+fmpool_325 .byt "Niet genoeg vrije ruimte op de kaart", 0
+fmpool_326 .byt "A folder cannot go inside itself", 0
+fmpool_327 .byt "Uma pasta n", 133, "o pode ir para dentro dela mesma", 0
+fmpool_328 .byt "Una carpeta no puede ir dentro de s", 136, " misma", 0
+fmpool_329 .byt "Ein Ordner kann nicht in sich selbst", 0
+fmpool_330 .byt "Un dossier ne peut pas aller en lui-m", 135, "me", 0
+fmpool_331 .byt "Una cartella non pu", 231, " andare in se stessa", 0
+fmpool_332 .byt 187, 97, 211, 207, 121, " ", 210, 101, 208, 220, 204, 223, " ", 211, 111, 209, 101, 99, 212, 205, 212, 220, " ", 200, " ", 99, 97, 209, 121, " ", 99, 101, 199, 223, 0
+fmpool_333 .byt "Een map kan niet in zichzelf", 0
+fmpool_334 .byt "A path would be too long", 0
+fmpool_335 .byt "Um caminho ficaria longo demais", 0
+fmpool_336 .byt "Una ruta quedar", 136, "a demasiado larga", 0
+fmpool_337 .byt "Ein Pfad w", 156, "rde zu lang", 0
+fmpool_338 .byt "Un chemin serait trop long", 0
+fmpool_339 .byt "Un percorso sarebbe troppo lungo", 0
+fmpool_340 .byt 187, 121, 212, 220, " ", 211, 111, 208, 121, 215, 205, 212, 99, 223, " ", 99, 208, 205, 216, 207, 111, 209, " ", 202, 208, 205, 210, 210, 219, 209, 0
+fmpool_341 .byt "Een pad zou te lang worden", 0
+fmpool_342 .byt "The card refused a read or a write", 0
+fmpool_343 .byt "O cart", 133, "o recusou uma leitura ou escrita", 0
+fmpool_344 .byt "La tarjeta rechaz", 137, " una lectura o escritura", 0
+fmpool_345 .byt "Die Karte hat Lesen oder Schreiben verweigert", 0
+fmpool_346 .byt "La carte a refus", 134, " une lecture ou ", 134, "criture", 0
+fmpool_347 .byt "La scheda ha rifiutato una lettura o scrittura", 0
+fmpool_348 .byt 75, 97, 112, 212, 97, " ", 211, 97, 209, 223, 212, 205, " ", 111, 212, 207, 97, 204, 97, 208, 97, " ", 200, " ", 215, 212, 101, 210, 205, 205, " ", 205, 208, 205, " ", 204, 97, 211, 205, 99, 205, 0
+fmpool_349 .byt "De kaart weigerde te lezen of te schrijven", 0
+fmpool_350 .byt "That name is already taken", 0
+fmpool_351 .byt "Esse nome j", 130, " est", 130, " em uso", 0
+fmpool_352 .byt "Ese nombre ya est", 130, " en uso", 0
+fmpool_353 .byt "Dieser Name ist schon vergeben", 0
+fmpool_354 .byt "Ce nom est d", 134, "j", 131, " utilis", 134, 0
+fmpool_355 .byt "Questo nome ", 224, " gi", 131, " in uso", 0
+fmpool_356 .byt 196, 212, 111, " ", 205, 209, 223, " ", 121, 203, 101, " ", 204, 97, 210, 223, 212, 111, 0
+fmpool_357 .byt "Deze naam is al in gebruik", 0
+fmpool_358 .byt "Cancelled", 0
+fmpool_359 .byt "Cancelado", 0
+fmpool_360 .byt "Abgebrochen", 0
+fmpool_361 .byt "Annul", 134, 0
+fmpool_362 .byt "Annullato", 0
+fmpool_363 .byt 79, 212, 209, 101, 210, 101, 210, 111, 0
+fmpool_364 .byt "Geannuleerd", 0
+fmpool_365 .byt "That name is not allowed", 0
+fmpool_366 .byt "Esse nome n", 133, "o ", 134, " permitido", 0
+fmpool_367 .byt "Ese nombre no est", 130, " permitido", 0
+fmpool_368 .byt "Dieser Name ist nicht erlaubt", 0
+fmpool_369 .byt "Ce nom n'est pas autoris", 134, 0
+fmpool_370 .byt "Questo nome non ", 224, " consentito", 0
+fmpool_371 .byt 196, 212, 111, " ", 205, 209, 223, " ", 210, 101, 202, 111, 211, 121, 99, 212, 205, 209, 111, 0
+fmpool_372 .byt "Deze naam is niet toegestaan", 0
+fmpool_373 .byt "Nothing to paste", 0
+fmpool_374 .byt "Nada para colar", 0
+fmpool_375 .byt "Nada para pegar", 0
+fmpool_376 .byt "Nichts zum Einf", 156, "gen", 0
+fmpool_377 .byt "Rien ", 131, " coller", 0
+fmpool_378 .byt "Niente da incollare", 0
+fmpool_379 .byt 72, 101, 215, 101, 201, 111, " ", 200, 99, 212, 97, 200, 208, 223, 212, 220, 0
+fmpool_380 .byt "Niets om te plakken", 0
+fmpool_381 .byt "Not found", 0
+fmpool_382 .byt "N", 133, "o encontrado", 0
+fmpool_383 .byt "No encontrado", 0
+fmpool_384 .byt "Nicht gefunden", 0
+fmpool_385 .byt "Introuvable", 0
+fmpool_386 .byt "Non trovato", 0
+fmpool_387 .byt 72, 101, " ", 210, 97, 206, 202, 101, 210, 111, 0
+fmpool_388 .byt "Niet gevonden", 0
+fmpool_389 .byt "Too many entries for the clipboard", 0
+fmpool_390 .byt "Itens demais para a ", 130, "rea de transfer", 135, "ncia", 0
+fmpool_391 .byt "Demasiados elementos para el portapapeles", 0
+fmpool_392 .byt "Zu viele Eintr", 236, "ge f", 156, "r die Zwischenablage", 0
+fmpool_393 .byt "Trop d'", 134, "l", 134, "ments pour le presse-papiers", 0
+fmpool_394 .byt "Troppi elementi per gli appunti", 0
+fmpool_395 .byt 67, 208, 205, 216, 207, 111, 209, " ", 209, 210, 111, 201, 111, " ", 221, 208, 101, 209, 101, 210, 212, 111, 200, " ", 202, 208, 223, " ", 199, 121, 213, 101, 112, 97, 0
+fmpool_396 .byt "Te veel items voor het klembord", 0
+fmpool_397 .byt "fileops.bin missing: update the sd2snes folder", 0
+fmpool_398 .byt "Falta o fileops.bin: atualize a pasta sd2snes", 0
+fmpool_399 .byt "Falta fileops.bin: actualiza la carpeta sd2snes", 0
+fmpool_400 .byt "fileops.bin fehlt: sd2snes-Ordner aktualisieren", 0
+fmpool_401 .byt "fileops.bin manquant: mettez ", 131, " jour sd2snes", 0
+fmpool_402 .byt "Manca fileops.bin: aggiorna la cartella sd2snes", 0
+fmpool_403 .byt 72, 101, 212, " fileops.bin: ", 111, 199, 210, 111, 200, 205, 212, 101, " ", 211, 97, 211, 207, 121, " sd2snes", 0
+fmpool_404 .byt "fileops.bin ontbreekt: werk de map sd2snes bij", 0
+fmpool_405 .byt "rmdir.bin missing: update the sd2snes folder", 0
+fmpool_406 .byt "Falta o rmdir.bin: atualize a pasta sd2snes", 0
+fmpool_407 .byt "Falta rmdir.bin: actualiza la carpeta sd2snes", 0
+fmpool_408 .byt "rmdir.bin fehlt: sd2snes-Ordner aktualisieren", 0
+fmpool_409 .byt "rmdir.bin manquant: mettez ", 131, " jour sd2snes", 0
+fmpool_410 .byt "Manca rmdir.bin: aggiorna la cartella sd2snes", 0
+fmpool_411 .byt 72, 101, 212, " rmdir.bin: ", 111, 199, 210, 111, 200, 205, 212, 101, " ", 211, 97, 211, 207, 121, " sd2snes", 0
+fmpool_412 .byt "rmdir.bin ontbreekt: werk de map sd2snes bij", 0
+fmpool_413 .byt "Update the firmware to use this", 0
+fmpool_414 .byt "Atualize o firmware para usar isto", 0
+fmpool_415 .byt "Actualiza el firmware para usar esto", 0
+fmpool_416 .byt "Firmware aktualisieren, um dies zu nutzen", 0
+fmpool_417 .byt "Mettez ", 131, " jour le firmware pour l'utiliser", 0
+fmpool_418 .byt "Aggiorna il firmware per usarlo", 0
+fmpool_419 .byt 79, 199, 210, 111, 200, 205, 212, 101, " ", 211, 112, 111, 216, 205, 200, 207, 121, ", ", 215, 212, 111, 199, 219, " ", 205, 99, 211, 111, 208, 220, 204, 111, 200, 97, 212, 220, " ", 221, 212, 111, 0
+fmpool_420 .byt "Werk de firmware bij om dit te gebruiken", 0
+fmpool_421 .byt "Delete the folder and all it holds?", 0
+fmpool_422 .byt "Deletar a pasta e tudo o que h", 130, " nela?", 0
+fmpool_423 .byt 158, "Borrar la carpeta y todo su contenido?", 0
+fmpool_424 .byt "Den Ordner samt Inhalt l", 237, "schen?", 0
+fmpool_425 .byt "Supprimer le dossier et son contenu ?", 0
+fmpool_426 .byt "Eliminare la cartella e il contenuto?", 0
+fmpool_427 .byt 177, 202, 97, 208, 205, 212, 220, " ", 211, 97, 211, 207, 121, " ", 99, 111, " ", 200, 99, 101, 209, " ", 99, 111, 202, 101, 112, 203, 205, 209, 219, 209, "?", 0
+fmpool_428 .byt "De map en alles erin verwijderen?", 0
+fmpool_429 .byt "# files", 0
+fmpool_430 .byt "# arquivos", 0
+fmpool_431 .byt "# archivos", 0
+fmpool_432 .byt "# Dateien", 0
+fmpool_433 .byt "# fichiers", 0
+fmpool_434 .byt "# file", 0
+fmpool_435 .byt 213, 97, 206, 208, 111, 200, ": #", 0
+fmpool_436 .byt "# bestanden", 0
+fmpool_437 .byt "# folders", 0
+fmpool_438 .byt "# pastas", 0
+fmpool_439 .byt "# carpetas", 0
+fmpool_440 .byt "# Ordner", 0
+fmpool_441 .byt "# dossiers", 0
+fmpool_442 .byt "# cartelle", 0
+fmpool_443 .byt 211, 97, 211, 111, 207, ": #", 0
+fmpool_444 .byt "# mappen", 0
+fmpool_445 .byt "The system needs this: nothing deleted", 0
+fmpool_446 .byt "O sistema precisa disso: nada deletado", 0
+fmpool_447 .byt "El sistema lo necesita: no se borr", 137, " nada", 0
+fmpool_448 .byt "Vom System ben", 237, "tigt: nichts gel", 237, "scht", 0
+fmpool_449 .byt "Requis par le syst", 224, "me : rien supprim", 134, 0
+fmpool_450 .byt "Serve al sistema: nulla eliminato", 0
+fmpool_451 .byt 72, 101, 111, 199, 120, 111, 202, 205, 209, 111, " ", 99, 205, 99, 212, 101, 209, 101, ": ", 210, 205, 215, 101, 201, 111, " ", 210, 101, " ", 121, 202, 97, 208, 101, 210, 111, 0
+fmpool_452 .byt "Nodig voor het systeem: niets verwijderd", 0
+fmpool_453 .byt "# folder", 0
+fmpool_454 .byt "# pasta", 0
+fmpool_455 .byt "# carpeta", 0
+fmpool_456 .byt "# dossier", 0
+fmpool_457 .byt "# cartella", 0
+fmpool_458 .byt "# ", 211, 97, 211, 207, 97, 0
+fmpool_459 .byt "# map", 0
+fmpool_460 .byt "# arquivo", 0
+fmpool_461 .byt "# archivo", 0
+fmpool_462 .byt "# Datei", 0
+fmpool_463 .byt "# fichier", 0
+fmpool_464 .byt "# ", 213, 97, 206, 208, 0
+fmpool_465 .byt "# bestand", 0
+fmpool_466 .byt "Deleting", 0
+fmpool_467 .byt "Deletando", 0
+fmpool_468 .byt "Borrando", 0
+fmpool_469 .byt "L", 237, "sche", 0
+fmpool_470 .byt "Suppression", 0
+fmpool_471 .byt "Eliminazione", 0
+fmpool_472 .byt 177, 202, 97, 208, 101, 210, 205, 101, 0
+fmpool_473 .byt "Saves and cheats in /sd2snes are kept", 0
+fmpool_474 .byt "Saves e cheats em /sd2snes ficam", 0
+fmpool_475 .byt "Partidas y trucos en /sd2snes se quedan", 0
+fmpool_476 .byt "Spielst", 236, "nde/Cheats in /sd2snes bleiben", 0
+fmpool_477 .byt "Sauvegardes/cheats de /sd2snes restent", 0
+fmpool_478 .byt "Salvataggi e cheat in /sd2snes restano", 0
+fmpool_479 .byt 67, 111, 120, 112, 97, 210, 101, 210, 205, 223, " ", 205, " ", 215, 205, 212, 219, " ", 200, " /sd2snes ", 111, 99, 212, 97, 222, 212, 99, 223, 0
+fmpool_480 .byt "Saves en cheats in /sd2snes blijven", 0
+fmpool_481 .byt "Delete the marked entries?", 0
+fmpool_482 .byt "Deletar os itens marcados?", 0
+fmpool_483 .byt 158, "Borrar las entradas marcadas?", 0
+fmpool_484 .byt "Markierte Eintr", 236, "ge l", 237, "schen?", 0
+fmpool_485 .byt "Supprimer les entr", 134, "es marqu", 134, "es ?", 0
+fmpool_486 .byt "Eliminare le voci contrassegnate?", 0
+fmpool_487 .byt 177, 202, 97, 208, 205, 212, 220, " ", 111, 212, 209, 101, 215, 101, 210, 210, 219, 101, " ", 221, 208, 101, 209, 101, 210, 212, 219, "?", 0
+fmpool_488 .byt "Gemarkeerde items verwijderen?", 0
+fmpool_489 .byt "Read-only entries were left", 0
+fmpool_490 .byt "Itens s", 137, " de leitura ficaram", 0
+fmpool_491 .byt "Quedaron entradas de solo lectura", 0
+fmpool_492 .byt "Schreibgesch", 156, "tzte Eintr", 236, "ge blieben", 0
+fmpool_493 .byt "Des entr", 134, "es en lecture seule restent", 0
+fmpool_494 .byt "Sono rimaste voci di sola lettura", 0
+fmpool_495 .byt 188, 97, 206, 208, 219, " ", 34, 212, 111, 208, 220, 207, 111, " ", 202, 208, 223, " ", 215, 212, 101, 210, 205, 223, 34, " ", 111, 99, 212, 97, 208, 205, 99, 220, 0
+fmpool_496 .byt "Alleen-lezen items zijn gebleven", 0
+fmpool_497 .byt "Rename with an unknown extension?", 0
+fmpool_498 .byt "Renomear com uma extens", 133, "o desconhecida?", 0
+fmpool_499 .byt 158, "Renombrar con extensi", 137, "n desconocida?", 0
+fmpool_500 .byt "Mit unbekannter Endung umbenennen?", 0
+fmpool_501 .byt "Renommer avec une extension inconnue ?", 0
+fmpool_502 .byt "Rinominare con estensione sconosciuta?", 0
+fmpool_503 .byt 187, 101, 112, 101, 205, 209, 101, 210, 111, 200, 97, 212, 220, " ", 99, " ", 210, 101, 205, 204, 200, 101, 99, 212, 210, 219, 209, " ", 112, 97, 99, 216, 205, 112, 101, 210, 205, 101, 209, "?", 0
+fmpool_504 .byt "Hernoemen met een onbekende extensie?", 0
+fmpool_505 .byt "The file will no longer show in the list", 0
+fmpool_506 .byt "O arquivo vai sumir da lista", 0
+fmpool_507 .byt "El archivo ya no aparecer", 130, " en la lista", 0
+fmpool_508 .byt "Die Datei verschwindet aus der Liste", 0
+fmpool_509 .byt "Le fichier dispara", 226, "tra de la liste", 0
+fmpool_510 .byt "Il file non comparir", 131, " pi", 225, " nell'elenco", 0
+fmpool_511 .byt 188, 97, 206, 208, " ", 211, 112, 111, 211, 97, 202, 228, 212, " ", 205, 204, " ", 99, 211, 205, 99, 207, 97, 0
+fmpool_512 .byt "Het bestand verdwijnt uit de lijst", 0
+fmpool_513 .byt "Put this entry on the clipboard, to paste a copy of it in another folder", 0
+fmpool_514 .byt "P", 139, "e este item na ", 130, "rea de transfer", 135, "ncia, para colar uma c", 137, "pia em outra pasta", 0
+fmpool_515 .byt "Pone esta entrada en el portapapeles, para pegar una copia en otra carpeta", 0
+fmpool_516 .byt "Legt diesen Eintrag in die Zwischenablage, um eine Kopie in einem anderen Ordner einzuf", 156, "gen", 0
+fmpool_517 .byt "Met cette entr", 134, "e dans le presse-papiers, pour en coller une copie dans un autre dossier", 0
+fmpool_518 .byt "Mette questa voce negli appunti, per incollarne una copia in un'altra cartella", 0
+fmpool_519 .byt 187, 111, 209, 101, 217, 97, 101, 212, " ", 221, 208, 101, 209, 101, 210, 212, " ", 200, " ", 199, 121, 213, 101, 112, ", ", 215, 212, 111, 199, 219, " ", 200, 99, 212, 97, 200, 205, 212, 220, " ", 207, 111, 211, 205, 222, " ", 200, " ", 202, 112, 121, 201, 121, 222, " ", 211, 97, 211, 207, 121, ".", 0
+fmpool_520 .byt "Zet dit item op het klembord, om een kopie in een andere map te plakken", 0
+fmpool_521 .byt "Put this entry on the clipboard, to move it to another folder", 0
+fmpool_522 .byt "P", 139, "e este item na ", 130, "rea de transfer", 135, "ncia, para mov", 135, "-lo para outra pasta", 0
+fmpool_523 .byt "Pone esta entrada en el portapapeles, para moverla a otra carpeta", 0
+fmpool_524 .byt "Legt diesen Eintrag in die Zwischenablage, um ihn in einen anderen Ordner zu verschieben", 0
+fmpool_525 .byt "Met cette entr", 134, "e dans le presse-papiers, pour la d", 134, "placer dans un autre dossier", 0
+fmpool_526 .byt "Mette questa voce negli appunti, per spostarla in un'altra cartella", 0
+fmpool_527 .byt 187, 111, 209, 101, 217, 97, 101, 212, " ", 221, 208, 101, 209, 101, 210, 212, " ", 200, " ", 199, 121, 213, 101, 112, ", ", 215, 212, 111, 199, 219, " ", 211, 101, 112, 101, 209, 101, 99, 212, 205, 212, 220, " ", 101, 201, 111, " ", 200, " ", 202, 112, 121, 201, 121, 222, " ", 211, 97, 211, 207, 121, ".", 0
+fmpool_528 .byt "Zet dit item op het klembord, om het naar een andere map te verplaatsen", 0
+fmpool_529 .byt "Copy or move what is on the clipboard into this folder", 0
+fmpool_530 .byt "Copia ou move para esta pasta o que est", 130, " na ", 130, "rea de transfer", 135, "ncia", 0
+fmpool_531 .byt "Copia o mueve a esta carpeta lo que hay en el portapapeles", 0
+fmpool_532 .byt "Kopiert oder verschiebt den Inhalt der Zwischenablage in diesen Ordner", 0
+fmpool_533 .byt "Copie ou d", 134, "place dans ce dossier ce qui est dans le presse-papiers", 0
+fmpool_534 .byt "Copia o sposta in questa cartella quello che c'", 224, " negli appunti", 0
+fmpool_535 .byt 75, 111, 211, 205, 112, 121, 101, 212, " ", 205, 208, 205, " ", 211, 101, 112, 101, 209, 101, 217, 97, 101, 212, " ", 200, " ", 221, 212, 121, " ", 211, 97, 211, 207, 121, " ", 99, 111, 202, 101, 112, 203, 205, 209, 111, 101, " ", 199, 121, 213, 101, 112, 97, ".", 0
+fmpool_536 .byt "Kopieert of verplaatst wat op het klembord staat naar deze map", 0
+fmpool_537 .byt "Empty the clipboard", 0
+fmpool_538 .byt "Esvazia a ", 130, "rea de transfer", 135, "ncia", 0
+fmpool_539 .byt "Vac", 136, "a el portapapeles", 0
+fmpool_540 .byt "Leert die Zwischenablage", 0
+fmpool_541 .byt "Vide le presse-papiers", 0
+fmpool_542 .byt "Svuota gli appunti", 0
+fmpool_543 .byt 79, 215, 205, 217, 97, 101, 212, " ", 199, 121, 213, 101, 112, ".", 0
+fmpool_544 .byt "Maakt het klembord leeg", 0
+fmpool_545 .byt "Give this entry a new name. A game's saves, cheats and covers go along", 0
+fmpool_546 .byt "D", 130, " um nome novo a este item. Saves, cheats e capas de um jogo v", 133, "o junto", 0
+fmpool_547 .byt "Da un nombre nuevo a esta entrada. Las partidas, trucos y portadas de un juego van con ", 134, "l", 0
+fmpool_548 .byt "Gibt diesem Eintrag einen neuen Namen. Spielst", 236, "nde, Cheats und Cover eines Spiels ziehen mit", 0
+fmpool_549 .byt "Donne un nouveau nom ", 131, " cette entr", 134, "e. Les sauvegardes, cheats et jaquettes d'un jeu suivent", 0
+fmpool_550 .byt "D", 131, " un nuovo nome a questa voce. Salvataggi, cheat e copertine di un gioco lo seguono", 0
+fmpool_551 .byt 180, 97, 228, 212, " ", 221, 208, 101, 209, 101, 210, 212, 121, " ", 210, 111, 200, 111, 101, " ", 205, 209, 223, ". ", 67, 111, 120, 112, 97, 210, 101, 210, 205, 223, ", ", 215, 205, 212, "-", 207, 111, 202, 219, " ", 205, " ", 111, 199, 208, 111, 203, 207, 205, " ", 205, 201, 112, 219, " ", 211, 101, 112, 101, 120, 111, 202, 223, 212, " ", 200, 209, 101, 99, 212, 101, " ", 99, " ", 210, 101, 206, ".", 0
+fmpool_552 .byt "Geeft dit item een nieuwe naam. Saves, cheats en hoesjes van een spel gaan mee", 0
+fmpool_553 .byt "Read this text file", 0
+fmpool_554 .byt "L", 135, " este arquivo de texto", 0
+fmpool_555 .byt "Lee este archivo de texto", 0
+fmpool_556 .byt "Zeigt diese Textdatei an", 0
+fmpool_557 .byt "Affiche ce fichier texte", 0
+fmpool_558 .byt "Legge questo file di testo", 0
+fmpool_559 .byt 79, 212, 207, 112, 219, 200, 97, 101, 212, " ", 221, 212, 111, 212, " ", 212, 101, 207, 99, 212, 111, 200, 219, 206, " ", 213, 97, 206, 208, ".", 0
+fmpool_560 .byt "Toont dit tekstbestand", 0
+fmpool_561 .byt "Make a new folder here", 0
+fmpool_562 .byt "Cria uma pasta nova aqui", 0
+fmpool_563 .byt "Crea una carpeta nueva aqu", 136, 0
+fmpool_564 .byt "Legt hier einen neuen Ordner an", 0
+fmpool_565 .byt "Cr", 134, "e un nouveau dossier ici", 0
+fmpool_566 .byt "Crea una nuova cartella qui", 0
+fmpool_567 .byt 67, 111, 204, 202, 97, 228, 212, " ", 204, 202, 101, 99, 220, " ", 210, 111, 200, 121, 222, " ", 211, 97, 211, 207, 121, ".", 0
+fmpool_568 .byt "Maakt hier een nieuwe map", 0
+fmpool_569 .byt "Mark several entries with A, then Y to copy or cut them all at once", 0
+fmpool_570 .byt "Marque v", 130, "rios itens com A e use Y para copiar ou recortar todos de uma vez", 0
+fmpool_571 .byt "Marca varias entradas con A y usa Y para copiarlas o cortarlas todas a la vez", 0
+fmpool_572 .byt "Mehrere Eintr", 236, "ge mit A markieren, dann mit Y alle auf einmal kopieren oder ausschneiden", 0
+fmpool_573 .byt "Marquez plusieurs entr", 134, "es avec A, puis Y pour toutes les copier ou couper ", 131, " la fois", 0
+fmpool_574 .byt "Segna pi", 225, " voci con A, poi Y per copiarle o tagliarle tutte insieme", 0
+fmpool_575 .byt 79, 212, 209, 101, 212, 220, 212, 101, " ", 210, 101, 99, 207, 111, 208, 220, 207, 111, " ", 221, 208, 101, 209, 101, 210, 212, 111, 200, " ", 207, 210, 111, 211, 207, 111, 206, " ", 34, "A", 34, ", ", 204, 97, 212, 101, 209, " ", 34, "Y", 34, ", ", 215, 212, 111, 199, 219, " ", 99, 207, 111, 211, 205, 112, 111, 200, 97, 212, 220, " ", 205, 208, 205, " ", 200, 219, 112, 101, 204, 97, 212, 220, " ", 205, 120, " ", 200, 99, 101, ".", 0
+fmpool_576 .byt "Markeer meerdere items met A en kopieer of knip ze dan allemaal tegelijk met Y", 0
+fmpool_577 .byt "Put the marked entries on the clipboard, to paste copies of them elsewhere", 0
+fmpool_578 .byt "P", 139, "e os itens marcados na ", 130, "rea de transfer", 135, "ncia, para colar c", 137, "pias em outro lugar", 0
+fmpool_579 .byt "Pone las entradas marcadas en el portapapeles, para pegar copias en otro sitio", 0
+fmpool_580 .byt "Legt die markierten Eintr", 236, "ge in die Zwischenablage, um Kopien anderswo einzuf", 156, "gen", 0
+fmpool_581 .byt "Met les entr", 134, "es marqu", 134, "es dans le presse-papiers, pour en coller des copies ailleurs", 0
+fmpool_582 .byt "Mette le voci segnate negli appunti, per incollarne copie altrove", 0
+fmpool_583 .byt 187, 111, 209, 101, 217, 97, 101, 212, " ", 111, 212, 209, 101, 215, 101, 210, 210, 219, 101, " ", 221, 208, 101, 209, 101, 210, 212, 219, " ", 200, " ", 199, 121, 213, 101, 112, ", ", 215, 212, 111, 199, 219, " ", 200, 99, 212, 97, 200, 205, 212, 220, " ", 205, 120, " ", 207, 111, 211, 205, 205, " ", 200, " ", 202, 112, 121, 201, 111, 209, " ", 209, 101, 99, 212, 101, ".", 0
+fmpool_584 .byt "Zet de gemarkeerde items op het klembord, om kopie", 228, "n elders te plakken", 0
+fmpool_585 .byt "Put the marked entries on the clipboard, to move them to another folder", 0
+fmpool_586 .byt "P", 139, "e os itens marcados na ", 130, "rea de transfer", 135, "ncia, para mov", 135, "-los para outra pasta", 0
+fmpool_587 .byt "Pone las entradas marcadas en el portapapeles, para moverlas a otra carpeta", 0
+fmpool_588 .byt "Legt die markierten Eintr", 236, "ge in die Zwischenablage, um sie in einen anderen Ordner zu verschieben", 0
+fmpool_589 .byt "Met les entr", 134, "es marqu", 134, "es dans le presse-papiers, pour les d", 134, "placer dans un autre dossier", 0
+fmpool_590 .byt "Mette le voci segnate negli appunti, per spostarle in un'altra cartella", 0
+fmpool_591 .byt 187, 111, 209, 101, 217, 97, 101, 212, " ", 111, 212, 209, 101, 215, 101, 210, 210, 219, 101, " ", 221, 208, 101, 209, 101, 210, 212, 219, " ", 200, " ", 199, 121, 213, 101, 112, ", ", 215, 212, 111, 199, 219, " ", 211, 101, 112, 101, 209, 101, 99, 212, 205, 212, 220, " ", 205, 120, " ", 200, " ", 202, 112, 121, 201, 121, 222, " ", 211, 97, 211, 207, 121, ".", 0
+fmpool_592 .byt "Zet de gemarkeerde items op het klembord, om ze naar een andere map te verplaatsen", 0
+fmpool_593 .byt "Mark every entry of this folder", 0
+fmpool_594 .byt "Marca todos os itens desta pasta", 0
+fmpool_595 .byt "Marca todas las entradas de esta carpeta", 0
+fmpool_596 .byt "Markiert alle Eintr", 236, "ge dieses Ordners", 0
+fmpool_597 .byt "Marque toutes les entr", 134, "es de ce dossier", 0
+fmpool_598 .byt "Segna tutte le voci di questa cartella", 0
+fmpool_599 .byt 79, 212, 209, 101, 215, 97, 101, 212, " ", 200, 99, 101, " ", 221, 208, 101, 209, 101, 210, 212, 219, " ", 221, 212, 111, 206, " ", 211, 97, 211, 207, 205, ".", 0
+fmpool_600 .byt "Markeert alle items in deze map", 0
+fmpool_601 .byt "Unmark every entry", 0
+fmpool_602 .byt "Desmarca todos os itens", 0
+fmpool_603 .byt "Desmarca todas las entradas", 0
+fmpool_604 .byt "Hebt alle Markierungen auf", 0
+fmpool_605 .byt "D", 134, "marque toutes les entr", 134, "es", 0
+fmpool_606 .byt "Toglie il segno da tutte le voci", 0
+fmpool_607 .byt 67, 210, 205, 209, 97, 101, 212, " ", 200, 99, 101, " ", 111, 212, 209, 101, 212, 207, 205, ".", 0
+fmpool_608 .byt "Haalt alle markeringen weg", 0
+fmpool_609 .byt "Leave the selection mode", 0
+fmpool_610 .byt "Sai do modo de sele", 141, 133, "o", 0
+fmpool_611 .byt "Sale del modo de selecci", 137, "n", 0
+fmpool_612 .byt "Beendet den Auswahlmodus", 0
+fmpool_613 .byt "Quitte le mode de s", 134, "lection", 0
+fmpool_614 .byt "Esce dalla modalit", 131, " di selezione", 0
+fmpool_615 .byt 66, 219, 120, 111, 202, 205, 212, " ", 205, 204, " ", 112, 101, 203, 205, 209, 97, " ", 200, 219, 199, 111, 112, 97, ".", 0
+fmpool_616 .byt "Verlaat de selectiemodus", 0
+fmpool_617 .byt "Delete this folder and all it holds. The saves, cheats and info the sd2snes folder keeps for its games stay", 0
+fmpool_618 .byt "Deleta esta pasta e tudo o que h", 130, " nela. Saves, cheats e fichas que a pasta sd2snes guarda dos jogos ficam", 0
+fmpool_619 .byt "Borra esta carpeta y todo lo que contiene. Las partidas, trucos y fichas que la carpeta sd2snes guarda de los juegos se quedan", 0
+fmpool_620 .byt "L", 237, "scht diesen Ordner samt Inhalt. Spielst", 236, "nde, Cheats und Infos, die der sd2snes-Ordner zu den Spielen f", 156, "hrt, bleiben", 0
+fmpool_621 .byt "Supprime ce dossier et tout son contenu. Les sauvegardes, cheats et fiches que le dossier sd2snes garde pour les jeux restent", 0
+fmpool_622 .byt "Elimina questa cartella e tutto il suo contenuto. Salvataggi, cheat e schede che la cartella sd2snes tiene per i giochi restano", 0
+fmpool_623 .byt 177, 202, 97, 208, 223, 101, 212, " ", 211, 97, 211, 207, 121, " ", 99, 111, " ", 200, 99, 101, 209, " ", 99, 111, 202, 101, 112, 203, 205, 209, 219, 209, ". ", 67, 111, 120, 112, 97, 210, 101, 210, 205, 223, ", ", 215, 205, 212, "-", 207, 111, 202, 219, " ", 205, " ", 99, 200, 101, 202, 101, 210, 205, 223, " ", 111, 199, " ", 205, 201, 112, 97, 120, " ", 200, " ", 211, 97, 211, 207, 101, " sd2snes ", 111, 99, 212, 97, 222, 212, 99, 223, ".", 0
+fmpool_624 .byt "Verwijdert deze map en alles erin. Saves, cheats en info die de sd2snes-map voor de spellen bewaart, blijven", 0
+fmpool_625 .byt "Delete the marked entries, folders with everything in them. Saves and cheats in /sd2snes are kept", 0
+fmpool_626 .byt "Deleta os itens marcados, pastas com tudo o que h", 130, " nelas. Saves e cheats em /sd2snes ficam", 0
+fmpool_627 .byt "Borra las entradas marcadas, las carpetas con todo su contenido. Las partidas y trucos de /sd2snes se quedan", 0
+fmpool_628 .byt "L", 237, "scht die markierten Eintr", 236, "ge, Ordner samt Inhalt. Spielst", 236, "nde und Cheats in /sd2snes bleiben", 0
+fmpool_629 .byt "Supprime les entr", 134, "es marqu", 134, "es, les dossiers avec tout leur contenu. Les sauvegardes et cheats de /sd2snes restent", 0
+fmpool_630 .byt "Elimina le voci contrassegnate, le cartelle con tutto il contenuto. Salvataggi e cheat in /sd2snes restano", 0
+fmpool_631 .byt 177, 202, 97, 208, 223, 101, 212, " ", 111, 212, 209, 101, 215, 101, 210, 210, 219, 101, " ", 221, 208, 101, 209, 101, 210, 212, 219, ", ", 211, 97, 211, 207, 205, " ", 99, 111, " ", 200, 99, 101, 209, " ", 99, 111, 202, 101, 112, 203, 205, 209, 219, 209, ". ", 67, 111, 120, 112, 97, 210, 101, 210, 205, 223, " ", 205, " ", 215, 205, 212, "-", 207, 111, 202, 219, " ", 200, " /sd2snes ", 111, 99, 212, 97, 222, 212, 99, 223, ".", 0
+fmpool_632 .byt "Verwijdert de gemarkeerde items, mappen met alles erin. Saves en cheats in /sd2snes blijven", 0
+fmpool_633 .byt "Game options", 0
+fmpool_634 .byt "Op", 141, 139, "es do jogo", 0
+fmpool_635 .byt "Opciones del juego", 0
+fmpool_636 .byt "Spieloptionen", 0
+fmpool_637 .byt "Options du jeu", 0
+fmpool_638 .byt "Opzioni del gioco", 0
+fmpool_639 .byt 72, 97, 99, 212, 112, 111, 206, 207, 205, " ", 205, 201, 112, 219, 0
+fmpool_640 .byt "Spelopties", 0
+fmpool_641 .byt "Settings for this game only. Default follows the global option", 0
+fmpool_642 .byt "Ajustes s", 137, " para este jogo. Padr", 133, "o segue a op", 141, 133, "o global", 0
+fmpool_643 .byt "Ajustes solo para este juego. Est", 130, "ndar sigue la opci", 137, "n global", 0
+fmpool_644 .byt "Einstellungen nur f", 156, "r dieses Spiel. Standard folgt der globalen Option", 0
+fmpool_645 .byt "R", 134, "glages pour ce jeu seulement. Par d", 134, "faut suit l'option globale", 0
+fmpool_646 .byt "Impostazioni solo per questo gioco. Predefinito segue l'opzione globale", 0
+fmpool_647 .byt 72, 97, 99, 212, 112, 111, 206, 207, 205, " ", 212, 111, 208, 220, 207, 111, " ", 202, 208, 223, " ", 221, 212, 111, 206, " ", 205, 201, 112, 219, ". ", 67, 212, 97, 210, 202, 97, 112, 212, " - ", 99, 208, 101, 202, 121, 101, 212, " ", 111, 199, 217, 205, 209, " ", 210, 97, 99, 212, 112, 111, 206, 207, 97, 209, ".", 0
+fmpool_648 .byt "Instellingen alleen voor dit spel. Standaard volgt de algemene optie", 0
+fmpool_649 .byt "Default", 0
+fmpool_650 .byt "Padr", 133, "o", 0
+fmpool_651 .byt "Est", 130, "ndar", 0
+fmpool_652 .byt "Standard", 0
+fmpool_653 .byt "Par d", 134, "faut", 0
+fmpool_654 .byt "Predefinito", 0
+fmpool_655 .byt 67, 212, 97, 210, 202, 97, 112, 212, 0
+fmpool_656 .byt "Standaard", 0
+fmpool_657 .byt " ", 129, "Stop music on game info", 0
+fmpool_658 .byt " ", 129, "Parar m", 140, "sica ao abrir ficha", 0
+fmpool_659 .byt " ", 129, "Silenciar en Info del Juego", 0
+fmpool_660 .byt " ", 129, "Musik in Spielinfo aus", 0
+fmpool_661 .byt " ", 129, "Couper en infos du jeu", 0
+fmpool_662 .byt " ", 129, "Silenzia in Info Gioco", 0
+fmpool_663 .byt " ", 129, 178, 101, 204, " ", 209, 121, 204, 219, 207, 205, " ", 200, " ", 205, 210, 213, 111, 112, 209, 97, 214, 205, 205, " ", 111, 199, " ", 205, 201, 112, 101, 0
+fmpool_664 .byt " ", 129, "Muziek uit bij spelinfo", 0
+fmpool_665 .byt "Silence the menu music on the game info screen. It starts again on leaving. Opening the screen takes about 1 s longer", 0
+fmpool_666 .byt "Silencia a m", 140, "sica do menu na ficha do jogo e a retoma ao sair. Abrir a ficha leva cerca de 1 s a mais", 0
+fmpool_667 .byt "Silencia la m", 140, "sica del men", 140, " en la Info del Juego y la reanuda al salir. Abrirla tarda cerca de 1 s m", 130, "s", 0
+fmpool_668 .byt "Schaltet die Menue-Musik in der Spielinfo aus und beim Verlassen wieder an. Das Laden dauert etwa 1 s l", 236, "nger", 0
+fmpool_669 .byt "Coupe la musique du menu dans les infos du jeu et la relance en sortant. L'ouverture prend environ 1 s de plus", 0
+fmpool_670 .byt "Silenzia la musica del menu in Info Gioco e la riprende all'uscita. L'apertura richiede circa 1 s in pi", 225, 0
+fmpool_671 .byt 66, 219, 207, 208, 222, 215, 97, 101, 212, " ", 209, 121, 204, 219, 207, 121, " ", 209, 101, 210, 222, " ", 200, " ", 205, 210, 213, 111, 112, 209, 97, 214, 205, 205, " ", 111, 199, " ", 205, 201, 112, 101, " ", 205, " ", 200, 207, 208, 222, 215, 97, 101, 212, " ", 101, 228, " ", 99, 210, 111, 200, 97, " ", 211, 112, 205, " ", 200, 219, 120, 111, 202, 101, ".", 0
+fmpool_672 .byt "Zet de menu muziek uit bij de spel informatie en weer aan bij het verlaten. Openen duurt ongeveer 1 s langer", 0
+fmpool_673 .byt "Parental lock", 0
+fmpool_674 .byt "Bloqueio parental", 0
+fmpool_675 .byt "Bloqueo parental", 0
+fmpool_676 .byt "Kindersicherung", 0
+fmpool_677 .byt "Contr", 138, "le parental", 0
+fmpool_678 .byt "Blocco parentale", 0
+fmpool_679 .byt 80, 111, 202, 205, 212, 101, 208, 220, 99, 207, 205, 206, " ", 207, 111, 210, 212, 112, 111, 208, 220, 0
+fmpool_680 .byt "Kinderslot", 0
+fmpool_681 .byt "A code of 4 to 10 buttons asked before Settings, file changes, saves, game options and cheat edits. Forgot it? Delete LockCode in config.yml", 0
+fmpool_682 .byt "Pede um c", 137, "digo de 4 a 10 bot", 139, "es antes de Configura", 141, 139, "es, mudan", 141, "as em arquivos, saves, op", 141, 139, "es do jogo e cheats. Esqueceu? Apague LockCode no config.yml", 0
+fmpool_683 .byt "Pide un c", 137, "digo de 4 a 10 botones antes de Ajustes, cambios en archivos, partidas, opciones del juego y trucos. Si lo olvidas, borra LockCode en config.yml", 0
+fmpool_684 .byt "Fragt einen Code aus 4 bis 10 Tasten vor Einstellungen, Datei", 236, "nderungen, Spielst", 236, "nden, Spieloptionen und Cheats ab. Vergessen? LockCode in config.yml l", 237, "schen", 0
+fmpool_685 .byt "Demande un code de 4 ", 131, " 10 boutons avant les R", 134, "glages, les fichiers, les sauvegardes, les options du jeu et les cheats. Oubli", 134, " ? Effacez LockCode de config.yml", 0
+fmpool_686 .byt "Chiede un codice da 4 a 10 tasti prima di Impostazioni, modifiche ai file, salvataggi, opzioni del gioco e cheat. Dimenticato? Cancella LockCode in config.yml", 0
+fmpool_687 .byt 178, 208, 111, 207, 205, 112, 111, 200, 207, 97, " ", 207, 111, 202, 111, 209, " ", 202, 208, 223, " ", 204, 97, 217, 205, 212, 219, " ", 202, 97, 210, 210, 219, 120, ". ", 183, 97, 199, 219, 208, 205, "? ", 177, 202, 97, 208, 205, 212, 101, " LockCode ", 200, " config.yml", 0
+fmpool_688 .byt "Vraagt een code van 4 tot 10 knoppen voor Instellingen, bestandswijzigingen, saves, spelopties en cheats. Vergeten? Wis LockCode in config.yml", 0
+fmpool_689 .byt "Enter the code", 0
+fmpool_690 .byt "Digite o c", 137, "digo", 0
+fmpool_691 .byt "Introduce el c", 137, "digo", 0
+fmpool_692 .byt "Code eingeben", 0
+fmpool_693 .byt "Entrez le code", 0
+fmpool_694 .byt "Inserisci il codice", 0
+fmpool_695 .byt 66, 200, 101, 202, 205, 212, 101, " ", 207, 111, 202, 0
+fmpool_696 .byt "Voer de code in", 0
+fmpool_697 .byt "Press 4 to 10 buttons", 0
+fmpool_698 .byt "Aperte de 4 a 10 bot", 139, "es", 0
+fmpool_699 .byt "Pulsa de 4 a 10 botones", 0
+fmpool_700 .byt "4 bis 10 Tasten dr", 156, "cken", 0
+fmpool_701 .byt "Appuyez sur 4 ", 131, " 10 boutons", 0
+fmpool_702 .byt "Premi da 4 a 10 tasti", 0
+fmpool_703 .byt 177, 99, 212, 97, 210, 111, 200, 205, 212, 101, " ", 207, 111, 202, " ", 111, 212, " 4 ", 202, 111, " 10 ", 207, 210, 111, 211, 111, 207, 0
+fmpool_704 .byt "Druk op 4 tot 10 knoppen", 0
+fmpool_705 .byt "Press the same buttons again", 0
+fmpool_706 .byt "Aperte os mesmos bot", 139, "es", 0
+fmpool_707 .byt "Pulsa los mismos botones", 0
+fmpool_708 .byt "Dieselben Tasten noch mal", 0
+fmpool_709 .byt "Les m", 135, "mes boutons encore", 0
+fmpool_710 .byt "Premi gli stessi tasti", 0
+fmpool_711 .byt 187, 111, 200, 212, 111, 112, 205, 212, 101, " ", 200, 200, 101, 202, 228, 210, 210, 121, 222, " ", 207, 111, 209, 199, 205, 210, 97, 214, 205, 222, 0
+fmpool_712 .byt "Dezelfde knoppen nog eens", 0
+fmpool_713 .byt "Wrong code", 0
+fmpool_714 .byt "C", 137, "digo errado", 0
+fmpool_715 .byt "C", 137, "digo incorrecto", 0
+fmpool_716 .byt "Falscher Code", 0
+fmpool_717 .byt "Code incorrect", 0
+fmpool_718 .byt "Codice errato", 0
+fmpool_719 .byt 72, 101, 200, 101, 112, 210, 219, 206, " ", 207, 111, 202, 0
+fmpool_720 .byt "Verkeerde code", 0
+fmpool_721 .byt "Hold B for 3 s to cancel", 0
+fmpool_722 .byt "Segure B por 3 s para cancelar", 0
+fmpool_723 .byt "Mant", 134, "n B 3 s para cancelar", 0
+fmpool_724 .byt "B 3 s halten zum Abbrechen", 0
+fmpool_725 .byt "Maintenez B 3 s pour annuler", 0
+fmpool_726 .byt "Tieni B per 3 s per annullare", 0
+fmpool_727 .byt 72, 97, 203, 209, 205, 212, 101, " B ", 210, 97, " 3 ", 99, 101, 207, ". ", 202, 208, 223, " ", 111, 212, 209, 101, 210, 219, 0
+fmpool_728 .byt "Houd B 3 s vast om te annuleren", 0
+fmpool_729 .byt "Fewer than 10? Wait 3 s", 0
+fmpool_730 .byt "Menos de 10? Espere 3 s", 0
+fmpool_731 .byt "Si son menos de 10, espera 3 s", 0
+fmpool_732 .byt "Weniger als 10? 3 s warten", 0
+fmpool_733 .byt "Moins de 10 ? Attendez 3 s", 0
+fmpool_734 .byt "Meno di 10? Aspetta 3 s", 0
+fmpool_735 .byt 69, 99, 208, 205, " ", 209, 101, 210, 101, 101, " 10-", 212, 205, ", ", 203, 202, 205, 212, 101, " 3 ", 99, 101, 207, ".", 0
+fmpool_736 .byt "Minder dan 10? Wacht 3 s", 0
+fmpool_737 .byt "The two codes do not match", 0
+fmpool_738 .byt "Os dois c", 137, "digos n", 133, "o batem", 0
+fmpool_739 .byt "Los dos c", 137, "digos no coinciden", 0
+fmpool_740 .byt "Die Codes stimmen nicht ", 156, "berein", 0
+fmpool_741 .byt "Les deux codes diff", 224, "rent", 0
+fmpool_742 .byt "I due codici non coincidono", 0
+fmpool_743 .byt 75, 111, 202, 219, " ", 210, 101, " ", 99, 111, 200, 211, 97, 202, 97, 222, 212, 0
+fmpool_744 .byt "De codes komen niet overeen", 0
+fmpool_745 .byt "The lock is on", 0
+fmpool_746 .byt "O bloqueio est", 130, " ligado", 0
+fmpool_747 .byt "El bloqueo est", 130, " activado", 0
+fmpool_748 .byt "Die Sperre ist an", 0
+fmpool_749 .byt "Le verrou est activ", 134, 0
+fmpool_750 .byt "Il blocco ", 224, " attivo", 0
+fmpool_751 .byt 183, 97, 217, 205, 212, 97, " ", 200, 207, 208, 222, 215, 101, 210, 97, 0
+fmpool_752 .byt "Het slot staat aan", 0
+fmpool_753 .byt "The lock is off", 0
+fmpool_754 .byt "O bloqueio est", 130, " desligado", 0
+fmpool_755 .byt "El bloqueo est", 130, " desactivado", 0
+fmpool_756 .byt "Die Sperre ist aus", 0
+fmpool_757 .byt "Le verrou est d", 134, "sactiv", 134, 0
+fmpool_758 .byt "Il blocco ", 224, " disattivato", 0
+fmpool_759 .byt 183, 97, 217, 205, 212, 97, " ", 200, 219, 207, 208, 222, 215, 101, 210, 97, 0
+fmpool_760 .byt "Het slot staat uit", 0
+fmpool_761 .byt "Change the code", 0
+fmpool_762 .byt "Trocar o c", 137, "digo", 0
+fmpool_763 .byt "Cambiar el c", 137, "digo", 0
+fmpool_764 .byt "Code ", 236, "ndern", 0
+fmpool_765 .byt "Changer le code", 0
+fmpool_766 .byt "Cambia il codice", 0
+fmpool_767 .byt 67, 209, 101, 210, 205, 212, 220, " ", 207, 111, 202, 0
+fmpool_768 .byt "Code wijzigen", 0
+fmpool_769 .byt "Turn the lock off", 0
+fmpool_770 .byt "Desligar o bloqueio", 0
+fmpool_771 .byt "Quitar el bloqueo", 0
+fmpool_772 .byt "Sperre ausschalten", 0
+fmpool_773 .byt "Retirer le verrou", 0
+fmpool_774 .byt "Togli il blocco", 0
+fmpool_775 .byt 79, 212, 207, 208, 222, 215, 205, 212, 220, " ", 204, 97, 217, 205, 212, 121, 0
+fmpool_776 .byt "Slot uitzetten", 0
